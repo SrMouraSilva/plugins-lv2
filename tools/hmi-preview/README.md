@@ -41,6 +41,7 @@ The pictures go to `tools/hmi-preview/out/` (git-ignored), except the ones of th
 | Range Octaver | `neck` | the range on the neck of a guitar, thin e on top; falls back to `range` where the area is too small |
 | Range Octaver | `voices` | the four levels as bars |
 | Terrarium Poly Octave (port) | `voices` | the four knobs as bars (an addition of the port) |
+| Mod Terrarium Poly Octave | `voices` | the four knobs as bars (the same drawing as the port's) |
 
 Each widget draws what fits in the area it is given (it never assumes a size): the footers show the bare essentials,
 the full screen shows everything. `ahw:minWidth` / `ahw:minHeight` in each TTL say how small it may go.

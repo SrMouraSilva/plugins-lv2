@@ -1,0 +1,18 @@
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+
+<http://srmourasilva.github.io/plugins/mod-terrarium-poly-octave>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/mod-terrarium-poly-octave.html> ;
+        modgui:settingsTemplate <modgui/mod-terrarium-poly-octave-settings.html> ;
+        modgui:stylesheet <modgui/mod-terrarium-poly-octave.css> ;
+        modgui:javascript <modgui/mod-terrarium-poly-octave.js> ;
+        modgui:screenshot <modgui/screenshot.png> ;
+        modgui:thumbnail <modgui/thumbnail.png> ;
+        modgui:documentation <modgui/manual.html> ;
+        modgui:brand "SrMouraSilva" ;
+        modgui:label "Mod Poly Octave" ;
+        modgui:model "boxy-small" ;
+        modgui:panel "1-footswitch" ;
+        modgui:color "#123a52" ;
+    ] .

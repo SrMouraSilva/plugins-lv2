@@ -191,6 +191,9 @@ SCENES = {
     "terrarium-poly-octave": [
         ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
     ],
+    "mod-terrarium-poly-octave": [
+        ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
+    ],
     # The scenes have the effect on (`kill`: it is off by default, which the widget shows as OFF)
     "kill-switch": [
         ("stereo", "Stereo pattern", "Seesaw, 110 BPM", {"mode": 0, "pattern": 17, "bpm": 110, "kill": 1}, None, 0.43),
@@ -555,6 +558,8 @@ MANUAL = {
                           duox=[("enc-knobs", "neck")], dwarf_text="Range in two columns, voices in one", duox_text="Neck in the encoder band and knobs"),
     "terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
                                   duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
+    "mod-terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
+                                      duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
     "kill-switch": dict(spec=0, script=kill_script, override={"length": 8, "ending": 0}, dwarf=[("col1-2", "stereo"), ("col3", "stereo")],
                         duox=[("enc-knobs", "stereo")], dwarf_text="Two columns and one column", duox_text="Encoder band and knobs"),
     "tetr4-switch": dict(spec=0, script=switch_script((2, 3, 4, 1)), override=TETR4_FIRST, dwarf=[("col1", "preset"), ("footB-C", "preset")],
@@ -648,7 +653,7 @@ ROWS = [
 # (plugin, widget): the scene (an index of SCENES) the areas are drawn with
 AREA_SCENE = {
     ("range-octaver", "range"): 0, ("range-octaver", "neck"): 1, ("range-octaver", "voices"): 2,
-    ("terrarium-poly-octave", "voices"): 0,
+    ("terrarium-poly-octave", "voices"): 0, ("mod-terrarium-poly-octave", "voices"): 0,
     ("kill-switch", "stereo"): 0, ("tetr4-switch", "preset"): 0, ("hept7-switch", "preset"): 0,
     ("gossiper", "footswitches"): 1, ("gossiper", "potentiometers"): 2,
 }
@@ -675,6 +680,11 @@ STATES = {
         ("Bypassed", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
     ],
     ("terrarium-poly-octave", "voices"): [
+        ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
+        ("All four", ("voices", "", "", {"down2": 0.35, "up1": 0.7}, None, 0.3), (82, 37)),
+        ("Off", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
+    ],
+    ("mod-terrarium-poly-octave", "voices"): [
         ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
         ("All four", ("voices", "", "", {"down2": 0.35, "up1": 0.7}, None, 0.3), (82, 37)),
         ("Off", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
