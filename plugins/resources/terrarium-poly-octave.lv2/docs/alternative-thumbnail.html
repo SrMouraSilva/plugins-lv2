@@ -1,0 +1,19 @@
+<!doctype html>
+<!-- Copyright 2021-2026 Paulo Mateus -- SPDX-License-Identifier: Apache-2.0
+     An abstract picture of the LV2 port of terrarium-poly-octave (four knobs and a footswitch, mint on plum), 400x400, for internal
+     use. Rendered to alternative-thumbnail.webp by tools/media/thumbnails.mjs -->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: transparent; }
+  .card { position: relative; box-sizing: border-box; width: 400px; height: 400px; border-radius: 88px; overflow: hidden;
+    background: radial-gradient(90% 70% at 15% 0%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 60%), linear-gradient(170deg, #5a3a77, #251638);
+    box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.08); }
+  .knobs { position: absolute; left: 62px; right: 62px; top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; justify-items: center; }
+  .knobs i { display: block; width: 88px; height: 88px; border-radius: 50%; background: conic-gradient(from 225deg, #6ee7b0 var(--a), #1c1028 0 270deg, transparent 0); position: relative; }
+  .knobs i::after { content: ""; position: absolute; inset: 17px; border-radius: 50%; background: #e9e5df; }
+  .foot { position: absolute; left: 158px; bottom: 36px; width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #fff, #98a0a3); box-shadow: 0 8px 14px rgba(0, 0, 0, .55); }
+</style>
+<div class="card">
+  <div class="knobs"><i style="--a:135deg"></i><i style="--a:40deg"></i><i style="--a:200deg"></i><i style="--a:90deg"></i></div>
+  <div class="foot"></div>
+</div>

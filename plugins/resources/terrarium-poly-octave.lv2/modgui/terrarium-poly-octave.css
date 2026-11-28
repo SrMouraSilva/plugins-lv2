@@ -1,0 +1,79 @@
+/*
+ * Copyright 2021-2026 Paulo Mateus
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/* The LV2 port of terrarium-poly-octave: a plum pedal with the four knobs of the original and the name of its author.
+   Every rule is namespaced (.tpo-*), because MOD UI loads this file into the whole page. */
+
+.tpo {
+  font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 360px;
+  min-width: 360px;
+  height: 300px;
+  padding: 16px 20px;
+  color: #f6f0fb;
+  text-align: center;
+  line-height: 1.25;
+  background: linear-gradient(170deg, #5a3a77 0%, #34214a 100%);
+  border-radius: 20px;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.2), inset 0 -4px 8px rgba(0, 0, 0, 0.35), 0 0 0 2px #22152f;
+}
+
+.terrarium-poly-octave-base.mod-pedal .mod-pedal-input,
+.terrarium-poly-octave-base.mod-pedal .mod-pedal-output { top: 122px; }
+.terrarium-poly-octave-base.mod-pedal .mod-pedal-output { margin-right: -2px; }
+
+.tpo-title { display: block; font-size: 15px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.tpo-vendor { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #bdf0d6; }
+
+.tpo-knobs { display: grid; grid-template-columns: repeat(4, 74px); }
+
+.tpo-control { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tpo-control output { display: block; margin: 0; padding: 0; color: #f6f0fb; font-size: 11px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.tpo-label { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #cdb9e0; }
+
+/* MOD UI covers the whole icon with a drag handle (z-index 20): what is clicked sits above it */
+.tpo-knob,
+.tpo-foot { position: relative; z-index: 30; }
+
+.tpo-knob {
+  --turn: 0.5;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+  background: conic-gradient(from 225deg, #6ee7b0 calc(var(--turn) * 270deg), #1c1028 0 270deg, transparent 0);
+}
+
+.tpo-knob:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.tpo-dial {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+  transform: rotate(calc(var(--turn) * 270deg - 135deg));
+  pointer-events: none;
+}
+
+.tpo-dial::after { content: ""; position: absolute; top: 3px; left: calc(50% - 2px); width: 4px; height: 15px; border-radius: 2px; background: #22152f; }
+
+.tpo-stomp { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+
+.tpo-led { width: 12px; height: 12px; border-radius: 50%; background: #2c1c3c; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7); }
+.tpo-led.on { background: #6ee7b0; box-shadow: 0 0 10px 2px rgba(110, 231, 176, 0.75); }
+
+.tpo-foot { width: 58px; height: 58px; border-radius: 50%; cursor: pointer; background: linear-gradient(160deg, #dfe3e4, #7d878a); box-shadow: 0 5px 9px rgba(0, 0, 0, 0.5); }
+.tpo-cap { position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #fbfcfc, #aab2b4 75%); pointer-events: none; }
+.tpo-foot:active .tpo-cap { inset: 10px; }

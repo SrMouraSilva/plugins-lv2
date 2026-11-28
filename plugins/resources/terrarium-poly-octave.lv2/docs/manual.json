@@ -1,0 +1,19 @@
+{
+  "title": "Terrarium Poly Octave",
+  "eyebrow": "LV2 port · Plugin manual",
+  "tagline": "An LV2 port of schult/terrarium-poly-octave.",
+  "subtitle": "The polyphonic octave pedal firmware by Steven Schulteis (MIT), made to run on MOD Dwarf and MOD Duo X. This is only a port.",
+  "badges": ["LV2 port", "Polyphonic", "Down 2, Down 1, Up 1"],
+  "edition": "User manual · November 2026 edition",
+  "version": "v1.0.5",
+  "hero": "../modgui/screenshot.png",
+  "brand": "#4a2f63",
+  "brand2": "#251638",
+  "accent": "#6b3f93",
+  "accentDark": "#c9a8ee",
+  "colors": ["#6ee7b0", "#6b3f93"],
+  "links": [
+    {"label": "The original project", "url": "https://github.com/schult/terrarium-poly-octave"},
+    {"label": "Source of the port", "url": "https://github.com/SrMouraSilva/plugins-lv2"}
+  ]
+}

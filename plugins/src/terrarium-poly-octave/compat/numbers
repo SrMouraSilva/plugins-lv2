@@ -1,0 +1,12 @@
+// Copyright 2021-2026 Paulo Mateus
+// SPDX-License-Identifier: Apache-2.0
+//
+// Part of the LV2 port of terrarium-poly-octave: C++20's std::numbers::pi_v, for the compilers of the MOD units (GCC 7).
+#pragma once
+
+namespace std {
+namespace numbers {
+template <class T>
+constexpr T pi_v = static_cast<T>(3.141592653589793238462643383279502884L);
+}
+}

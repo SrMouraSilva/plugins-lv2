@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver
+  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver terrarium-poly-octave
 
 jobs:
   version:
@@ -77,6 +77,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # the project the Terrarium port is built from (not `submodules: recursive`, which would fetch libraries it does not use)
+      - name: Fetch submodules
+        run: make -C plugins submodules
+
       - name: Build for ${{ matrix.device }}
         run: |
           # The Duo/Duo X images run as a non-root user, which must be able to write to /out
@@ -97,6 +101,8 @@ jobs:
         run: |
           mkdir -p dist
           for plugin in $PLUGINS; do
+            # the compiler of the MOD Duo is too old for the Terrarium port (see plugins/Makefile)
+            if [ "$plugin" = terrarium-poly-octave ] && [ "${{ matrix.device }}" = duo ]; then continue; fi
             test -f "out/$plugin.lv2/$plugin.so"
             tar -czf "dist/$plugin-${{ matrix.device }}.lv2.tar.gz" -C out "$plugin.lv2"
           done
@@ -125,6 +131,13 @@ jobs:
         with:
           python-version: '3.12'
 
+      # (git of the runner: on Windows, before MSYS2 takes over)
+      - name: Fetch submodules
+        shell: bash
+        run: |
+          git submodule update --init plugins/external/terrarium-poly-octave
+          git -C plugins/external/terrarium-poly-octave submodule update --init lib/q lib/gcem
+
       - name: Build for Linux
         if: matrix.system == 'linux'
         run: |
@@ -139,6 +152,7 @@ jobs:
           brew install lv2
           make -C plugins build MACOS=true BINARY_EXT=.dylib \
             CFLAGS="-I$(brew --prefix)/include -arch arm64 -arch x86_64 -mmacosx-version-min=10.15" \
+            CXXFLAGS="-I$(brew --prefix)/include -arch arm64 -arch x86_64 -mmacosx-version-min=10.15" \
             LDFLAGS="-arch arm64 -arch x86_64 -mmacosx-version-min=10.15"
 
       # 64 bits, with the C runtime of the system only (no DLL of ours to ship)
@@ -238,7 +252,7 @@ jobs:
 
           cat > notes.md <<NOTES
           Bundles for **MOD Duo**, **MOD Duo X** and **MOD Dwarf**
-          (\`<plugin>-duo\`, \`<plugin>-duo-x\` and \`<plugin>-dwarf\`).
+          (\`<plugin>-duo\`, \`<plugin>-duo-x\` and \`<plugin>-dwarf\`). The Terrarium port has no MOD Duo build.
 
           | | |
           |---|---|

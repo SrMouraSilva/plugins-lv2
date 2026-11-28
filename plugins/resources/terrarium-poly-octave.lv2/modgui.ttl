@@ -1,0 +1,18 @@
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+
+<urn:terrarium-poly-octave:lv2-port>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/terrarium-poly-octave.html> ;
+        modgui:stylesheet <modgui/terrarium-poly-octave.css> ;
+        modgui:javascript <modgui/terrarium-poly-octave.js> ;
+        modgui:screenshot <modgui/screenshot.png> ;
+        modgui:thumbnail <modgui/thumbnail.png> ;
+        modgui:documentation <modgui/manual.html> ;
+        # the author of the effect, not the vendor of the other plugins of the repository: this is a port of their project
+        modgui:brand "Steven Schulteis" ;
+        modgui:label "Poly Octave Port" ;
+        modgui:model "boxy-small" ;
+        modgui:panel "1-footswitch" ;
+        modgui:color "#4a2f63" ;
+    ] .

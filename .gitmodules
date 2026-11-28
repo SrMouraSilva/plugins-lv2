@@ -1,0 +1,3 @@
+[submodule "plugins/external/terrarium-poly-octave"]
+	path = plugins/external/terrarium-poly-octave
+	url = https://github.com/schult/terrarium-poly-octave.git
