@@ -34,7 +34,8 @@ The manuals went from 24.13 to 9.71 MB, the modgui (without the manual) from 0.6
 The build of `./build moddwarf srmourasilva-plugins` itself gives **11.65 MB** (its binaries are 0.11 MB bigger). That
 build was installed on a MOD Dwarf (firmware v1.14.0.3370-stls19) through `/sdk/install`: MOD UI read the ports of the
 seven plugins as the sources say, served every modgui file and manual picture byte for byte, and the seven manuals and
-their guided tours ran in Chrome from the unit without errors. The plugins were not added to a pedalboard in that test.
+their guided tours ran in Chrome from the unit without errors. The unit was then rebooted and the plugins were tried on a
+pedalboard.
 
 ## 2. Where the 11.65 MB are now
 
