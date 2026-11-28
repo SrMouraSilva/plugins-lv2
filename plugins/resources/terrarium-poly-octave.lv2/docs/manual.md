@@ -63,7 +63,7 @@ widget **Knobs** shows the four knobs as bars. The dots beside a bar mark the mi
 
 ## 5. How it differs from the pedal
 
-* Built for **MOD Dwarf** and **MOD Duo X**. There is **no MOD Duo build**: its compiler cannot build the project.
+* Built for **MOD Duo**, **MOD Duo X** and **MOD Dwarf**. The screen widget (section 4) does not exist on the MOD Duo.
 * The project was designed for 48 kHz, the rate of MOD units. Other rates run, with the filters scaled.
 * The octaves come 0.1 ms later than on the pedal, so that any buffer size works. Gains and the bypass change over 5 ms.
 * On pure tones, the octave one down reaches half its level about 22 to 30 ms after the note.
@@ -76,20 +76,24 @@ That is how the project sounds: its equaliser takes the octaves down by about 11
 
 ### I want only some notes to get the octave.
 
-This effect octaves everything. *Range Octaver*, another plugin of the same repository, does that.
+This effect octaves everything. For that, try
+[Range Octaver](https://srmourasilva.github.io/plugins-lv2/plugins/range-octaver/manual.html), another plugin by the
+developer of this port.
 
-### Will there be a lower latency?
+### I want a lower latency, or to use less of the processor.
 
-An advanced mode tuned for MOD units is planned and not done. It will be kept apart from the faithful port.
+Try [Mod Terrarium Poly Octave](https://srmourasilva.github.io/plugins-lv2/plugins/mod-terrarium-poly-octave/manual.html),
+a separate plugin based on the same project, with the same knobs and a mode that chooses what to save. This plugin stays
+the faithful port.
 
 ## 7. Specifications
 
 | Item | Value |
 |---|---|
-| Version | v1.0.5 |
+| Version | v1.0.7 |
 | Audio | 1 input, 1 output |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Original project | schult/terrarium-poly-octave, commit bc7ddf3, MIT License |
 | Port | Paulo Mateus; wrapper under the Apache License 2.0 |
-| Devices | MOD Dwarf, MOD Duo X |
+| Devices | MOD Duo, MOD Duo X, MOD Dwarf |
 | Display widget | Knobs, added by the port |

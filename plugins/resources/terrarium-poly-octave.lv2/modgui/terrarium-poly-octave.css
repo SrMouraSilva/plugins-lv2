@@ -63,11 +63,11 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
-  transform: rotate(calc(var(--turn) * 270deg - 135deg));
   pointer-events: none;
 }
 
-.tpo-dial::after { content: ""; position: absolute; top: 3px; left: calc(50% - 2px); width: 4px; height: 15px; border-radius: 2px; background: #22152f; }
+/* the light and the shadow of the disc stay where they are: only the pointer turns */
+.tpo-dial::after { content: ""; position: absolute; top: 3px; left: calc(50% - 2px); width: 4px; height: 15px; border-radius: 2px; background: #22152f; transform-origin: 50% 19px; transform: rotate(calc(var(--turn) * 270deg - 135deg)); }
 
 .tpo-stomp { display: flex; flex-direction: column; align-items: center; gap: 7px; }
 

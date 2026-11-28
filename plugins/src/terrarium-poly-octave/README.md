@@ -12,7 +12,8 @@
 | Signal processing: `util/OctaveGenerator.h`, `util/BandShifter.h`, `util/Multirate.h` | git submodule `plugins/external/terrarium-poly-octave`, pinned to `bc7ddf3` | no |
 | Knob curve: `util/EffectState.h`, `util/Mapping.h` (with `gcem` and Q's `fasterexp`) | the same submodule and its own `lib/gcem`, `lib/q` | no |
 | `util/FastSqrt.h` | `compat/util/FastSqrt.h` | copies the bits with `memcpy` instead of C++20 `std::bit_cast`; same numbers |
-| `std::span`, `std::numbers`, `std::lerp`, `cycfi::q::ring_buffer` | `compat/` | small stand-ins: the MOD compilers are GCC 7, without C++20 |
+| `std::span`, `std::numbers`, `std::lerp`, `cycfi::q::ring_buffer` | `compat/` | small stand-ins: the MOD compilers have no C++20 |
+| `util/BandShifter.h`, `util/OctaveGenerator.h`, `util/Mapping.h`, **on the MOD Duo only** | `compat/old-compiler.sh` | its compiler (GCC 4.9) has no variable templates or relaxed `constexpr`: copies are made at build time with the same arithmetic spelled otherwise; the output was bit for bit the same on a computer |
 | What `main.cpp` does (the audio callback and its two shelf filters) | `lv2-terrarium-poly-octave.cpp` | rewritten for LV2; the filters use the formulas of the Q library |
 
 Nothing of the Daisy hardware (`libDaisy`, `util/Terrarium.*`, LEDs) is used.
@@ -50,15 +51,14 @@ by sample, 0.5 dB in level and 4.6 dB in a third octave; the port is asked to st
 
 `tools/octaver-test/test_dwarf_binaries.sh` runs these tests, and Range Octaver's, on the binaries built for the Dwarf.
 
-## Latency, and what is planned
+## Latency
 
-Measured on pure tones (time until the −1 voice reaches half its level): see the test. A tuning of this effect for the MOD
-units to lower the latency, as an optional *advanced mode*, is **planned and not done**. Anything that changes the
-processing must stay clearly apart from the faithful port (a separate port or mode, off by default, said so in the
-interface), because from then on it is no longer the project's sound. Where the delay comes from, for whoever does it:
+Measured on pure tones (time until the −1 voice reaches half its level): see the test. Tuning the effect for the MOD
+units is another plugin, [Mod Terrarium Poly Octave](../mod-terrarium/mt-dsp.md): this one stays the faithful port, and
+nothing that changes the processing goes into it.
+
+Where the delay comes from:
 
 * the widths of the 80 bands (`OctaveGenerator::bandwidth`, about the spacing of the centres: roughly 9 Hz at the bottom);
-* the FIR decimation and interpolation filters of `Multirate.h`, linear phase, designed for 48 kHz.
-
-`plugins/src/octaver/octaver-dsp.md` records how the same trade went in Range Octaver, and `tools/octaver-test` has the
-measurements to judge a change with.
+* the FIR decimation and interpolation filters of `Multirate.h`, linear phase, designed for 48 kHz, and the samples back
+  in their buffers at which they are read.

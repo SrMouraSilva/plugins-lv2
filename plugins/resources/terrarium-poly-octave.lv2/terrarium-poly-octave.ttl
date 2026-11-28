@@ -48,7 +48,7 @@
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 5 ;
+    lv2:microVersion 7 ;
 
     rdfs:comment """
 This is only an LV2 port of terrarium-poly-octave, the polyphonic octave pedal firmware for the Daisy Seed written by Steven Schulteis (MIT License, https://github.com/schult/terrarium-poly-octave). The sound is that project's own code, unchanged; this plugin adds nothing but what is needed to run it in an LV2 host. Dry, Down 2, Down 1 and Up 1 work as the four knobs of the pedal, with unity gain in the middle. The pedal was designed for a sample rate of 48 kHz. Report problems of the port to its maintainer, not to the author of the project.

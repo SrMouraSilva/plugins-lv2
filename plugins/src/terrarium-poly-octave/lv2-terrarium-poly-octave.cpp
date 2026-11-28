@@ -77,8 +77,8 @@ struct Engine {
     Interpolator interpolate;
     OctaveGenerator octave;
     Shelf eq1, eq2;
-    std::array<float, resample_factor> input{};
-    std::array<float, resample_factor> wet{};
+    std::array<float, resample_factor> input;
+    std::array<float, resample_factor> wet;
     std::size_t filled = 0;
     bool heard = false;            // a sound has come in
     std::uint32_t noise = 1;
@@ -86,6 +86,9 @@ struct Engine {
     explicit Engine(float rate)
         : octave(rate / resample_factor), eq1(true, -11, 140.0, rate), eq2(false, 5, 160.0, rate)
     {
+        // (not `{}` above: the compiler of the MOD Duo warns about it)
+        input.fill(0.0f);
+        wet.fill(0.0f);
     }
 };
 
