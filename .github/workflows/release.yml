@@ -153,13 +153,14 @@ jobs:
             CXXFLAGS="-I$(brew --prefix)/include -arch arm64 -arch x86_64 -mmacosx-version-min=10.15" \
             LDFLAGS="-arch arm64 -arch x86_64 -mmacosx-version-min=10.15"
 
-      # 64 bits, with the C runtime of the system only (no DLL of ours to ship)
+      # 64 bits, with the C runtime of the system only (no DLL of ours to ship). UCRT64: MSYS2 dropped the LV2 package from
+      # its older MINGW64 environment; the runtime is the one that is part of Windows 10 and newer
       - uses: msys2/setup-msys2@v2
         if: matrix.system == 'windows'
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
-          install: make mingw-w64-x86_64-gcc mingw-w64-x86_64-lv2
+          install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-lv2
 
       - name: Build for Windows
         if: matrix.system == 'windows'

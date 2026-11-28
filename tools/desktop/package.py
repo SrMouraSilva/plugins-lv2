@@ -18,7 +18,7 @@ signature the linker adds is lost when the file is changed after the link.
 
 Builds, which .github/workflows/release.yml runs on a runner of each system (the flags are there):
     macos    brew install lv2; MACOS=true BINARY_EXT=.dylib, `-arch arm64 -arch x86_64 -mmacosx-version-min=10.15` in CFLAGS and LDFLAGS
-    windows  MSYS2 MINGW64 (gcc, make, lv2); WIN32=true BINARY_EXT=.dll
+    windows  MSYS2 UCRT64 (gcc, make, lv2); WIN32=true BINARY_EXT=.dll
     linux    apt install lv2-dev; the default (.so), on the oldest runner there is, for the oldest glibc
 """
 import argparse

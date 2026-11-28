@@ -307,14 +307,15 @@ Plugins can draw on the display of a MOD Dwarf or Duo X where the device impleme
 
 The releases also hold the plugins built for the computer (job `desktop` of `release.yml`; guide: https://github.com/mod-audio/mod-desktop/blob/main/docs/plugins.md). A unit's
 `.so` is ARM Linux and MOD Desktop cannot load it, so each system gets a native binary in `<plugin>-<system>.lv2.zip` (macOS: universal arm64 + x86_64, minimum 10.15, `.dylib`,
-signed ad hoc; Windows: 64 bits `.dll` from MSYS2 MINGW64; Linux: x86_64 `.so` on the oldest runner, for the oldest glibc).
+signed ad hoc; Windows: 64 bits `.dll` from MSYS2 UCRT64 (its MINGW64 has no LV2 package any more; the C runtime is Windows 10's); Linux: x86_64 `.so` on the oldest runner, for the oldest glibc).
 
 * `plugins/Makefile` builds `<plugin>$(BINARY_EXT)` (`.so` by default, which is what the manifests say and what the units load); the desktop jobs pass `BINARY_EXT=.dylib`/`.dll`
   and `MACOS=true`/`WIN32=true`. `tools/desktop/package.py` copies the bundle without `docs/`, writes the extension in the manifest of the copy (`lv2:binary`), minifies the copy and zips it.
   The bundles of the repository are never changed: the manifests keep saying `.so`.
 * **Keep the binaries self-contained**: only the system's C runtime (`otool -L`, `ldd`, `objdump -p` show it). No library from Homebrew or MSYS2, no `libgcc_s` DLL (`-static-libgcc`).
 * To try it here: build with the flags of `release.yml`, run `package.py`, check `lipo -archs` / `file`, and `dlopen` the binary in a tiny host and call `lv2_descriptor(0)`.
-  macOS and Linux were checked that way; the Windows build was cross-compiled with mingw-w64 (Docker) and never run on Windows. Say so.
+  macOS and Linux were checked that way; the Windows build was cross-compiled with mingw-w64 (Docker: Debian's `gcc-mingw-w64-ucrt64`, whose `.a` files need `ranlib` first)
+  and never run on Windows. Say so.
 * The build must have no warnings on gcc as well (Linux CI): `-Wformat-truncation` found a `char text[4]` for an `int` once.
 
 ## Animations and alternative thumbnails
