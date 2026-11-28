@@ -1,0 +1,273 @@
+# Range Octaver MIDI: design, measurements and comparison
+
+How the plugin `range-octaver-midi` works, how it was measured and what it was compared with. The sound of the octaves and
+the filter bank are those of [Range Octaver](../octaver-test/README.md) and
+[octaver-dsp.md](../../plugins/src/octaver/octaver-dsp.md); this file is about what is new: knowing the notes.
+
+## 1. What it is for
+
+1. **Separate a range of notes** from the rest, in real time, with as little delay as possible. This is the main purpose.
+2. Octave that range.
+3. Send the notes as **MIDI**.
+
+Two rules came from this:
+
+* the sound **never waits** for the detector;
+* the detector **never takes time from the audio thread**: a slow or late one costs a refinement, not an audio block.
+
+## 2. Architecture
+
+```
+in ─┬─► run() (audio thread): filter bank ──► Range Out, Octave Out, Out
+    │                              ▲
+    │ ring (a third of a second)   │ sounding notes
+    └─► LV2 worker thread: features.c ─► model.c ─► notes.c ──► MIDI Out (written by run())
+```
+
+| File (in `plugins/src`) | What it does |
+|---|---|
+| `range-octaver-midi.c` | Ports, the hand-over to the worker, MIDI |
+| `octaver/octaver-dsp.c` | The filter bank of Range Octaver, now with an optional list of sounding notes and a range output |
+| `midi-octaver/features.c` | Audio to one spectrum frame every 10 ms |
+| `midi-octaver/model.c`, `weights.h` | The network, one frame at a time |
+| `midi-octaver/notes.c` | Network output to note starts and ends |
+| `midi-octaver/engine.c` | The three above as one detector, and the velocity |
+
+### 2.1 The audio path
+
+Narrow complex filters sort the signal by frequency; each measures the frequency it is passing and is heard only if that is
+in the range. With the sounding notes known, three rules refine the choice, band by band:
+
+1. a note of the range sounds at the band's frequency: heard, no doubt about it;
+2. otherwise, a harmonic (up to the 8th, within 0.35 semitone) of a note **outside** the range is there: muted;
+3. otherwise, a harmonic (2nd to 8th) of a note **of the range** is there: heard in **Range Out**, at the level of the
+   `harmonics` port. The octaves are made without these: with them, more of the other notes came through the octaves
+   (3.5 % to 8.6 % of the notes outside E2–E3 octaved).
+
+A band no note explains keeps the choice made by frequency, so a note the detector misses is not silenced.
+
+**Range Out** adds the bands with the phase each one adds at its measured frequency taken out. Added as they come out of the
+filters, neighbouring bands partly cancel (a fundamental came out up to 7 dB low); turned into step they give back a single
+note with 8 to 17 dB of signal to error, 5 to 14 ms later. Range Octaver itself is unchanged: compiled without
+`-ffast-math`, its output is the same bit for bit as before.
+
+### 2.2 The detector
+
+What comes from Spotify's [basic-pitch](https://github.com/spotify/basic-pitch) (Apache 2.0; no code or weights of it are
+used): a spectrum with a third of a semitone per bin, **harmonic stacking**, a small convolutional network and **separate
+outputs for sounding and starting notes**, with two thresholds when notes are made from them.
+
+What is different, and why:
+
+| | basic-pitch | Here |
+|---|---|---|
+| Spectrum | constant-Q transform: about 0.6 s windows at the low E | bank of two complex one-poles per bin, max(11 Hz, f/18) wide: tens of milliseconds; a second plane moves each filter's energy to the frequency it measures |
+| Time | convolutions look both ways | only at the past |
+| Weights | about 16,800 | 9,226; 1.08 million multiplications a frame |
+| Notes | from the whole recording, forwards and backwards | a state per note, frame by frame |
+| Pitch bend | yes | no |
+| Instruments | any | guitar (trained on guitar only) |
+
+The input is the spectrum stacked at 0.5, 1, 2, 3, 4 and 5 times each frequency (12 planes of 183 bins: the notes E1 to E6),
+then two 3×5 convolutions (12 channels, the second dilated in time), one that takes three bins into one note (20 channels),
+a depthwise convolution two octaves wide along the pitch and a mixing one, a convolution further back in time, and two
+outputs per note.
+
+**Why not basic-pitch's own weights?** They are public. They belong to its spectrum, which needs hundreds of milliseconds
+after a low note, and run as published each question about the latest audio computes a window of 2 s again. A streaming
+rewrite of basic-pitch that computes only what is new, with those weights and a short lookahead, is a path that was **not
+tried**.
+
+### 2.3 Real time
+
+* `run()` does the filter bank, copies the input into a ring and writes MIDI. It never allocates, locks or waits.
+* The worker (`work:schedule`) reads the ring between two positions it is given and says it has finished through a shared
+  word (not through an answer: mod-host drops answers when its 4 KB buffer is full). Notes come back as answers; if one
+  cannot be sent, every note is ended and the detector starts afresh.
+* If the worker falls a third of a second behind, the same happens.
+* Without the worker feature the detector runs inside `run()`, in lumps of one frame.
+
+## 3. Training
+
+```bash
+python3 tools/midi-test/fetch_data.py                     # about 1.2 GB, and basic-pitch
+python3 tools/midi-test/train.py --delay 2 --out tools/midi-test/data/model-d2.pt
+python3 tools/midi-test/export.py tools/midi-test/data/model-d2.pt      # writes plugins/src/midi-octaver/weights.h
+```
+
+Python 3.12+ with the packages of [requirements.txt](requirements.txt). The features come from the C code of the plugin.
+
+* **GuitarSet** (CC BY 4.0), players 00 to 03, each take also played 12 and 5 semitones lower and 4 and 9 higher by
+  resampling: 4.2 million frames. Player 04 chooses the epoch and the thresholds; player 05 is only measured on.
+* Random smooth changes of the spectrum, of the level and some noise in each batch.
+* 16 epochs of 250 batches of 24 stretches of 3 s; about 50 minutes on the GPU of an 8 GB Apple Silicon laptop.
+* `--delay D`: the network is asked what sounded D frames of 10 ms before the end of its frame.
+
+Limits that come from the data: acoustic guitar picked up by a magnetic pickup, four players; **no bass was recorded**,
+the low notes below E2 are only shifted guitar.
+
+## 4. How it is measured
+
+`evaluate.py` (notes) and `separation.py` (audio). Every note-on counts at the moment a real-time system would send it; the
+network is charged 10 ms of processing. The note rules (`notes.c`) are the same for every system, with thresholds chosen
+for each on the validation takes. Each measurement is explained at the top of its script.
+
+**basic-pitch** is run from its published ONNX model: *offline* (the whole recording, its own decoder and default
+thresholds) and *live* (every 23 ms a window ending now, read some milliseconds before its end: the lookahead).
+
+## 5. Results
+
+### 5.1 Latency
+
+| Output | Delay | How it was measured |
+|---|---|---|
+| Out (direct sound) | none | it does not go through the filters |
+| Range Out | 5 to 14 ms on notes alone | lag of best match with the recording of the note |
+| Octave Out | 7 to 25 ms | as Range Octaver |
+| MIDI | **median 46 ms, 9 in 10 within 62 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
+
+| MIDI, notes alone | heard | median | 90 % within |
+|---|---|---|---|
+| E2 to B2 | 33 of 33 | 54 ms | 72 ms |
+| C3 to B3 | 120 of 120 | 48 ms | 64 ms |
+| C4 to B4 | 149 of 150 | 44 ms | 56 ms |
+| C5 and up | 75 of 75 | 43 ms | 53 ms |
+
+The host's own buffers and the time a slower processor takes come on top. Notes alone are the easy case.
+
+### 5.2 Notes: comparison with basic-pitch
+
+**F1, 1 s**: the note is found at all; **100 ms**: found in time to play; **±50 ms**: the usual measure of transcription,
+which no real-time system can reach where the annotation marks the very pick. Latency is counted from the annotated start
+of each note (the two sets mark it differently: the same systems read 30 to 40 ms later on IDMT).
+
+**IDMT-SMT-Guitar**, polyphonic subsets 2 and 3, 4362 notes, which no system learnt from:
+
+| system | F1, 1 s | F1, 100 ms | F1, ±50 ms | frame F1 | latency | 9 in 10 within | range found | range wrong |
+|---|---|---|---|---|---|---|---|---|
+| **Range Octaver MIDI** | 0.86 | 0.69 | 0.01 | 0.79 | 86 ms | 121 ms | 89 % | 18 % |
+| harmonic sum, no network | 0.73 | 0.61 | 0.04 | 0.62 | 78 ms | 128 ms | 86 % | 37 % |
+| basic-pitch offline (not real time) | 0.64 | 0.63 | 0.58 | 0.75 | – | – | 95 % | 72 % |
+| basic-pitch live, 23 ms | 0.68 | 0.52 | 0.03 | 0.75 | 79 ms | 124 ms | 91 % | 68 % |
+| basic-pitch live, 46 ms | 0.72 | 0.58 | 0.02 | 0.74 | 81 ms | 119 ms | 91 % | 62 % |
+| basic-pitch live, 93 ms | 0.68 | 0.08 | 0.01 | 0.71 | 119 ms | 149 ms | 94 % | 67 % |
+| basic-pitch live, 186 ms | 0.73 | 0.01 | 0.01 | 0.62 | 211 ms | 240 ms | 94 % | 66 % |
+| basic-pitch live, 372 ms | 0.80 | 0.03 | 0.03 | 0.47 | 458 ms | 482 ms | 93 % | 57 % |
+| basic-pitch live, 743 ms | 0.75 | 0.02 | 0.02 | 0.35 | 765 ms | 791 ms | 94 % | 62 % |
+
+**GuitarSet, player 05**, 8715 notes (both networks learnt from GuitarSet; ours not from this player):
+
+| system | F1, 1 s | F1, 100 ms | F1, ±50 ms | frame F1 | latency | 9 in 10 within | range found | range wrong |
+|---|---|---|---|---|---|---|---|---|
+| **Range Octaver MIDI** | 0.88 | 0.82 | 0.59 | 0.81 | 47 ms | 477 ms | 82 % | 23 % |
+| harmonic sum, no network | 0.64 | 0.56 | 0.39 | 0.62 | 50 ms | 703 ms | 75 % | 39 % |
+| basic-pitch offline (not real time) | 0.81 | 0.80 | 0.79 | 0.83 | – | – | 92 % | 51 % |
+| basic-pitch live, 23 ms | 0.80 | 0.74 | 0.43 | 0.77 | 55 ms | 584 ms | 73 % | 28 % |
+| basic-pitch live, 46 ms | 0.85 | 0.78 | 0.53 | 0.76 | 48 ms | 516 ms | 72 % | 26 % |
+| basic-pitch live, 93 ms | 0.86 | 0.71 | 0.03 | 0.72 | 83 ms | 426 ms | 86 % | 39 % |
+| basic-pitch live, 186 ms | 0.86 | 0.09 | 0.08 | 0.58 | 176 ms | 577 ms | 73 % | 31 % |
+| basic-pitch live, 372 ms | 0.88 | 0.16 | 0.12 | 0.48 | 422 ms | 611 ms | 83 % | 27 % |
+| basic-pitch live, 743 ms | 0.87 | 0.15 | 0.10 | 0.38 | 729 ms | 776 ms | 85 % | 32 % |
+
+"Range found" and "range wrong" are for the range E2 to B2: the share of its notes that are found, and the share of the
+notes sent in it that were not played. In the GuitarSet column, "9 in 10" is large for every system: notes it misses at
+the pick and finds when they are struck again.
+
+* **IDMT is the fair test**: nobody learnt from it. There the plugin's model finds more of the notes right than basic-pitch
+  in any variant (0.86 against 0.64 to 0.80), mostly because basic-pitch, which is made for any instrument and runs here
+  with its published thresholds offline, sends many notes that are not in the annotation (octaves above, notes before
+  the first pick).
+* On GuitarSet, where both learnt, they are close: 0.88 and 47 ms here, 0.85 and 48 ms for basic-pitch with 46 ms of
+  lookahead, 0.81 offline.
+* basic-pitch live is accurate with a long lookahead, and then late. With a short one it comes as soon as ours, but as
+  published it would cost far too much for the devices (section 6).
+* Without the network, the same note rules over a harmonic sum find 0.64 to 0.73.
+
+### 5.3 Separation
+
+Mixtures of notes recorded alone (`separation.py`), with the harmonics of the range at 100 % unless it says h0. SI-SDR of
+Range Out against the notes of the range as recorded (dB, higher is better); `rest`: how much of notes all outside the range
+comes out anyway; `kept`: level of notes all in the range.
+
+| Range | by frequency only (Range Octaver's rule) | + our detector | + harmonic sum | + perfect notes (the limit) |
+|---|---|---|---|---|
+| E2 to B2 | −7.0 | **2.0** | 2.6 | 4.0 |
+| E2 to E3 | −5.2 | **1.9** | 2.3 | 4.1 |
+| C3 to B3 | −3.9 | **3.4** | 3.4 | 5.9 |
+
+`kept` goes from −3.9…−7.8 dB (the fundamental alone) to −0.3…−1.3 dB (the whole note). `rest` is −35 to −41 dB with
+every method: **knowing the notes does not make the rejection of other notes better**; the rule by frequency already does it.
+What the notes give is the tone of the notes of the range. On these simple mixtures the harmonic sum does as well as the
+network, or a little better; on real playing it does not (below).
+
+Real playing (GuitarSet, player 05), the octave output judged by the annotated notes, as for Range Octaver
+(`hit`: notes of the range octaved; `false`: other notes octaved too):
+
+| Range | hit / false, frequency only | with our detector | with the harmonic sum |
+|---|---|---|---|
+| E2 to B2 | 100 / 0.8 % | 100 / 0.8 % | 100 / 0.8 % |
+| E2 to E3 | 100 / 3.5 % | 100 / 3.5 % | 100 / 3.5 % |
+| C3 to B3 | 99.9 / 2.8 % | 99.0 / 2.8 %, clean 80 → 83 % | 93.3 / 2.3 % |
+
+### 5.4 Choosing the model
+
+The network can be asked what sounded some frames before the end of its frame: later is surer, and later.
+
+| model | takes | F1, 1 s | F1, 100 ms | frame F1 | latency | range wrong |
+|---|---|---|---|---|---|---|
+| asked at once | IDMT | 0.86 | 0.68 | 0.78 | 80 ms | 20 % |
+| asked at once | GuitarSet 05 | 0.87 | 0.81 | 0.82 | 41 ms | 21 % |
+| 20 ms later (in the plugin) | IDMT | 0.86 | 0.69 | 0.79 | 86 ms | 18 % |
+| 20 ms later (in the plugin) | GuitarSet 05 | 0.88 | 0.82 | 0.81 | 47 ms | 23 % |
+| 50 ms later | IDMT | 0.86 | 0.07 | 0.75 | 117 ms | 12 % |
+| 50 ms later | GuitarSet 05 | 0.88 | 0.81 | 0.76 | 75 ms | 17 % |
+
+The model asked 20 ms later is the one in the plugin. Asked at once it sends MIDI about 8 ms sooner (median 38 against 46 ms
+on notes alone) with the same scores, but it separated a little worse (SI-SDR 1.8, 1.5 and 3.5 dB on the mixtures) and more
+often heard a note that was not there, which can mute a harmonic of the range. Asked 50 ms later it hears fewer wrong notes
+(12 % instead of 18 % in the range on IDMT) and sends them about 30 ms later. `export.py` and the thresholds of `engine.c`
+are what changes to put another one in the plugin.
+
+## 6. Cost
+
+Measured on one performance core of an Apple M1, as a share of real time, on guitar audio at 48 kHz:
+
+| Part | Share of a core |
+|---|---|
+| Range Octaver, range E2 to B2 (for scale) | 0.23 % |
+| Filter bank with notes, Range Out and octaves (audio thread) | 0.86 % |
+| Spectrum of the detector (worker) | 0.66 % |
+| Network, 1.08 million multiplications a frame (worker) | 0.86 % |
+
+The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range.
+
+**On the MOD devices this was not measured.** Range Octaver takes 1 to 2 points of DSP load on a Dwarf; by that ratio the
+audio thread of this plugin would take about 4 to 8 points, and the worker 6 to 20 % of another core. The MOD Duo is not
+expected to keep up with the detector. Memory: under 1 MB. For comparison, basic-pitch as published takes about 28 ms of
+two cores of the same M1 for each question about the latest audio, asked here every 23 ms.
+
+## 7. Tests
+
+```bash
+cd plugins && make build-range-octaver build-range-octaver-midi
+python3 tools/midi-test/test_range_octaver_midi.py        # the plugin, in a small host with a worker that can be slow
+python3 tools/octaver-test/test_range_octaver.py          # Range Octaver shares the filter bank
+python3 tools/midi-test/listen.py                         # compare by ear: tools/octaver-test/data/listen/index.html
+```
+
+`listen.py` is the listening page of Range Octaver with this plugin's versions in it (it needs what that page needs, see
+its [README](../octaver-test/README.md)).
+
+For the MOD Dwarf, `test_dwarf_binaries.sh` of tools/octaver-test also runs the tests of this plugin when the folder it
+is given holds `range-octaver-midi.lv2`. On 28 November 2026 both octavers were built for the Dwarf (GCC 7.5) without
+warnings and their tests passed on those binaries in an arm64 container; **neither this plugin nor the new interfaces
+have run on a unit**.
+
+## 8. What it does not do, and what could come next
+
+* No pitch bend; bends and slides become new notes.
+* Where the fundamental of a note of the range is also a harmonic of a note outside it, both are heard.
+* `Out` has no version without the range.
+* Not tried: a streaming basic-pitch with its own weights; training with real bass recordings; a larger network.
+* [GuitarMidi-LV2](https://github.com/geraldmwangi/GuitarMidi-LV2) does a related job. Nothing of it was used here; the
+  plan to analyse it, which waits for its author's permission, is in [docs/plans](../../docs/plans/guitarmidi-analysis.md).

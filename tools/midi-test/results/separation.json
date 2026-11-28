@@ -1,0 +1,246 @@
+{
+  "mixtures": {
+    "C3-B3": {
+      "dsp h0": {
+        "delay_ms": 12.771,
+        "kept": -3.922,
+        "rest": -34.608,
+        "si_sdr": -3.105
+      },
+      "dsp h100": {
+        "delay_ms": 15.5,
+        "kept": -0.574,
+        "rest": -34.608,
+        "si_sdr": 3.42
+      },
+      "frequency": {
+        "delay_ms": 12.812,
+        "kept": -3.922,
+        "rest": -34.608,
+        "si_sdr": -3.864
+      },
+      "net-d0 h100": {
+        "delay_ms": 17.302,
+        "kept": -0.612,
+        "rest": -34.608,
+        "si_sdr": 3.455
+      },
+      "net-d2 h0": {
+        "delay_ms": 12.771,
+        "kept": -3.922,
+        "rest": -34.608,
+        "si_sdr": -3.31
+      },
+      "net-d2 h100": {
+        "delay_ms": 18.292,
+        "kept": -0.641,
+        "rest": -34.608,
+        "si_sdr": 3.384
+      },
+      "oracle h0": {
+        "delay_ms": 12.781,
+        "kept": -3.922,
+        "rest": -34.608,
+        "si_sdr": -2.788
+      },
+      "oracle h100": {
+        "delay_ms": 10.24,
+        "kept": -0.281,
+        "rest": -34.608,
+        "si_sdr": 5.936
+      }
+    },
+    "E2-B2": {
+      "dsp h0": {
+        "delay_ms": 19.979,
+        "kept": -7.815,
+        "rest": -41.116,
+        "si_sdr": -6.973
+      },
+      "dsp h100": {
+        "delay_ms": 24.927,
+        "kept": -1.325,
+        "rest": -41.116,
+        "si_sdr": 2.589
+      },
+      "frequency": {
+        "delay_ms": 19.979,
+        "kept": -7.815,
+        "rest": -41.116,
+        "si_sdr": -6.973
+      },
+      "net-d0 h100": {
+        "delay_ms": 27.177,
+        "kept": -1.263,
+        "rest": -41.116,
+        "si_sdr": 1.795
+      },
+      "net-d2 h0": {
+        "delay_ms": 19.979,
+        "kept": -7.815,
+        "rest": -41.116,
+        "si_sdr": -6.973
+      },
+      "net-d2 h100": {
+        "delay_ms": 27.177,
+        "kept": -1.252,
+        "rest": -41.116,
+        "si_sdr": 2.009
+      },
+      "oracle h0": {
+        "delay_ms": 19.979,
+        "kept": -7.815,
+        "rest": -41.116,
+        "si_sdr": -6.973
+      },
+      "oracle h100": {
+        "delay_ms": 12.552,
+        "kept": -0.907,
+        "rest": -41.116,
+        "si_sdr": 4.033
+      }
+    },
+    "E2-E3": {
+      "dsp h0": {
+        "delay_ms": 17.479,
+        "kept": -6.457,
+        "rest": -38.635,
+        "si_sdr": -5.162
+      },
+      "dsp h100": {
+        "delay_ms": 21.125,
+        "kept": -1.278,
+        "rest": -38.635,
+        "si_sdr": 2.307
+      },
+      "frequency": {
+        "delay_ms": 17.479,
+        "kept": -6.457,
+        "rest": -38.635,
+        "si_sdr": -5.162
+      },
+      "net-d0 h100": {
+        "delay_ms": 21.781,
+        "kept": -1.298,
+        "rest": -38.635,
+        "si_sdr": 1.502
+      },
+      "net-d2 h0": {
+        "delay_ms": 17.479,
+        "kept": -6.457,
+        "rest": -38.635,
+        "si_sdr": -5.162
+      },
+      "net-d2 h100": {
+        "delay_ms": 21.062,
+        "kept": -1.308,
+        "rest": -38.635,
+        "si_sdr": 1.942
+      },
+      "oracle h0": {
+        "delay_ms": 17.479,
+        "kept": -6.457,
+        "rest": -38.635,
+        "si_sdr": -5.162
+      },
+      "oracle h100": {
+        "delay_ms": 11.51,
+        "kept": -0.971,
+        "rest": -38.635,
+        "si_sdr": 4.14
+      }
+    }
+  },
+  "recordings": {
+    "C3-B3": {
+      "dsp h0": {
+        "clean": 79.605,
+        "false": 2.336,
+        "hit": 93.331,
+        "in_db": 0.085,
+        "out_db": -29.922
+      },
+      "frequency": {
+        "clean": 79.653,
+        "false": 2.787,
+        "hit": 99.947,
+        "in_db": 0.425,
+        "out_db": -28.781
+      },
+      "net-d2 h0": {
+        "clean": 82.554,
+        "false": 2.804,
+        "hit": 98.95,
+        "in_db": 0.356,
+        "out_db": -29.233
+      },
+      "oracle h0": {
+        "clean": 82.809,
+        "false": 2.57,
+        "hit": 99.877,
+        "in_db": 0.415,
+        "out_db": -29.285
+      }
+    },
+    "E2-B2": {
+      "dsp h0": {
+        "clean": 88.452,
+        "false": 0.77,
+        "hit": 100.0,
+        "in_db": -0.376,
+        "out_db": -56.915
+      },
+      "frequency": {
+        "clean": 88.455,
+        "false": 0.758,
+        "hit": 100.0,
+        "in_db": -0.376,
+        "out_db": -56.908
+      },
+      "net-d2 h0": {
+        "clean": 88.455,
+        "false": 0.758,
+        "hit": 100.0,
+        "in_db": -0.376,
+        "out_db": -56.908
+      },
+      "oracle h0": {
+        "clean": 88.455,
+        "false": 0.758,
+        "hit": 100.0,
+        "in_db": -0.376,
+        "out_db": -56.908
+      }
+    },
+    "E2-E3": {
+      "dsp h0": {
+        "clean": 88.96,
+        "false": 3.54,
+        "hit": 100.0,
+        "in_db": -0.252,
+        "out_db": -46.799
+      },
+      "frequency": {
+        "clean": 88.984,
+        "false": 3.54,
+        "hit": 100.0,
+        "in_db": -0.252,
+        "out_db": -46.799
+      },
+      "net-d2 h0": {
+        "clean": 88.984,
+        "false": 3.54,
+        "hit": 100.0,
+        "in_db": -0.252,
+        "out_db": -46.799
+      },
+      "oracle h0": {
+        "clean": 88.984,
+        "false": 3.54,
+        "hit": 100.0,
+        "in_db": -0.252,
+        "out_db": -46.799
+      }
+    }
+  }
+}

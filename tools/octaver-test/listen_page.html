@@ -63,6 +63,7 @@ tr[data-current] { background: var(--band); }
 .meter b { font-weight: 400; min-width: 52px; }
 .track { width: 110px; }
 .credit { font-size: 12px; color: var(--ink-2); }
+#tables { display: flex; flex-direction: column; gap: 20px; }
 @media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } .stage { order: -1; } }
 </style>
 
@@ -114,6 +115,7 @@ tr[data-current] { background: var(--band); }
       <th data-t="scoreVersion"></th><th data-t="scoreHit"></th><th data-t="scoreLeak"></th>
       <th data-t="scoreClean"></th><th data-t="scoreDelay"></th></tr></thead><tbody></tbody></table></div>
   </section>
+  <div id="tables"></div>
   <p class="credit" data-t="credit"></p>
 </main>
 
@@ -373,7 +375,7 @@ const button = (parent, text, attribute, value, click) => {
 };
 document.querySelectorAll("[data-t]").forEach(e => { e.textContent = S[e.dataset.t]; });
 INDEX.takes.forEach((take, i) => button($("takes"), S.excerpts[take.kind] || take.name.replace(/^\d+_/, ""), "take", i, () => chooseTake(i)));
-for (const group of ["dry", "ours", "thread", "plain"]) {
+for (const group of INDEX.groups || ["dry", "ours", "thread", "plain"]) {
   const members = versions.filter(v => v.group === group);
   if (!members.length) continue;
   const section = document.createElement("section"), title = document.createElement("h3");
@@ -395,6 +397,26 @@ versions.filter(v => INDEX.scores[v.id]).forEach(v => {
   row.insertCell().textContent = Math.round(s.delay) + " ms";
 });
 if (!Object.keys(INDEX.scores).length) $("scores").hidden = true;
+// more tables, added by another tool (tools/midi-test/listen.py): texts by their key in the strings, one version a row
+(INDEX.tables || []).forEach(table => {
+  const section = document.createElement("section"); section.className = "panel";
+  const part = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+  const scroll = document.createElement("div"); scroll.className = "scroll";
+  const grid = document.createElement("table"), head = grid.createTHead().insertRow();
+  table.header.forEach(key => head.appendChild(part("th", S[key])));
+  const rows = grid.createTBody();
+  table.rows.forEach(([id, ...cells]) => {
+    const row = rows.insertRow();
+    if (versions.some(v => v.id === id)) {
+      row.dataset.row = id;
+      button(row.insertCell(), S.names[id], "version", id, () => { chooseVersion(id); $("now").scrollIntoView({behavior: "smooth", block: "center"}); });
+    } else { row.insertCell().textContent = S.names[id]; }
+    cells.forEach(value => { row.insertCell().textContent = value; });
+  });
+  scroll.appendChild(grid);
+  section.append(part("h2", S[table.title]), part("p", S[table.note], "sub"), scroll);
+  $("tables").appendChild(section);
+});
 if (INDEX.takes.length < 2) $("takes").hidden = true;
 
 $("play").addEventListener("click", () => state.playing ? pause() : play());

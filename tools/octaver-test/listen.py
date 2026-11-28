@@ -181,8 +181,11 @@ def own_take(path):
     return Take(path.stem, audio, [])
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(extra=None, description=__doc__):
+    """`extra`, for another tool that adds versions to the page (tools/midi-test/listen.py): a dict with `takes` (name:
+    kind, instead of the excerpts of this tool), `load` (name -> Take), `versions` (their entries for the page), `audio`
+    (take -> {id: signal}), `strings` (dict merged into the texts), `groups` (their order) and `tables`."""
+    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("recordings", nargs="*", type=Path, help="your own WAV files, instead of GuitarSet")
     parser.add_argument("--strings", type=Path, help="JSON that replaces texts of listen_strings.json")
     parser.add_argument("--out", type=Path, default=DATA / "listen")
@@ -193,10 +196,13 @@ def main():
     if missing:
         print("not built (third_party/build.sh), left out:", ", ".join(missing))
     strings = json.loads((HERE / "listen_strings.json").read_text())
+    layers = [extra["strings"]] if extra else []
     if args.strings:
-        for key, value in json.loads(args.strings.read_text()).items():
+        layers.append(json.loads(args.strings.read_text()))
+    for layer in layers:
+        for key, value in layer.items():
             if isinstance(value, dict):
-                strings[key].update(value)
+                strings.setdefault(key, {}).update(value)
             else:
                 strings[key] = value
 
@@ -205,8 +211,10 @@ def main():
         heard = [own_take(p) for p in args.recordings]
     else:
         scored_on = takes()                  # the corpus of the measurements
-        heard = takes(LISTEN)                # what the page plays
-    shown = list(LISTEN) if not args.recordings else [t.name for t in heard]
+        # what the page plays
+        heard = [extra["load"](name) for name in extra["takes"]] if extra else takes(LISTEN)
+    kinds = extra["takes"] if extra else LISTEN
+    shown = list(kinds) if not args.recordings else [t.name for t in heard]
     every = {t.name: t for t in scored_on + heard}
     outputs, results = {}, {}
     with ProcessPoolExecutor() as pool:
@@ -237,6 +245,12 @@ def main():
         print(f"{key:11s} hit {raw.hit:6.1%}  leak {raw.false:6.1%}  clean {raw.clean:6.1%}  "
               f"delay {scores[key]['delay']:4.0f} ms  level matched {scores[key]['gain_db']:+5.1f} dB")
 
+    if extra and not args.recordings:
+        for name in shown:
+            for key, signal in extra["audio"](every[name]).items():
+                outputs[key, name], gains[key] = signal, 1.0
+    added = [v["id"] for v in extra["versions"]] if extra and not args.recordings else []
+
     args.out.mkdir(parents=True, exist_ok=True)
     listed = []
     for number, name in enumerate(shown):
@@ -253,12 +267,12 @@ def main():
             "audio": {"dry": audio_data(dry)},
             "spectrum": {"dry": spectrogram(dry, reference)},
         }
-        for key in versions:
+        for key in [*versions, *added]:
             wet = outputs[key, name][a:a + length] * gains[key]
             data["audio"][key] = audio_data(wet)
             data["spectrum"][key] = spectrogram(wet, reference)
         (args.out / f"take{number}.js").write_text(f"window.TAKES[{number}]={json.dumps(data)};")
-        listed.append({"name": name, "start": start, "kind": LISTEN.get(name, "")})
+        listed.append({"name": name, "start": start, "kind": kinds.get(name, "")})
         print(f"take{number}.js  {name}  from {start:.1f} s")
 
     index = {
@@ -266,6 +280,9 @@ def main():
         "versions": [dict(id=k, group=v["group"], range=v.get("range"), lowest=v.get("lowest", False),
                           ratios=v.get("ratios", [0.5])) for k, v in versions.items()],
     }
+    if added:
+        index["versions"] += extra["versions"]
+        index["groups"], index["tables"] = extra["groups"], extra["tables"]
     page = (HERE / "listen_page.html").read_text()
     page = page.replace("__TITLE__", strings["title"]).replace("__LANG__", strings["lang"])
     page = page.replace("/*__INDEX__*/null", json.dumps(index).replace("</", "<\\/"))
