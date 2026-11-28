@@ -48,16 +48,23 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <span class="pin" style="--x:5.5%;--y:16.3%">2</span>
 <span class="pin" style="--x:72.0%;--y:16.3%">3</span>
 <span class="pin" style="--x:72.0%;--y:47.0%">4</span>
-<span class="pin" style="--x:14.2%;--y:53.8%">5</span>
-<span class="pin" style="--x:23.3%;--y:53.8%">6</span>
-<span class="pin" style="--x:32.3%;--y:53.8%">7</span>
-<span class="pin" style="--x:49.4%;--y:78.7%">8</span>
-<span class="pin" style="--x:39.2%;--y:89.9%">9</span>
-<span class="pin" style="--x:72.0%;--y:89.9%">10</span>
-<span class="pin" style="--x:83.4%;--y:79.3%">11</span>
-<span class="pin" style="--x:1.6%;--y:52.5%">12</span>
-<span class="pin" style="--x:91.8%;--y:57.1%">13</span>
-<span class="pin" style="--x:91.3%;--y:72.2%">14</span>
+<span class="pin" style="--x:14.3%;--y:62.0%">5</span>
+<span class="pin" style="--x:23.4%;--y:62.0%">6</span>
+<span class="pin" style="--x:32.4%;--y:62.0%">7</span>
+<span class="pin" style="--x:52.6%;--y:62.0%">8</span>
+<span class="pin" style="--x:70.8%;--y:62.0%">9</span>
+<span class="pin" style="--x:26.9%;--y:78.7%">10</span>
+<span class="pin" style="--x:49.4%;--y:78.7%">11</span>
+<span class="pin" style="--x:72.0%;--y:78.7%">12</span>
+<span class="pin" style="--x:39.2%;--y:89.9%">13</span>
+<span class="pin" style="--x:72.0%;--y:89.9%">14</span>
+<span class="pin" style="--x:83.4%;--y:79.3%">15</span>
+<span class="pin" style="--x:1.6%;--y:52.5%">16</span>
+<span class="pin" style="--x:95.2%;--y:15.8%">17</span>
+<span class="pin" style="--x:95.2%;--y:30.9%">18</span>
+<span class="pin" style="--x:95.2%;--y:46.1%">19</span>
+<span class="pin" style="--x:94.4%;--y:61.2%">20</span>
+<span class="pin" style="--x:52.5%;--y:3.9%">21</span>
 </div>
 <figcaption>Range Octaver MIDI with the range E2 to E3, hearing an E2 and a B2.</figcaption>
 </figure>
@@ -71,17 +78,20 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 | <span class="num">5</span>**Direct** | The level of your own sound on `Out`. From Off to +12 dB. |
 | <span class="num">6</span>**Range** | The level of `Range Out`. |
 | <span class="num">7</span>**Harm.** | How much of the harmonics of the notes of the range is heard in `Range Out`. 100 % is the whole note, 0 % its fundamental alone; the octaves are made without them. Needs Detect notes. |
-| <span class="num">8</span>**Detect notes** | Listens for the notes, to separate them better. |
-| <span class="num">9</span>**MIDI** | What `MIDI Out` sends: **Off**, the notes of the **Range**, or **All** that are heard. |
-| <span class="num">10</span>**Transpose** | Semitones added to the MIDI notes, from −36 to +36. |
-| <span class="num">11</span>**On** | The footswitch and its light (MOD's bypass). Off, `Out` is your input, the other outputs are silent and the MIDI notes end. |
-| <span class="num">12</span>**In** | The audio input. |
-| <span class="num">13</span>**Range Out** | The notes of the range alone, at their own pitch. |
-| <span class="num">14</span>**MIDI Out** | The notes as MIDI. |
-
-Between them are **−2 oct**, **−1 oct**, **+1 oct** (the levels of the octave voices of the range; only −1 oct is on at first),
-**Tone** (a low-pass filter on the octaves), **Lowest only** and **Split outputs**. The two upper jacks are `Out` and
-`Octave Out`.
+| <span class="num">8</span>**−2 oct, −1 oct, +1 oct** | The level of each octave voice of the range, from Off to +12 dB. Only −1 oct is on at first. |
+| <span class="num">9</span>**Tone** | A low-pass filter on the octaves only, from 100 Hz (dark) to 4 kHz (open). |
+| <span class="num">10</span>**Lowest only** | Takes only the lowest note playing in the range, in the audio and in MIDI (Range). |
+| <span class="num">11</span>**Detect notes** | Listens for the notes, to separate them better. |
+| <span class="num">12</span>**Split outputs** | The octaves leave only by `Octave Out`. |
+| <span class="num">13</span>**MIDI** | What `MIDI Out` sends: **Off**, the notes of the **Range**, or **All** that are heard. |
+| <span class="num">14</span>**Transpose** | Semitones added to the MIDI notes, from −36 to +36. |
+| <span class="num">15</span>**On** | The footswitch and its light (MOD's bypass). Off, `Out` is your input, the other outputs are silent and the MIDI notes end. |
+| <span class="num">16</span>**In** | The audio input. |
+| <span class="num">17</span>**Out** | Your direct sound, with the octaves unless Split outputs is on. |
+| <span class="num">18</span>**Octave Out** | The octaves alone, always. |
+| <span class="num">19</span>**Range Out** | The notes of the range alone, at their own pitch. |
+| <span class="num">20</span>**MIDI Out** | The notes as MIDI. |
+| <span class="num">21</span>**Keys / Neck** | What the map looks like. It changes nothing in the sound and is saved with the pedalboard. |
 
 ## 3. Interactive manual
 
@@ -172,10 +182,56 @@ Assign the controls to your device with the buttons of the settings page:
 ## 9. On the screen of the device
 
 On a **MOD Dwarf** or **MOD Duo X** whose system can show **widgets** (the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets)
-extension, in the Starless images), the plugin draws on the screen the same three widgets as Range Octaver: **Range** (the ends
-of the range, a map of the notes and the lowest note), **Neck** (the range on a guitar neck) and **Voices** (the levels of the
-direct sound and of the octaves). Place them in the **Display** dialog of the Device menu. Other devices, the MOD Duo
-included, play the same and draw nothing.
+extension, in the Starless images), Range Octaver MIDI draws on the screen. Other devices, the MOD Duo included, play the same and
+draw nothing.
+
+![The widgets on a MOD Dwarf and on a MOD Duo X](images/range-octaver-midi-display.webp)
+
+### Placing a widget
+
+1. Open the **Display** dialog (the Device menu of MOD UI) and choose **Range**, **Neck** or **Voices** in the widgets of the pedalboard.
+2. **Place** it on an area of the screen. The dialog only offers the areas that are big enough for it.
+3. The dialog offers to assign the controls that go with the widget (the ends of the range and Lowest note only, or the four
+   levels). Change them or leave them out.
+4. **Save**.
+
+The widgets only show: the controls are the ones you assign.
+
+They are the widgets of Range Octaver: the note they show as playing is the lowest one found from the sound. The notes
+of the detector and the MIDI settings are not drawn on the screen.
+
+### Range
+
+The two ends of the range, a **map of the notes** with the range lit, and the **lowest note** of the range that is playing,
+with a mark under it on the map. At the bottom, `LOW` (Lowest only), `SPLIT`, or the voices that sound.
+
+| MOD Dwarf | MOD Duo X | What you see |
+|---|---|---|
+| ![Range on a footer of the MOD Dwarf](images/range-octaver-midi-range-dwarf-footC.webp)<small>A footer</small> | ![Range on a footer of the MOD Duo X](images/range-octaver-midi-range-duox-foot1.webp)<small>A footer</small> | The range and the note that plays. |
+| ![Range on one column of the MOD Dwarf](images/range-octaver-midi-range-dwarf-col1.webp)<small>One column</small> | ![Range on two knobs of the MOD Duo X](images/range-octaver-midi-range-duox-knobs1-2.webp)<small>Two knobs</small> | The range, the note and the map. |
+| ![Range on the whole screen of the MOD Dwarf](images/range-octaver-midi-range-dwarf-full.webp)<small>The whole screen</small> | ![Range on the whole screen of the MOD Duo X](images/range-octaver-midi-range-duox-full.webp)<small>The whole screen</small> | A map with one bar a note. |
+
+![The states of Range](images/range-octaver-midi-range-states.webp)
+
+### Neck
+
+The range on the **neck of a guitar**, the thin **e** string on top: a square on every position whose note is in the range, a
+bigger one where the note that plays is. As many frets as fit; the dotted line across is the 12th fret. It needs at least two
+columns.
+
+| MOD Dwarf | MOD Duo X | What you see |
+|---|---|---|
+| ![Neck on two columns of the MOD Dwarf](images/range-octaver-midi-neck-dwarf-col1-2.webp)<small>Two columns</small> | ![Neck on the four knobs of the MOD Duo X](images/range-octaver-midi-neck-duox-knobs.webp)<small>The four knobs</small> | The first frets. |
+| ![Neck on three columns of the MOD Dwarf](images/range-octaver-midi-neck-dwarf-col1-3.webp)<small>Three columns</small> | ![Neck on the encoder band and knobs of the MOD Duo X](images/range-octaver-midi-neck-duox-enc-knobs.webp)<small>Encoder band and knobs</small> | The whole neck, with the names of the strings. |
+
+![The states of Neck](images/range-octaver-midi-neck-states.webp)
+
+### Voices
+
+The levels of **Direct**, **−2**, **−1** and **+1** as bars, with the value in dB where there is room. The dots beside a bar
+mark 0 dB.
+
+![The states of Voices](images/range-octaver-midi-voices-states.webp)
 
 ## 10. Factory presets
 
@@ -188,7 +244,30 @@ included, play the same and draw nothing.
 | Every note to MIDI | E2 to E6 | MIDI sends All, no audio octave |
 | Lowest note of the chord | E2 to B3 | Lowest only: one octave, one MIDI note |
 
-## 11. Questions & answers
+## 11. Tips
+
+### Put it first
+
+Distortion, modulation and delay before it blur the notes. Put them after, on any of the outputs.
+
+### Choose a pickup with a clear low end
+
+The neck pickup makes low notes easier to follow than a thin bridge sound.
+
+### Mute what you do not play
+
+A ringing open string inside the range is a note like any other: it is separated, octaved and sent as MIDI.
+
+### Start narrow
+
+The narrower the range, the less of the other notes gets in. If notes you meant as melody come through, lower **To** by a
+note or two while you play them.
+
+### Play the synth softly in
+
+MIDI notes arrive a little after the pick. A synth sound with a soft attack, or one doubled with your own sound, hides it.
+
+## 12. Questions & answers
 
 ### Range Out is silent.
 
@@ -217,11 +296,11 @@ tens of milliseconds.
 The detector runs apart from the audio: if the device is too busy, notes come late or are missed, and the sound goes on. On a
 MOD Duo it may not keep up.
 
-## 12. Specifications
+## 13. Specifications
 
 | Item | Value |
 |---|---|
-| Version | v1.0.5 |
+| Version | v1.0.7 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |

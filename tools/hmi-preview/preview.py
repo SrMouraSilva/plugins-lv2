@@ -712,6 +712,21 @@ STATES = {
         ("Footswitch 6 turned on: its pop-up", ("footswitches", "", "", {"__switches__": [1, 4], "__press__": (6, 1.0)}, None, 0.3), (82, 37)),
         ("...and turned off", ("footswitches", "", "", {"__switches__": [1, 4, 6], "__press__": (6, 0.0)}, None, 0.3), (82, 37)),
         ("The pop-up in a footer", ("footswitches", "", "", {"__switches__": [1, 4], "__addressed__": [4, 6], "__press__": (6, 1.0)}, None, 0.3), (51, 10)),
+# Range Octaver MIDI draws the widgets of Range Octaver: the same pictures, but it has no Vintage mode
+def _without_vintage(scene):
+    symbol, name, subtitle, values, preset, seconds = scene
+    values = None if values is None else {k: v for k, v in values.items() if k != "mode"}
+    return symbol, name, subtitle.replace(" vintage,", ""), values, preset, seconds
+
+
+SCENES["range-octaver-midi"] = [_without_vintage(s) for s in SCENES["range-octaver"]]
+MANUAL["range-octaver-midi"] = MANUAL["range-octaver"]
+for _symbol in ("range", "neck", "voices"):
+    AREA_SCENE[("range-octaver-midi", _symbol)] = AREA_SCENE[("range-octaver", _symbol)]
+    STATES[("range-octaver-midi", _symbol)] = [(caption.replace(", vintage", ""), _without_vintage(s), size)
+                                               for caption, s, size in STATES[("range-octaver", _symbol)]]
+
+
         ("The whole screen: the unassigned ones have a dotted box", ("footswitches", "", "", {"__switches__": [1, 4, 6], "__addressed__": [4, 6]}, None, 0.2), (128, 64)),
     ],
     ("gossiper", "potentiometers"): [

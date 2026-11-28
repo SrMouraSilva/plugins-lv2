@@ -37,9 +37,9 @@ The pictures go to `tools/hmi-preview/out/` (git-ignored), except the ones of th
 | Tetr4 Switch, Hept7 Switch | `preset` | the preset that is on (number and name), what it turns on; every preset on a tall area |
 | Gossiper | `footswitches` | which of the seven are on (all seven on the whole screen, the unassigned ones with a dotted box and UNASSIGNED); a footswitch that changes shows its name and state over the widget for 1.5 s; only the ones in use (all seven when none is), in every area: the settings page marks the assigned ones in `footswitch_in_use_N`, because the device only reports its own controls |
 | Gossiper | `potentiometers` | the four as bars with their value |
-| Range Octaver | `range` | the two ends of the range, a map of the notes with the range lit and the lowest note playing; `LOW`, `VIN`, `SPLIT` or the voices |
-| Range Octaver | `neck` | the range on the neck of a guitar, thin e on top; falls back to `range` where the area is too small |
-| Range Octaver | `voices` | the four levels as bars |
+| Range Octaver, Range Octaver MIDI | `range` | the two ends of the range, a map of the notes with the range lit and the lowest note playing; `LOW`, `VIN` (not in the MIDI one), `SPLIT` or the voices |
+| Range Octaver, Range Octaver MIDI | `neck` | the range on the neck of a guitar, thin e on top; falls back to `range` where the area is too small |
+| Range Octaver, Range Octaver MIDI | `voices` | the four levels as bars |
 | Terrarium Poly Octave (port) | `voices` | the four knobs as bars (an addition of the port) |
 | Mod Terrarium Poly Octave | `voices` | the four knobs as bars (the same drawing as the port's) |
 

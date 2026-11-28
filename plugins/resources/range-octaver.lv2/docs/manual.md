@@ -54,16 +54,16 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <span class="pin" style="--x:6.0%;--y:17.8%">2</span>
 <span class="pin" style="--x:70.3%;--y:17.8%">3</span>
 <span class="pin" style="--x:70.3%;--y:53.7%">4</span>
-<span class="pin" style="--x:17.9%;--y:60.4%">5</span>
-<span class="pin" style="--x:33.2%;--y:60.4%">6</span>
-<span class="pin" style="--x:68.1%;--y:60.4%">7</span>
+<span class="pin" style="--x:18.0%;--y:69.9%">5</span>
+<span class="pin" style="--x:33.3%;--y:69.9%">6</span>
+<span class="pin" style="--x:68.2%;--y:69.9%">7</span>
 <span class="pin" style="--x:26.6%;--y:88.2%">8</span>
 <span class="pin" style="--x:48.4%;--y:88.2%">9</span>
 <span class="pin" style="--x:70.3%;--y:88.2%">10</span>
 <span class="pin" style="--x:82.3%;--y:75.8%">11</span>
 <span class="pin" style="--x:1.8%;--y:61.4%">12</span>
-<span class="pin" style="--x:91.0%;--y:31.4%">13</span>
-<span class="pin" style="--x:91.0%;--y:49.1%">14</span>
+<span class="pin" style="--x:94.7%;--y:18.5%">13</span>
+<span class="pin" style="--x:94.7%;--y:36.2%">14</span>
 <span class="pin" style="--x:53.1%;--y:4.6%">15</span>
 </div>
 <figcaption>Range Octaver with the range B0 to B2, playing a G2.</figcaption>
@@ -283,7 +283,7 @@ Yes. The range starts at B0, the lowest string of a five-string bass.
 
 | Item | Value |
 |---|---|
-| Version | v1.0.9 |
+| Version | v1.0.11 |
 | Audio | 1 input, 2 outputs (Out, Octave Out) |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Range | B0 to E6 (MIDI 23 to 88) |

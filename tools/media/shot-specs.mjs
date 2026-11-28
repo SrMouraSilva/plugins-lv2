@@ -61,16 +61,18 @@ const KILL_PINS = [['.ks-mono'], ['.ks-open'], ['.ks-pattern-name', 1, 0], ['.ks
 const RO_PLAYING = `send({ type: 'change', symbol: 'lowest_note', value: 43 })`;
 const ro = (symbol, value) => `send({ type: 'change', symbol: '${symbol}', value: ${value} })`;
 const RO_PINS = [['.ro-playing', 1, 0], ['.ro-end[data-end="range_low"]', 0, 0], ['.ro-end[data-end="range_high"]', 1, 0], ['.ro-map', 1, 1],
-  ['.ro-knob[data-symbol="direct_level"]'], ['.ro-knob[data-symbol="down2_level"]'], ['.ro-knob[data-symbol="tone"]'], ['.ro-chip[data-symbol="lowest_only"]'],
-  ['.ro-chip[data-symbol="mode"]'], ['.ro-chip[data-symbol="split"]'], ['.ro-foot', .9, .1], ['.mod-input', .9, 1.4], ['.mod-output', .35, 1.4], ['.mod-output:last-child', .35, 1.4], ['.ro-views', 1, 0]];
+  ['.ro-knob[data-symbol="direct_level"]', 1, .72], ['.ro-knob[data-symbol="down2_level"]', 1, .72], ['.ro-knob[data-symbol="tone"]', 1, .72], ['.ro-chip[data-symbol="lowest_only"]'],
+  ['.ro-chip[data-symbol="mode"]'], ['.ro-chip[data-symbol="split"]'], ['.ro-foot', .9, .1], ['.mod-input', .9, 1.4], ['.mod-output', .62, .5], ['.mod-output:last-child', .62, .5], ['.ro-views', 1, 0]];
 
 // Range Octaver MIDI: two notes of the range being heard
 const ROM_PLAYING = [`send({ type: 'change', symbol: 'range_low', value: 40 })`, `send({ type: 'change', symbol: 'range_high', value: 52 })`,
   `send({ type: 'change', symbol: 'note_1', value: 40 })`, `send({ type: 'change', symbol: 'note_2', value: 47 })`];
 const ROM_PINS = [['.rom-playing', 1, 0], ['.rom-end[data-end="range_low"]', 0, 0], ['.rom-end[data-end="range_high"]', 1, 0], ['.rom-map', 1, 1],
-  ['.rom-knob[data-symbol="direct_level"]'], ['.rom-knob[data-symbol="range_level"]'], ['.rom-knob[data-symbol="harmonics"]'],
-  ['.rom-chip[data-symbol="detection"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1], ['.mod-input', .9, 1.4],
-  ['.mod-output:nth-child(3)', .35, 1.4], ['.mod-output:last-child', .35, 1.4]];
+  ['.rom-knob[data-symbol="direct_level"]', 1, .72], ['.rom-knob[data-symbol="range_level"]', 1, .72], ['.rom-knob[data-symbol="harmonics"]', 1, .72],
+  ['.rom-knob[data-symbol="down1_level"]', 1, .72], ['.rom-knob[data-symbol="tone"]', 1, .72], ['.rom-chip[data-symbol="lowest_only"]'],
+  ['.rom-chip[data-symbol="detection"]'], ['.rom-chip[data-symbol="split"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1],
+  ['.mod-input', .9, 1.4], ['.mod-output', .62, .5], ['.mod-output:nth-child(2)', .62, .5], ['.mod-output:nth-child(3)', .62, .5],
+  ['.mod-output:last-child', .62, .5], ['.rom-views', 1, 0]];
 
 export const shots = {
   'range-octaver-midi': [
