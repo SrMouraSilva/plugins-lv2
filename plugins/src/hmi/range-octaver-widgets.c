@@ -84,7 +84,10 @@ static void mode_text(char* text, size_t size, const RangeOctaverView* view, int
 
         const size_t with = length + strlen(words[i]) + (length > 0 ? 1 : 0);
         if (with <= (size_t) max_chars && with < size) {
-            snprintf(text + length, size - length, "%s%s", length > 0 ? " " : "", words[i]);
+            if (length > 0) {
+                text[length++] = ' ';
+            }
+            memcpy(text + length, words[i], strlen(words[i]) + 1); // it fits: checked above
             length = with;
         }
     }

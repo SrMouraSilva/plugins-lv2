@@ -26,10 +26,14 @@ class Tuning(ctypes.Structure):
             "lowest_floor_db", "gate_db")] + [("align_signs", ctypes.c_bool)]
 
 
+class Notes(ctypes.Structure):
+    _fields_ = [("sounding", ctypes.c_uint8 * 128)]
+
+
 class Settings(ctypes.Structure):
     _fields_ = [("range_low", ctypes.c_float), ("range_high", ctypes.c_float), ("lowest_only", ctypes.c_bool),
                 ("vintage", ctypes.c_bool), ("down2", ctypes.c_float), ("down1", ctypes.c_float),
-                ("up1", ctypes.c_float)]
+                ("up1", ctypes.c_float), ("notes", ctypes.POINTER(Notes)), ("harmonics", ctypes.c_float)]
 
 
 _library = None
@@ -51,6 +55,8 @@ def library():
         lib.octaver_free.argtypes = [ctypes.c_void_p]
         lib.octaver_process.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p, ctypes.c_void_p,
                                         ctypes.c_uint32]
+        lib.octaver_process_split.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p,
+                                              ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
         lib.octaver_lowest_note.argtypes = [ctypes.c_void_p]
         _library = lib
     return _library

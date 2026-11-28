@@ -40,6 +40,12 @@ typedef struct {
     bool align_signs;        // keep neighbouring bands in step
 } OctaverTuning;
 
+// What is known of the notes that sound, from a note detector. Optional (Range Octaver MIDI): without it the bands are
+// chosen by their frequency alone.
+typedef struct {
+    uint8_t sounding[128];   // 1 for each MIDI note that is sounding
+} OctaverNotes;
+
 typedef struct {
     float range_low;         // MIDI note, inclusive
     float range_high;        // MIDI note, inclusive
@@ -48,6 +54,11 @@ typedef struct {
     float down2;             // linear gains of the voices
     float down1;
     float up1;
+    // With the notes known: a band of the range that carries a harmonic of a note outside it is muted (unless a note of
+    // the range sounds there), and in the range at its own pitch (not in the octaves) the harmonics of the notes of the
+    // range are heard too, at this level (0 to 1). NULL: neither. The sound never waits for the notes: a band follows its frequency until they say otherwise.
+    const OctaverNotes *notes;
+    float harmonics;
 } OctaverSettings;
 
 typedef struct Octaver Octaver;
@@ -61,6 +72,11 @@ void octaver_reset(Octaver *self);
 
 // Real-time safe. `out` receives only the octave voices; it may be the same buffer as `in`. Any block size.
 void octaver_process(Octaver *self, const OctaverSettings *settings, const float *in, float *out, uint32_t samples);
+
+// The same, and `range` receives what was selected as it was played, at its own pitch: the range separated from the rest.
+// `range` may be NULL; it must not be `in` or `out`.
+void octaver_process_split(Octaver *self, const OctaverSettings *settings, const float *in, float *out, float *range,
+                           uint32_t samples);
 
 // The MIDI note of the lowest note of the range that is playing, 0 when there is none
 int octaver_lowest_note(const Octaver *self);
