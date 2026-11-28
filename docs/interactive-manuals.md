@@ -28,7 +28,8 @@ Contents
 
 ## 1. How it works
 
-The build (`tools/manual/build_manual_html.py`) puts three things in `modgui/manual.html`, which stays **one self-contained file**:
+The build (`tools/manual/build_manual_html.py`) puts three things in `modgui/manual.html`, minified (the pictures of
+MOD UI that the frame shows are files of `modgui/manual/`, like every picture of the manual):
 
 1. **The page of the frame**, as a JSON string (`interactive.py`: `frame_document`). It holds the **real files of the bundle**, read at
    build time: the icon and the settings template (rendered with a small Mustache, with the ports and the presets of the TTL, as
@@ -210,7 +211,7 @@ look at `hostSelects`, and keep it generic by what the TTL has (the ports), not 
 
 ## 8. Checking
 
-Build, open `modgui/manual.html` in a browser (also from `file://`: it must work offline) and go to the section. Check, at **phone (390), tablet (820)
+Build, run `python3 tools/modgui-preview/serve.py`, open the address of the manual that it prints and go to the section. Check, at **phone (390), tablet (820)
 and desktop (1440) widths**, light and dark:
 
 * the preview loads, the button opens the full screen, Esc and *Close* close it and the focus goes back to the button; with a long page behind it nothing jumps;

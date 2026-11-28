@@ -1,13 +1,13 @@
 # Writing an HTML manual for a plugin
 
 `modgui:documentation` can point to an **HTML file**, and MOD UI opens it in a new tab from the plugin's page. This
-repository writes each manual once, in Markdown (`docs/manual.md`), and builds a single, self-contained page from it
-(`modgui/manual.html`) with a cover, a side navigation, numbered steps, callouts, video cards, collapsible questions, a
+repository writes each manual once, in Markdown (`docs/manual.md`), and builds a page from it
+(`modgui/manual.html`, with its pictures in `modgui/manual/`) with a cover, a side navigation, numbered steps, callouts, video cards, collapsible questions, a
 dark theme and a print style. This guide is for anyone who wants the same for their plugin.
 
 Contents
 
-1. [Why a self-contained page](#1-why-a-self-contained-page)
+1. [How MOD UI serves it, and keeping it light](#1-how-mod-ui-serves-it-and-keeping-it-light)
 2. [Files](#2-files)
 3. [Building](#3-building)
 4. [`manual.json`](#4-manualjson)
@@ -18,20 +18,29 @@ Contents
 
 ---
 
-## 1. Why a self-contained page
+## 1. How MOD UI serves it, and keeping it light
 
 MOD UI serves the documentation at `/effect/file/documentation?uri=<plugin uri>`: whatever the page links to with a
-relative path (`images/x.webp`, `style.css`) is looked up at `/effect/file/images/x.webp`, which does not exist. So the
-builder puts **everything inside the one file**: the CSS, the JavaScript and every image (as `data:` URIs; screenshots
-over 150 KB are re-encoded as WebP). It also works offline and when the file is attached to an e-mail.
+relative path (`images/x.webp`, `style.css`) is looked up at `/effect/file/images/x.webp`, which does not exist. What
+does work is `/resources/<file>?uri=<plugin uri>`, which serves any file of the bundle's `modgui:resourcesDirectory`
+(`modgui/`), subfolders included. So the builder:
+
+* puts the **CSS and the JavaScript inside the page**, minified;
+* writes every **picture as a file** of `modgui/manual/` and links it as
+  `/resources/manual/<file>?uri=<plugin uri>&v=<hash of the file>`. MOD UI tells the browser to keep what it serves for a
+  year, so the hash is what makes a changed picture load again. Files no longer used are removed;
+* uses the pictures that are already in `modgui/` (the screenshot of the cover) where they are.
+
+A page with everything inside it (pictures as `data:` URIs) is what the builder writes when asked for another output
+(`build(plugin, output)`, used by the documentation site): it works offline, but it is a third bigger than its parts, and
+a unit has little room. Do not put it in a bundle.
 
 Keep the images small (a 2x screenshot of the plugin is enough) and **use WebP** for screenshots and drawings: they need
 the transparency that JPEG lacks, and WebP is about a fifth of the size of PNG (`python3 tools/media/to_webp.py FILE.png`;
 the tools of `tools/media/` already write WebP). A PNG or JPEG over 150 KB is re-encoded by the builder anyway.
 Use the animations of [making-animations.md](./making-animations.md) only where they tell something: they are the largest part of
-the file (a manual is typically 2 to 4 MB). An animation is a pair of files, an animated WebP and a GIF with the same name:
-write the `.webp` in the Markdown, `![caption](images/x-demo.webp)`, and when `images/x-demo.gif` exists the builder
-embeds both, as `<picture>` (the browser plays the WebP; the GIF is for what cannot).
+a manual. An animation is one animated WebP, written as any picture, `![caption](images/x-demo.webp)`. **No GIF**: every
+browser that runs MOD UI plays WebP.
 
 ## 2. Files
 
@@ -42,9 +51,11 @@ plugins/resources/<name>.lv2/docs/manual.md      the text (the single source of 
 plugins/resources/<name>.lv2/docs/manual.json    the title, the tagline and the colours of the plugin
 plugins/resources/<name>.lv2/docs/images/        the pictures the text uses
 plugins/resources/<name>.lv2/modgui/manual.html  the result (committed: it is what the device serves)
+plugins/resources/<name>.lv2/modgui/manual/      the pictures of the result (written by the builder; committed)
 ```
 
-To use it in another repository, copy `tools/manual/` and change `RESOURCES` at the top of the builder.
+To use it in another repository, copy `tools/manual/`, `tools/modgui-preview/ttl.py` and `plugins/tools/minify/`, and
+change `RESOURCES` and the paths at the top of the builder.
 
 ## 3. Building
 
@@ -52,7 +63,11 @@ To use it in another repository, copy `tools/manual/` and change `RESOURCES` at 
 pip install markdown pillow          # Pillow is only used to shrink big screenshots and to read image sizes
 python3 tools/manual/build_manual_html.py tetr4-switch      # one plugin
 python3 tools/manual/build_manual_html.py all               # every bundle that has docs/manual.md
+python3 tools/modgui-preview/serve.py                       # read them: open the addresses it prints
 ```
+
+Opened straight from the disk, a built manual shows no pictures: their addresses are MOD UI's, which the preview server
+answers too.
 
 Rebuild in the commit that changes the manual **or the interface** (screenshots).
 

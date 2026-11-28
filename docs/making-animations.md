@@ -1,4 +1,4 @@
-# Making animations of a plugin (animated WebP, with a GIF as the fallback)
+# Making animations of a plugin (animated WebP)
 
 A short animation of the plugin being used is the best first thing a visitor sees in a Readme or in a manual. This
 guide explains how this repository records them (`tools/media/`), so that **you can do the same for your own plugin**,
@@ -7,18 +7,16 @@ are **reproducible**, clean (no desktop, no cursor jitter) and can be re-recorde
 changes.
 
 > [!IMPORTANT]
-> **Show the animated WebP; keep the GIF only as the fallback.** Every animation is written twice, with the same
-> name: `name.webp` (the one to show: full colour, 24-bit, every current browser plays it) and `name.gif` (what an old
-> browser, a viewer or an e-mail client shows when it cannot play WebP: 256 colours at most, so it is a little worse).
-> They go together in a `<picture>` (section 7): the browser takes the first `<source>` it understands, so nobody
-> downloads both. Do not link the GIF alone.
+> **An animation is one animated WebP. There is no GIF.** Every browser MOD UI runs in plays animated WebP, and so does
+> GitHub; a GIF of the same frames is larger, has 256 colours at most, and a second copy of every animation takes room on
+> a unit that has little of it.
 
-Every plugin of this repository has two animations, each as a pair:
+Every plugin of this repository has two animations:
 
 | Animation | Shows | Example |
 |---|---|---|
-| `<plugin>-demo.webp` + `.gif` | The plugin on the pedalboard, used the way a musician would use it | `plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-demo.webp` |
-| `<plugin>-settings.webp` + `.gif` | Its custom settings page, going through every page | `.../tetr4-switch-settings.webp` |
+| `<plugin>-demo.webp` | The plugin on the pedalboard, used the way a musician would use it | `plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-demo.webp` |
+| `<plugin>-settings.webp` | Its custom settings page, going through every page | `.../tetr4-switch-settings.webp` |
 
 Contents
 
@@ -37,9 +35,8 @@ Contents
 ## 1. How it works
 
 ```
-                                                                        ┌──►  <plugin>-<kind>.webp  (animated, shown)
-scenarios.mjs  ──►  record.mjs  ──►  frames (PNG) + durations  ──►  build_gif.py ─┤
- (what to do)      drives Chrome         captured while the           Pillow       └──►  <plugin>-<kind>.gif   (fallback)
+scenarios.mjs  ──►  record.mjs  ──►  frames (PNG) + durations  ──►  build_webp.py  ──►  <plugin>-<kind>.webp
+ (what to do)      drives Chrome         captured while the            Pillow
                    through DevTools      script runs
                         ▲
                         └── the modgui preview (tools/modgui-preview): renders your icon and settings templates
@@ -55,11 +52,8 @@ scenarios.mjs  ──►  record.mjs  ──►  frames (PNG) + durations  ─�
 * **The finger.** Input is shown as a translucent circle that glides to what is tapped, shrinks while it is pressed and
   fades when released: modgui interfaces are touch first, so a mouse pointer would be the wrong picture. The taps are
   real mouse events (`Input.dispatchMouseEvent`), so `:hover` and `:active` states are recorded too.
-* **`build_gif.py`** merges identical frames in a row (a hold costs one frame) and writes **both files from the same
-  frames**, so they show the same thing for the same time, as an endless loop:
-  * the **WebP** keeps every colour (lossy, `WEBP_QUALITY`);
-  * the **GIF** has 256 colours at most: it builds **one palette** from frames spread over the whole animation (no
-    flicker, and a colour that shows up in one scene only, such as a preset colour, is not lost).
+* **`build_webp.py`** merges identical frames in a row (a hold costs one frame) and writes an endless loop, lossy at
+  `WEBP_QUALITY`, with every colour.
 
 ## 2. What you need
 
@@ -78,7 +72,7 @@ Copy two folders: `tools/modgui-preview/` and `tools/media/`. Then change what i
 | `tools/media/scenarios.mjs` | the scenarios: one object per plugin (see below) |
 
 ```bash
-node tools/media/record.mjs all                    # every animation (.webp and .gif) of every plugin in scenarios.mjs
+node tools/media/record.mjs all                    # every animation of every plugin in scenarios.mjs
 node tools/media/record.mjs my-plugin demo         # one animation: <plugin> <kind>
 KEEP_FRAMES=/tmp/frames node tools/media/record.mjs my-plugin demo   # also keep the frames, to try other encoder settings
 PREVIEW_PORT=8123 node tools/media/record.mjs all  # when 8000 is taken
@@ -139,52 +133,36 @@ Things that work well:
   announced, such as a toast). An animation that never rests is tiring.
 * **Show the plugin only.** Clip to the plugin with a margin, **jacks included** when they stick out of its body (the
   `around(selector, margin, jacks)` of `scenarios.mjs`); the settings animation fills the window.
-* **Size**: under about 1 MB each. The recorder merges identical frames; a calmer scenario is smaller. If one is too
-  big, shorten it before lowering the quality. The WebP is encoded lossy at quality 80 with `minimize_size`
-  (`build_gif.py`): in this repository it is **a third to a half smaller than the GIF** of the same frames, and keeps every
-  colour (Hept7 Switch demo: 208 KB against 347 KB; Gossiper settings: 530 KB against 860 KB). Lossless would be four to
-  five times larger than the GIF: do not use it.
-* **Frame durations below 40 ms** are raised to 40 ms by `build_gif.py` (browsers show anything shorter than 20 ms as
+* **Size**: under about 1 MB each, and the smaller the better: it is on the unit, in the manual. The recorder merges
+  identical frames; a calmer scenario is smaller. If one is too big, shorten it before lowering the quality. The WebP is
+  encoded lossy at quality 80 with `minimize_size` (`build_webp.py`); lossless would be many times larger: do not use it.
+* **Frame durations below 40 ms** are raised to 40 ms by `build_webp.py` (browsers show anything shorter than 20 ms as
   100 ms).
 * **No text baked into the picture.** Captions belong in the Readme or in the manual, where they can be translated.
 
 ## 6. Checking the result
 
-Never commit an animation you have not looked at. Pull some frames out of **both** files with Pillow and look at them:
+Never commit an animation you have not looked at. Pull some frames out with Pillow and look at them:
 
 ```python
 from PIL import Image
-for name in ('my-plugin-demo.webp', 'my-plugin-demo.gif'):
-    animation = Image.open(name)
-    print(name, animation.n_frames, animation.size)       # the same number of frames, the same size
-    for i in (0, animation.n_frames // 3, 2 * animation.n_frames // 3):
-        animation.seek(i); animation.convert('RGB').save(f'{name}-{i}.png')
+animation = Image.open('my-plugin-demo.webp')
+print(animation.n_frames, animation.size)
+for i in (0, animation.n_frames // 3, 2 * animation.n_frames // 3):
+    animation.seek(i); animation.convert('RGB').save(f'frame-{i}.png')
 ```
 
-Look for: a colour that turned grey **in the GIF** (the palette was built from too few frames: more variety in the
-scenario, or raise `COLORS`/`SAMPLE_FRAMES` in `build_gif.py`; the WebP does not have this problem), a control cut by the
-clip (the jacks!), the finger on the wrong element, a name field left in focus at the end. The two files must
-tell the same story: if they differ in the number of frames, one of them was not rebuilt.
+Look for: a control cut by the clip (the jacks!), the finger on the wrong element, a name field left in focus at the end.
 
 ## 7. Putting it in the Readme and the manual
 
-The animation is a `<picture>`: the WebP first, the GIF as the image it falls back to.
-
-* **Readme** (GitHub shows it; Markdown has no syntax for this, so it is HTML), under the title of the plugin:
-
-  ```html
-  <picture>
-    <source srcset="path/to/name-demo.webp" type="image/webp">
-    <img src="path/to/name-demo.gif" alt="Name on a pedalboard">
-  </picture>
-  ```
-
-* **HTML manual** (see [html-manuals.md](./html-manuals.md)): in `docs/manual.md` write the **WebP only**, as a normal
-  figure, `![Name in use](images/name-demo.webp)`. When `images/name-demo.gif` sits next to it the builder embeds both
-  and writes the `<picture>` itself. Use the demo near the top and the settings animation in the settings section; they
-  are the largest files of the manual.
-* **A web page of your own**: the same `<picture>`, with `loading="lazy"` on the `<img>` (the documentation site does).
-* **Do not use** an animated WebP in `modgui/` or in anything MOD UI reads (`screenshot.png`, `thumbnail.png` stay PNG).
+* **Readme** (GitHub shows it), under the title of the plugin: `<img src="path/to/name-demo.webp" alt="Name on a pedalboard">`.
+* **HTML manual** (see [html-manuals.md](./html-manuals.md)): in `docs/manual.md`, a normal figure,
+  `![Name in use](images/name-demo.webp)`. Use the demo near the top and the settings animation in the settings section;
+  they are the largest files of the manual.
+* **A web page of your own**: an `<img>` with `loading="lazy"` (the documentation site does).
+* **Do not use** an animated WebP in what MOD UI reads as the picture of the plugin (`screenshot.png`, `thumbnail.png`
+  stay PNG).
 * **Re-record in the commit that changes the interface**, like the screenshot and the manual.
 
 ## 8. Troubleshooting
@@ -194,9 +172,8 @@ The animation is a `<picture>`: the WebP first, the GIF as the image it falls ba
 | `ModuleNotFoundError: PIL` | Pillow is not installed for the `python3` that `record.mjs` runs; do not run it with `python3 -I` (that hides user-installed packages) |
 | Chrome does not start | set `CHROME_BIN` to the executable |
 | The animation is cut at the bottom or on the right | the `viewport` is smaller than the `clip`, or the clip leaves out the jacks that stick out of the plugin |
-| The WebP shows no animation (one frame) | an old Pillow without animated WebP: update it (`pip install -U pillow`); the GIF is still written |
+| The WebP shows no animation (one frame) | an old Pillow without animated WebP: update it (`pip install -U pillow`) |
 | The tap does nothing | the element is covered (the preview shows a red bar for this), or the selector matches an earlier, hidden element: `tap` uses the first match |
-| A colour is wrong in the GIF | see section 6 (the palette); the WebP keeps every colour |
 | `--virtual-time-budget` screenshots look different from the recording | do not use it for pages that measure themselves (layout scripts run on real time); `record.mjs` runs in real time |
 | The disk fills up after a few runs | a run that failed or was interrupted left its Chrome and its `media-chrome-*` profile: see section 9 |
 | The page shows an old interface | the preview reads the files on every request; reload, and check that you edited the bundle the scenario loads |

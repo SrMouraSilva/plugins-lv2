@@ -10,8 +10,8 @@ cd plugins && make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # the pre
 pip install pillow
 python3 tools/hmi-preview/preview.py gallery      # <plugin>-<widget>-<n>.png: every widget on every area; the Dwarf on the left, the Duo X on the right
 python3 tools/hmi-preview/preview.py devices      # overview.png: a Dwarf and a Duo X, each with several plugins at once
-python3 tools/hmi-preview/preview.py animations   # overview-dwarf and overview-duox, animated (WebP and GIF)
-python3 tools/hmi-preview/preview.py manual       # the pictures of each manual, in <plugin>.lv2/docs/images/: <plugin>-display.webp/.gif (animation),
+python3 tools/hmi-preview/preview.py animations   # overview-dwarf and overview-duox, animated (WebP)
+python3 tools/hmi-preview/preview.py manual       # the pictures of each manual, in <plugin>.lv2/docs/images/: <plugin>-display.webp (animation),
                                                   # <plugin>-<widget>-<device>-<area>.webp (one for each cell of the table of areas) and -states.webp
 ```
 
