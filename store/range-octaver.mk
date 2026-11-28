@@ -4,7 +4,7 @@
 # Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the seven in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
-RANGE_OCTAVER_VERSION = PIN_AFTER_PUSH
+RANGE_OCTAVER_VERSION = 366b224187b1f3fd31382c78588898ec9385b76b
 RANGE_OCTAVER_SITE = https://github.com/SrMouraSilva/plugins-lv2.git
 RANGE_OCTAVER_SITE_METHOD = git
 RANGE_OCTAVER_BUNDLES = range-octaver.lv2

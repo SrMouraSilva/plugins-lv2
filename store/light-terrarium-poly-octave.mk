@@ -4,7 +4,7 @@
 # Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the seven in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
-LIGHT_TERRARIUM_POLY_OCTAVE_VERSION = PIN_AFTER_PUSH
+LIGHT_TERRARIUM_POLY_OCTAVE_VERSION = 366b224187b1f3fd31382c78588898ec9385b76b
 LIGHT_TERRARIUM_POLY_OCTAVE_SITE = https://github.com/SrMouraSilva/plugins-lv2.git
 LIGHT_TERRARIUM_POLY_OCTAVE_SITE_METHOD = git
 # the effect's own code is a git submodule (with submodules of its own)

@@ -4,7 +4,7 @@
 # Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the seven in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
-TETR4_SWITCH_VERSION = daf95f29a882614ad19e0f9e3d27afddbf14dce2
+TETR4_SWITCH_VERSION = 366b224187b1f3fd31382c78588898ec9385b76b
 TETR4_SWITCH_SITE = https://github.com/SrMouraSilva/plugins-lv2.git
 TETR4_SWITCH_SITE_METHOD = git
 TETR4_SWITCH_BUNDLES = tetr4-switch.lv2
