@@ -87,7 +87,7 @@ plug:group_voices
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 11 ;
+    lv2:microVersion 13 ;
 
     rdfs:comment """
 Range Octaver is a polyphonic octaver that only octaves the notes you choose. Set the lowest and the highest note of the range: play a chord, and the bass notes inside it get an octave below (one or two) or above, while the others sound just as you play them. With Lowest note only, only the lowest note that is playing gets the octave. Octave Out carries the octaves alone, so they can go through a chain of their own, such as a bass amp and cabinet; with Split outputs they leave Out. Vintage mode makes the octaves down by frequency division, like the classic analog pedals. It works best first in the chain, with a clean signal.

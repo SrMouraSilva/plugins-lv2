@@ -2,14 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// Records the GIFs of the Readme and of the manuals from the modgui preview (tools/modgui-preview):
+// Records the animations of the Readme and of the manuals from the modgui preview (tools/modgui-preview):
 //
-//   node tools/media/record.mjs all                    every GIF of every plugin
-//   node tools/media/record.mjs tetr4-switch demo      one GIF (kind: demo = the plugin on the pedalboard, settings = its settings page)
+//   node tools/media/record.mjs all                    every animation of every plugin
+//   node tools/media/record.mjs tetr4-switch demo      one animation (kind: demo = the plugin on the pedalboard, settings = its settings page)
 //
 // The preview is started when it is not running already. Frames are captured while a script taps the interface (a
-// circle shows the finger), and tools/media/build_gif.py puts them together into
-// plugins/resources/<plugin>.lv2/docs/images/<plugin>-<kind>.gif. Needs Node 22+, Google Chrome and Pillow.
+// circle shows the finger), and tools/media/build_webp.py puts them together into
+// plugins/resources/<plugin>.lv2/docs/images/<plugin>-<kind>.webp. Needs Node 22+, Google Chrome and Pillow.
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -114,18 +114,18 @@ async function record(plugin, kind) {
   await capture;
   await page.close();
 
-  // frames/NNNN.png and durations.json (ms) for build_gif.py
+  // frames/NNNN.png and durations.json (ms) for build_webp.py
   frames.forEach((frame, i) => fs.writeFileSync(path.join(dir, `${String(i).padStart(4, '0')}.png`), frame.png));
   const durations = frames.map((frame, i) => (i + 1 < frames.length ? frames[i + 1].at - frame.at : spec.hold ?? 900));
   fs.writeFileSync(path.join(dir, 'durations.json'), JSON.stringify(durations));
 
-  const out = path.join(ROOT, 'plugins/resources', `${plugin}.lv2`, 'docs/images', `${plugin}-${kind}.gif`);
+  const out = path.join(ROOT, 'plugins/resources', `${plugin}.lv2`, 'docs/images', `${plugin}-${kind}.webp`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const built = spawnSync('python3', [path.join(ROOT, 'tools/media/build_gif.py'), dir, out], { stdio: 'inherit' });
-  // KEEP_FRAMES=DIR keeps the recorded frames (NNNN.png and durations.json) in DIR/<plugin>-<kind>, to tune build_gif.py
+  const built = spawnSync('python3', [path.join(ROOT, 'tools/media/build_webp.py'), dir, out], { stdio: 'inherit' });
+  // KEEP_FRAMES=DIR keeps the recorded frames (NNNN.png and durations.json) in DIR/<plugin>-<kind>, to tune build_webp.py
   if (process.env.KEEP_FRAMES) fs.cpSync(dir, path.join(process.env.KEEP_FRAMES, `${plugin}-${kind}`), { recursive: true });
   fs.rmSync(dir, { recursive: true, force: true });
-  if (built.status !== 0) throw new Error('build_gif.py failed');
+  if (built.status !== 0) throw new Error('build_webp.py failed');
 }
 
 const [plugin, kind] = process.argv.slice(2);

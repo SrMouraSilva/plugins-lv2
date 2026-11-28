@@ -48,13 +48,13 @@ GUIDES = [
     ("tools/modgui-preview/README.md", "modgui-preview",
      "Look at, and click through, the interface of a plugin in your browser, on a phone or a tablet as MOD UI shows itself there. No device needed."),
     ("docs/making-animations.md", "making-animations",
-     "Record a clean, reproducible animation of your plugin being used, as light animated WebP with a GIF fallback, and keep it up to date with one command."),
+     "Record a clean, reproducible animation of your plugin being used, as light animated WebP and keep it up to date with one command."),
     ("docs/alternative-thumbnails.md", "alternative-thumbnails",
      "Draw the simple, abstract picture of a plugin that stores show first, as light WebP with transparency."),
     ("docs/interactive-manuals.md", "interactive-manuals",
      "Put the real plugin inside its own manual: tap a part to read what it does, and follow guided tours with a finger that shows what to tap."),
     ("docs/html-manuals.md", "html-manuals",
-     "Write a manual once in Markdown and build a self-contained HTML page for the device: cover, steps, callouts, videos, dark theme."),
+     "Write a manual once in Markdown and build a light HTML page for the device: cover, steps, callouts, videos, dark theme."),
 ]
 
 # The title of a guide card, when the first line of its file is not a good one
@@ -142,9 +142,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None) -> None:
         docs = data["bundle"] / "docs"
         for source, dest in [(docs / "alternative-thumbnail.webp", "thumbnail.webp"),
                              (docs / "images" / f"{name}-demo.webp", "demo.webp"),
-                             (docs / "images" / f"{name}-demo.gif", "demo.gif"),
-                             (docs / "images" / f"{name}-settings.webp", "settings.webp"),
-                             (docs / "images" / f"{name}-settings.gif", "settings.gif")]:
+                             (docs / "images" / f"{name}-settings.webp", "settings.webp")]:
             if source.exists():
                 shutil.copy(source, target / dest)
         plugins.append(data)
@@ -179,11 +177,10 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
             actions += f'<a class="btn" href="{esc(installs[name])}" target="_blank" rel="noopener">Install on my MOD</a>'
         strip = ", ".join(f"{c} {i * 100 // len(p['colors'])}% {(i + 1) * 100 // len(p['colors'])}%" for i, c in enumerate(p["colors"]))
         demo = ""
-        if (ROOT / "plugins/resources" / f"{name}.lv2/docs/images/{name}-demo.gif").exists():
+        if (ROOT / "plugins/resources" / f"{name}.lv2/docs/images/{name}-demo.webp").exists():
             demo = (f'<details class="demo"><summary>See it in action</summary>'
                     + "".join(
-                        f'<picture><source srcset="plugins/{name}/{kind}.webp" type="image/webp">'
-                        f'<img src="plugins/{name}/{kind}.gif" alt="{esc(alt)}" loading="lazy"></picture>'
+                        f'<img src="plugins/{name}/{kind}.webp" alt="{esc(alt)}" loading="lazy">'
                         for kind, alt in (("demo", f'{p["title"]} on a pedalboard'), ("settings", f'The settings page of {p["title"]}')))
                     + '</details>')
         return (f'<article class="plugin" style="--a:{accent}; --strip: linear-gradient(90deg, {strip})">'

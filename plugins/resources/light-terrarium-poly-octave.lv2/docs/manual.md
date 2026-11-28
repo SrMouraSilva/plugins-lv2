@@ -135,7 +135,7 @@ lows.
 
 | Item | Value |
 |---|---|
-| Version | v0.0.9 |
+| Version | v0.0.11 |
 | Audio | 1 input, 1 output |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Modes | Original and Optimized (80 filter bands), Fast (56), Fastest (40) |

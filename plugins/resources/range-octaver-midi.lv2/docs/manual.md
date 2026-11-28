@@ -300,7 +300,7 @@ MOD Duo it may not keep up.
 
 | Item | Value |
 |---|---|
-| Version | v1.0.7 |
+| Version | v1.0.9 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |

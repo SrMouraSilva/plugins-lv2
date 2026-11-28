@@ -468,7 +468,7 @@ the players or with their songs.
 | Field | Value |
 |---|---|
 | Plugin name | Kill Switch |
-| Version | 1.0.27 (the version of the plugin this manual is for) |
+| Version | 1.0.29 (the version of the plugin this manual is for) |
 | Category | Dynamics · Gate |
 | Format | LV2 · URI `http://srmourasilva.github.io/plugins/kill-switch` |
 | Audio I/O | Stereo: 2 inputs, 2 outputs (no latency) |

@@ -283,7 +283,7 @@ Yes. The range starts at B0, the lowest string of a five-string bass.
 
 | Item | Value |
 |---|---|
-| Version | v1.0.11 |
+| Version | v1.0.13 |
 | Audio | 1 input, 2 outputs (Out, Octave Out) |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Range | B0 to E6 (MIDI 23 to 88) |

@@ -13,7 +13,7 @@ drew on a model of the display (128 x 64, one bit a pixel; the Duo X has two of 
     python3 tools/hmi-preview/preview.py gallery          # every widget on every area, one picture for each plugin
     python3 tools/hmi-preview/preview.py devices          # a Dwarf and a Duo X with several plugins at once
     python3 tools/hmi-preview/preview.py animations       # animated WebP of a few of them in use
-    python3 tools/hmi-preview/preview.py manual [plugin]  # the animation of each manual: docs/images/<plugin>-display.webp/.gif
+    python3 tools/hmi-preview/preview.py manual [plugin]  # the animation of each manual: docs/images/<plugin>-display.webp
     python3 tools/hmi-preview/preview.py all
 
 The pictures go to tools/hmi-preview/out/ (git-ignored). Needs Pillow. The sizes and positions of the areas are those the
@@ -466,16 +466,14 @@ def still_subtitle(name):
 
 
 def animate(frames, target):
-    """An endless animation as WebP and GIF (the GIF for what cannot play WebP)."""
+    """An endless animation as WebP."""
     duration = int(1000 / FPS)
     frames[0].save(f"{target}.webp", save_all=True, append_images=frames[1:], duration=duration, loop=0, lossless=True, method=4)
-    palette = [f.convert("P", palette=Image.ADAPTIVE, colors=64) for f in frames]
-    palette[0].save(f"{target}.gif", save_all=True, append_images=palette[1:], duration=duration, loop=0, optimize=True)
-    print(f"{target}.webp", (pathlib.Path(f"{target}.webp").stat().st_size) // 1024, "KB;", f"{target}.gif", (pathlib.Path(f"{target}.gif").stat().st_size) // 1024, "KB")
+    print(f"{target}.webp", (pathlib.Path(f"{target}.webp").stat().st_size) // 1024, "KB")
 
 
 # --- The manuals ------------------------------------------------------------------------------------------------------------
-# One animation for each plugin, the Dwarf and the Duo X side by side: plugins/resources/<name>.lv2/docs/images/<name>-display.webp/.gif
+# One animation for each plugin, the Dwarf and the Duo X side by side: plugins/resources/<name>.lv2/docs/images/<name>-display.webp
 
 BUNDLES = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "resources"
 

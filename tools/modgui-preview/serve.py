@@ -12,6 +12,8 @@ It serves, side by side:
   /api/plugins       the bundles found in plugins/resources
   /api/plugin/<name> what the preview needs from a bundle: ports, parameters, state, factory presets, modgui files
   /                  this folder (the preview page)
+  /effect/file/documentation?uri=<uri>  the built manual of a plugin, and
+  /resources/<file>?uri=<uri>           the files of its modgui/, as MOD UI serves them (the pictures of the manual)
 
 Usage: python3 tools/modgui-preview/serve.py [--mod-ui PATH_TO/mod-ui/html] [--port 8000]
 """
@@ -53,6 +55,20 @@ def find_mod_ui(argument):
     )
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # A manual asks for dozens of pictures at once: with the default queue of 5 connections some of them are refused
+    request_queue_size = 128
+
+
+def bundle_by_uri(query):
+    """The bundle of the `uri` of a query string, or None"""
+    uri = urllib.parse.parse_qs(query).get("uri", [None])[0]
+    for name in bundles():
+        if uri and f"<{uri}>" in (RESOURCES / f"{name}.lv2" / "manifest.ttl").read_text(encoding="utf-8"):
+            return RESOURCES / f"{name}.lv2"
+    return None
+
+
 def make_handler(mod_ui):
     class Handler(http.server.SimpleHTTPRequestHandler):
         def send_json(self, payload, status=200):
@@ -81,9 +97,14 @@ def make_handler(mod_ui):
             return super().do_GET()
 
         def translate_path(self, path):
+            query = urllib.parse.urlparse(path).query
             path = posixpath.normpath(urllib.parse.unquote(urllib.parse.urlparse(path).path))
             parts = [part for part in path.split("/") if part and part not in (".", "..")]
             root = HERE
+
+            bundle = bundle_by_uri(query) if parts[:1] == ["resources"] or parts == ["effect", "file", "documentation"] else None
+            if bundle:
+                return str(bundle.joinpath("modgui", *(["manual.html"] if parts[0] == "effect" else parts[1:])))
 
             if parts and parts[0] == "modui":
                 root, parts = mod_ui, parts[1:]
@@ -109,11 +130,14 @@ def main():
     args = parser.parse_args()
 
     mod_ui = find_mod_ui(args.mod_ui)
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(mod_ui))
+    server = Server(("127.0.0.1", args.port), make_handler(mod_ui))
 
     print(f"MOD UI:  {mod_ui}")
     print(f"Plugins: {', '.join(bundles())}")
     print(f"Open http://localhost:{args.port}/   (Ctrl+C to stop)")
+    for name in bundles():
+        uri = ttl.load_bundle(RESOURCES / f"{name}.lv2")["uri"]
+        print(f"Manual: http://localhost:{args.port}/effect/file/documentation?uri={urllib.parse.quote(uri, safe='')}")
 
     try:
         server.serve_forever()

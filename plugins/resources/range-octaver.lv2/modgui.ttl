@@ -10,8 +10,8 @@
         modgui:javascript <modgui/range-octaver.js> ;
         modgui:screenshot <modgui/screenshot.png> ;
         modgui:thumbnail <modgui/thumbnail.png> ;
-        # The HTML manual (built from docs/manual.md by tools/manual/build_manual_html.py): self-contained, because MOD UI
-        # serves it from /effect/file/documentation, where relative links do not work
+        # The HTML manual (built from docs/manual.md by tools/manual/build_manual_html.py). MOD UI serves it from
+        # /effect/file/documentation, where relative links do not work: its pictures (modgui/manual/) are asked from /resources/
         modgui:documentation <modgui/manual.html> ;
         modgui:brand "SrMouraSilva" ;
         modgui:label "Range Octaver" ;

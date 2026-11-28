@@ -48,7 +48,7 @@
 
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:minorVersion 0 ;
-    lv2:microVersion 9 ;
+    lv2:microVersion 11 ;
 
     rdfs:comment """
 Polyphonic octaves, chords included: one and two octaves down and one octave up, for MOD units. It is the effect of terrarium-poly-octave, the polyphonic octave pedal firmware written by Steven Schulteis (MIT License, https://github.com/schult/terrarium-poly-octave), with a Mode: Original runs that project's own code, unchanged; Optimized sounds like it and uses a fraction of the processor; Fast and Fastest also answer sooner. Dry, Down 2, Down 1 and Up 1 are silent at the minimum and about unity in the middle. Report problems to the maintainer of this plugin, not to the author of the original project.
