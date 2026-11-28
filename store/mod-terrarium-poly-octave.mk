@@ -1,12 +1,14 @@
 # Mod Terrarium Poly Octave: its own package of the MOD store, with only the bundle mod-terrarium-poly-octave.lv2.
 # Upload this file at https://builder.mod.audio/buildroot with a MOD unit connected over USB (the builder takes one
 # bundle per package, which is why every plugin of this repository has a recipe of its own: store/*.mk).
-# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the eight in step (see tools/store/pin.py).
+# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the seven in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
 MOD_TERRARIUM_POLY_OCTAVE_VERSION = PIN_AFTER_PUSH
 MOD_TERRARIUM_POLY_OCTAVE_SITE = https://github.com/SrMouraSilva/plugins-lv2.git
 MOD_TERRARIUM_POLY_OCTAVE_SITE_METHOD = git
+# the effect's own code is a git submodule (with submodules of its own)
+MOD_TERRARIUM_POLY_OCTAVE_GIT_SUBMODULES = YES
 MOD_TERRARIUM_POLY_OCTAVE_BUNDLES = mod-terrarium-poly-octave.lv2
 
 define MOD_TERRARIUM_POLY_OCTAVE_BUILD_CMDS

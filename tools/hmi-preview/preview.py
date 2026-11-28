@@ -188,9 +188,6 @@ SCENES = {
         ("range", "Range", "B0 to B2, lowest only, vintage, split, a G2 playing", {"lowest_only": 1, "mode": 1, "split": 1, "__tone__": 98.0}, None, 0.5),
         ("range", "Range", "bypassed", {"enabled": 0}, None, 0.3),
     ],
-    "terrarium-poly-octave": [
-        ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
-    ],
     "mod-terrarium-poly-octave": [
         ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
     ],
@@ -556,8 +553,6 @@ def knobs_script(s, record):
 MANUAL = {
     "range-octaver": dict(spec=0, script=octaver_script, override={}, dwarf=[("col1-2", "range"), ("col3", "voices")],
                           duox=[("enc-knobs", "neck")], dwarf_text="Range in two columns, voices in one", duox_text="Neck in the encoder band and knobs"),
-    "terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
-                                  duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
     "mod-terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
                                       duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
     "kill-switch": dict(spec=0, script=kill_script, override={"length": 8, "ending": 0}, dwarf=[("col1-2", "stereo"), ("col3", "stereo")],
@@ -653,7 +648,7 @@ ROWS = [
 # (plugin, widget): the scene (an index of SCENES) the areas are drawn with
 AREA_SCENE = {
     ("range-octaver", "range"): 0, ("range-octaver", "neck"): 1, ("range-octaver", "voices"): 2,
-    ("terrarium-poly-octave", "voices"): 0, ("mod-terrarium-poly-octave", "voices"): 0,
+    ("mod-terrarium-poly-octave", "voices"): 0,
     ("kill-switch", "stereo"): 0, ("tetr4-switch", "preset"): 0, ("hept7-switch", "preset"): 0,
     ("gossiper", "footswitches"): 1, ("gossiper", "potentiometers"): 2,
 }
@@ -678,11 +673,6 @@ STATES = {
         ("Direct, one and two octaves down", ("voices", "", "", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3), (82, 37)),
         ("A column", ("voices", "", "", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3), (40, 37)),
         ("Bypassed", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
-    ],
-    ("terrarium-poly-octave", "voices"): [
-        ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
-        ("All four", ("voices", "", "", {"down2": 0.35, "up1": 0.7}, None, 0.3), (82, 37)),
-        ("Off", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
     ],
     ("mod-terrarium-poly-octave", "voices"): [
         ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
@@ -712,6 +702,16 @@ STATES = {
         ("Footswitch 6 turned on: its pop-up", ("footswitches", "", "", {"__switches__": [1, 4], "__press__": (6, 1.0)}, None, 0.3), (82, 37)),
         ("...and turned off", ("footswitches", "", "", {"__switches__": [1, 4, 6], "__press__": (6, 0.0)}, None, 0.3), (82, 37)),
         ("The pop-up in a footer", ("footswitches", "", "", {"__switches__": [1, 4], "__addressed__": [4, 6], "__press__": (6, 1.0)}, None, 0.3), (51, 10)),
+        ("The whole screen: the unassigned ones have a dotted box", ("footswitches", "", "", {"__switches__": [1, 4, 6], "__addressed__": [4, 6]}, None, 0.2), (128, 64)),
+    ],
+    ("gossiper", "potentiometers"): [
+        ("Four knobs at rest", ("potentiometers", "", "", {"__pots__": [0.0, 0.0, 0.0, 0.0]}, None, 0.2), (82, 37)),
+        ("Turned", ("potentiometers", "", "", {"__pots__": [0.82, 0.35, 0.0, 1.0]}, None, 0.2), (82, 37)),
+        ("A column", ("potentiometers", "", "", {"__pots__": [0.82, 0.35, 0.0, 1.0]}, None, 0.2), (40, 37)),
+    ],
+}
+
+
 # Range Octaver MIDI draws the widgets of Range Octaver: the same pictures, but it has no Vintage mode
 def _without_vintage(scene):
     symbol, name, subtitle, values, preset, seconds = scene
@@ -725,16 +725,6 @@ for _symbol in ("range", "neck", "voices"):
     AREA_SCENE[("range-octaver-midi", _symbol)] = AREA_SCENE[("range-octaver", _symbol)]
     STATES[("range-octaver-midi", _symbol)] = [(caption.replace(", vintage", ""), _without_vintage(s), size)
                                                for caption, s, size in STATES[("range-octaver", _symbol)]]
-
-
-        ("The whole screen: the unassigned ones have a dotted box", ("footswitches", "", "", {"__switches__": [1, 4, 6], "__addressed__": [4, 6]}, None, 0.2), (128, 64)),
-    ],
-    ("gossiper", "potentiometers"): [
-        ("Four knobs at rest", ("potentiometers", "", "", {"__pots__": [0.0, 0.0, 0.0, 0.0]}, None, 0.2), (82, 37)),
-        ("Turned", ("potentiometers", "", "", {"__pots__": [0.82, 0.35, 0.0, 1.0]}, None, 0.2), (82, 37)),
-        ("A column", ("potentiometers", "", "", {"__pots__": [0.82, 0.35, 0.0, 1.0]}, None, 0.2), (40, 37)),
-    ],
-}
 
 
 def snapshot(plugin, spec, size):

@@ -1,13 +1,13 @@
 # Mod Terrarium Poly Octave — User Manual
 
 It adds octaves to what you play, chords included: **one octave down**, **two octaves down** and **one octave up**, each
-with its own knob, next to your direct sound. A **Mode** lets you choose between the original sound and a faster answer,
-and every mode is light on your unit's processor.
+with its own knob, next to your direct sound. A **Mode** lets you choose between the original effect, the same sound
+using a fraction of your unit's processor, and two faster ones.
 
 > [!NOTE] Where the sound comes from
-> It is based on [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave), a polyphonic octave pedal by
-> **Steven Schulteis** (MIT License), rewritten to run lighter on MOD units. Report problems of this plugin to its
-> maintainer, not to the author of that project.
+> It is [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave), a polyphonic octave pedal by
+> **Steven Schulteis** (MIT License). The **Original** mode runs that project's code as it is; the other modes are the same
+> effect rewritten for MOD units. Report problems of this plugin to its maintainer, not to the author of that project.
 
 ![The plugin on the pedalboard](images/panel.webp)
 
@@ -21,11 +21,11 @@ and every mode is light on your unit's processor.
 
     ![Step 2: the four knobs](images/step-voices.webp)
 
-3. **Choose a mode** under **Less**: start with **CPU**; try **Latency** or **Both** if the octaves feel late.
+3. **Choose a mode.** It starts in **Optimized**; try **Fast** or **Fastest** if the octaves feel late.
 
     ![Step 3: the modes](images/step-mode.webp)
 
-4. **The footswitch** turns the effect on and off. Off, the input passes unchanged and the plugin rests.
+4. **The footswitch** turns the effect on and off. Off, the input passes unchanged.
 
 ## 2. Interactive manual
 
@@ -42,31 +42,35 @@ Here the plugin is **the real one**. Tap a part to read what it does. There is n
 | **Down 2** | The level of the voice two octaves down. |
 | **Down 1** | The level of the voice one octave down. |
 | **Up 1** | The level of the voice one octave up. |
-| **Mode** | **Less** CPU, Latency or Both (see below). It can be assigned to a control of the device. |
+| **Mode** | Original, Optimized, Fast or Fastest (see below). It can be assigned to a control of the device. |
 | **On** | The footswitch (MOD's bypass). |
 
 Each knob goes from silent at the bottom, through about the level of your guitar in the middle, to +26 dB at the top. High
 settings can clip what follows.
 
-## 4. The three modes
+## 4. The four modes
 
-| On the pedal | Name | The sound | Octave down answers in | Octave up answers in |
+| Mode | The sound | Octave down answers in | Octave up answers in | Processor, on a MOD Dwarf |
 |---|---|---|---|---|
-| **CPU** | Less CPU | The original one | about 22 ms | about 45 ms |
-| **Latency** | Less latency | Very close to the original | about 14 ms | about 32 ms |
-| **Both** | Less CPU + less latency | Close notes of a chord blur a little more, mostly in the octave up | about 11 ms | about 24 ms |
+| **Original** | The author's own code, unchanged | about 22 ms | about 45 ms | about 17 % of a core |
+| **Optimized** | Sounds like the original | about 22 ms | about 45 ms | about 3 to 6 % |
+| **Fast** | Very close to the original | about 14 ms | about 32 ms | about 2 to 5 % |
+| **Fastest** | Close notes of a chord blur a little more, mostly in the octave up | about 11 ms | about 24 ms | about 2 to 4 % |
 
-* **All three modes use much less of the processor** than the original code, and about the same as each other: choose
-  by how fast the octaves answer. Measured in tests on a computer, not yet on a MOD unit.
+* Each mode, from top to bottom, is **lighter on the processor** than the one above it.
 * "Answers in" is the time until the octave reaches half its level, on test notes from E2 to E5. Low notes take longer.
   Your direct sound is never delayed.
-* The three modes play at the same level.
+* The processor figures were measured on a MOD Dwarf, for one of its four cores; the lower number is with one voice up,
+  the higher with all of them. The Original always uses the same.
+* All modes play at the same level.
 * Changing the mode while you play fades the octaves out for a moment and brings them back.
-* A voice whose knob is at the minimum is not computed, so it saves processor too.
+* Except in **Original**, a voice whose knob is at the minimum is completely silent and costs nothing, and the plugin
+  costs almost nothing while it is off. In **Original**, as on the pedal, it goes on computing while off, and a knob at
+  the minimum lets a very faint trace through.
 
 > [!TIP] Which one?
-> Playing slow chords or pads: **CPU**. Fast lines or bass parts that must feel tight: **Latency**. Single notes, where
-> speed matters most: **Both**.
+> Start with **Optimized**. Fast lines or bass parts that must feel tight: **Fast**. Single notes, where speed matters
+> most, or a pedalboard that is short of processor: **Fastest**. **Original** is there to hear the author's code itself.
 
 ## 5. The settings page
 
@@ -78,7 +82,7 @@ with everything to play and to assign.
 ![Going through the settings page](images/mod-terrarium-poly-octave-settings.webp)
 
 * **Voices**: the four levels as sliders.
-* **Mode**: the three modes, with what each does and how long its octaves take.
+* **Mode**: the four modes, with what each does and how long its octaves take.
 * **Saved presets**: save and load your settings.
 * On a small screen the page is split: use the **arrows** or the dots of the top bar, or swipe. **Close** leaves it.
 
@@ -117,11 +121,10 @@ This effect octaves everything. For that, try
 [Range Octaver](https://srmourasilva.github.io/plugins-lv2/plugins/range-octaver/manual.html), another plugin by the
 developer of this one.
 
-### How is it different from Terrarium Poly Octave (port)?
+### Optimized and Original sound the same. Why both?
 
-[The port](https://srmourasilva.github.io/plugins-lv2/plugins/terrarium-poly-octave/manual.html) runs the original
-project's code as it is, and has no modes. This plugin rewrites it: **CPU** mode sounds like the port while using much
-less of the processor, and the other two modes also answer sooner. A knob at the minimum is completely silent here.
+**Original** runs the code exactly as its author wrote it; **Optimized** is the same effect rewritten to cost several
+times less of the processor. Keep **Optimized** for playing, and use **Original** if you want to compare.
 
 ### The upper octave sounds weak on high notes.
 
@@ -132,12 +135,12 @@ lows.
 
 | Item | Value |
 |---|---|
-| Version | v0.0.3 |
+| Version | v0.0.7 |
 | Audio | 1 input, 1 output |
 | Voices | −2, −1 and +1 octave, and the direct sound |
-| Modes | Less CPU (80 filter bands), Less latency (56), Less CPU + less latency (40) |
+| Modes | Original and Optimized (80 filter bands), Fast (56), Fastest (40) |
 | Sample rate | designed for 48 kHz, the rate of MOD units |
 | Devices | MOD Duo, MOD Duo X, MOD Dwarf |
-| Based on | schult/terrarium-poly-octave, commit bc7ddf3, MIT License |
+| Original project | schult/terrarium-poly-octave, commit bc7ddf3, MIT License, Steven Schulteis |
 | Maintainer | Paulo Mateus |
 | Display widget | Knobs |

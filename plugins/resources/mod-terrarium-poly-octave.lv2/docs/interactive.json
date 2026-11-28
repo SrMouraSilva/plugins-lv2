@@ -1,17 +1,17 @@
 {
   "areas": [
-    {"id": "head", "view": "pedalboard", "select": ".mtpo-head", "title": "Name", "kicker": "On the pedalboard",
-     "text": "Polyphonic octaves tuned for MOD units, based on **terrarium-poly-octave** by Steven Schulteis."},
+    {"id": "head", "view": "pedalboard", "select": ".mtpo-head", "title": "Name and authors", "chip": "Name", "kicker": "On the pedalboard",
+     "text": "The effect of **terrarium-poly-octave** by Steven Schulteis, made for MOD units by SrMouraSilva."},
     {"id": "knob", "view": "pedalboard", "select": ".mtpo-control", "title": "A level knob", "chip": "Knobs", "kicker": "On the pedalboard",
      "text": "**Dry**, **Down 2**, **Down 1** and **Up 1**: silent at the bottom, about unity in the middle, +26 dB at the top. Drag up or down; tap twice to go back."},
     {"id": "mode", "view": "pedalboard", "select": ".mtpo-mode", "title": "Mode", "kicker": "On the pedalboard",
-     "text": "What to save. **CPU**: the original sound, lighter. **Latency**: the octaves answer sooner. **Both**: the soonest."},
+     "text": "**Original**: the author's code. **Optimized**: the same sound, much lighter. **Fast** and **Fastest**: the octaves answer sooner."},
     {"id": "foot", "view": "pedalboard", "select": ".mtpo-stomp", "title": "On", "kicker": "On the pedalboard",
      "text": "Lit, the effect plays. Off, the input passes unchanged."},
     {"id": "page-voices", "view": "settings", "select": ".mtpos-panel[data-panel=\"voices\"]", "title": "Voices", "kicker": "Settings page",
      "text": "The four levels as sliders, each with the button that assigns it to a control of your device."},
     {"id": "page-mode", "view": "settings", "select": ".mtpos-panel[data-panel=\"mode\"]", "title": "Mode", "chip": "Modes", "kicker": "Settings page",
-     "text": "The three modes with what each one does and how long its octaves take. The button beside the title assigns **Mode**."},
+     "text": "The four modes with what each one does and how long its octaves take. The button beside the title assigns **Mode**."},
     {"id": "page-presets", "view": "settings", "select": ".mtpos-presets-panel", "title": "Saved presets", "chip": "Presets", "kicker": "Settings page",
      "text": "The presets you save, as in every plugin."}
   ],
@@ -23,16 +23,17 @@
        {"title": "The octave up", "ring": ".mtpo-control:nth-child(4)", "text": "Drag **Up 1** up for the voice above."},
        {"title": "On and off", "ring": ".mtpo-stomp", "text": "The footswitch turns the effect off and on."}
      ]},
-    {"id": "modes", "title": "The three modes", "summary": "Less processor, less latency, or both.",
+    {"id": "modes", "title": "The four modes", "summary": "The original, a lighter one and two faster ones.",
      "steps": [
-       {"view": "pedalboard", "title": "Less CPU", "ring": ".mtpo-mode", "text": "It starts here: the original sound, using less of the processor."},
-       {"title": "Less latency", "ring": ".mtpo-choice[data-mode=\"1\"]", "do": [{"tap": ".mtpo-choice[data-mode=\"1\"]"}], "text": "Tap **Latency**: the octaves answer sooner."},
-       {"title": "Both", "ring": ".mtpo-choice[data-mode=\"2\"]", "do": [{"tap": ".mtpo-choice[data-mode=\"2\"]"}], "text": "Tap **Both** for the soonest answer."}
+       {"view": "pedalboard", "title": "Optimized", "ring": ".mtpo-mode", "text": "It starts here: the original sound, using much less of the processor."},
+       {"title": "Fast", "ring": ".mtpo-choice[data-mode=\"2\"]", "do": [{"tap": ".mtpo-choice[data-mode=\"2\"]"}], "text": "Tap **Fast**: the octaves answer sooner."},
+       {"title": "Fastest", "ring": ".mtpo-choice[data-mode=\"3\"]", "do": [{"tap": ".mtpo-choice[data-mode=\"3\"]"}], "text": "Tap **Fastest** for the soonest answer."},
+       {"title": "Original", "ring": ".mtpo-choice[data-mode=\"0\"]", "do": [{"tap": ".mtpo-choice[data-mode=\"0\"]"}], "text": "**Original** runs the author's own code."}
      ]},
     {"id": "settings", "title": "The settings page", "summary": "Everything on a bigger page, and the assignments.",
      "steps": [
        {"view": "settings", "title": "The voices", "ring": ".mtpos-slider[data-symbol=\"down2\"]", "do": [{"set": ".mtpos-slider[data-symbol=\"down2\"]", "value": 500}], "text": "Drag a slider to set a voice: here **−2 octaves**."},
-       {"title": "Choose a mode", "ring": ".mtpos-mode[data-mode=\"1\"]", "do": [{"tap": ".mtpos-mode[data-mode=\"1\"]", "or": [{"tap": ".mtpos-next"}, {"wait": 600}, {"tap": ".mtpos-mode[data-mode=\"1\"]"}]}], "text": "Each mode says what it saves. Tap **Less latency**."},
+       {"title": "Choose a mode", "ring": ".mtpos-mode[data-mode=\"2\"]", "do": [{"tap": ".mtpos-mode[data-mode=\"2\"]", "or": [{"tap": ".mtpos-next"}, {"wait": 600}, {"tap": ".mtpos-mode[data-mode=\"2\"]"}]}], "text": "Each mode says what it does. Tap **Fast**."},
        {"title": "Assign it", "ring": "[mod-port-symbol=\"mode\"]", "do": [{"tap": "[mod-port-symbol=\"mode\"]"}], "text": "This button opens MOD UI's dialog to put **Mode** on a footswitch or a knob."}
      ]}
   ]

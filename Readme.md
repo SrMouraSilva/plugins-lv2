@@ -170,31 +170,18 @@ Range Octaver that **separates the notes of a range** and **sends them as MIDI**
   <img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-settings.gif" alt="The settings page of Range Octaver MIDI">
 </picture>
 
-## Terrarium Poly Octave (an LV2 port)
-
-<img src="./plugins/resources/terrarium-poly-octave.lv2/docs/alternative-thumbnail.webp" alt="Terrarium Poly Octave" width="120" align="right">
-
-> **This is only a port.** The effect is [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave), a polyphonic octave pedal firmware by **Steven Schulteis** (MIT License) for the Daisy Seed. Credit for the sound is theirs; the author of the project has no part in this port.
-
-Its code runs unchanged, from a git submodule: this repository adds only the LV2 wrapper, a pedal face and small stand-ins for the C++20 the MOD compilers lack. Dry, Down 2, Down 1 and Up 1 as the four knobs of the pedal. **MOD Duo, Duo X and Dwarf** (and MOD Desktop builds). Plugin URI: `urn:terrarium-poly-octave:lv2-port`. What differs from the pedal and how it is checked against the original: [its README](./plugins/src/terrarium-poly-octave/README.md). Loaded on a MOD Dwarf (1.1 to 1.4 points of DSP load); **not yet played there**. [User manual](./plugins/resources/terrarium-poly-octave.lv2/docs/manual.md)
-
-<picture>
-  <source srcset="./plugins/resources/terrarium-poly-octave.lv2/docs/images/terrarium-poly-octave-demo.webp" type="image/webp">
-  <img src="./plugins/resources/terrarium-poly-octave.lv2/docs/images/terrarium-poly-octave-demo.gif" alt="The Terrarium Poly Octave port on a pedalboard">
-</picture>
-
 ## Mod Terrarium Poly Octave
 
 <img src="./plugins/resources/mod-terrarium-poly-octave.lv2/docs/alternative-thumbnail.webp" alt="Mod Terrarium Poly Octave" width="120" align="right">
 
-Polyphonic octaves tuned for MOD units, based on [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave) by **Steven Schulteis** (MIT License) and rewritten in C. Plugin URI: `http://srmourasilva.github.io/plugins/mod-terrarium-poly-octave`.
+Polyphonic octaves for MOD units: the effect of [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave), a polyphonic octave pedal firmware by **Steven Schulteis** (MIT License) for the Daisy Seed, whose credit it is. Plugin URI: `http://srmourasilva.github.io/plugins/mod-terrarium-poly-octave`.
 
 * **−2, −1 and +1 octave** and the direct sound, chords included
-* **Mode**: *Less CPU* (the original sound), *Less latency* (the octave down answers in about 14 ms instead of 22) and *Less CPU + less latency* (about 11 ms; close notes blur a little more)
-* Every mode uses much less processor than the port, and about the same as each other: with the Dwarf's compiler, run on an ARM64 computer, 7 to 12 times less, depending on the voices that are on. **Not measured on a MOD unit**
+* **Mode**: *Original* (the author's code, unchanged), *Optimized* (the default: sounds the same, rewritten in C), *Fast* (the octave down answers in about 14 ms instead of 22) and *Fastest* (about 11 ms; close notes blur a little more)
+* On a **MOD Dwarf**, with all voices up, one core spends about 17 % in Original, 6 % in Optimized, 4.5 % in Fast and 3.6 % in Fastest (2 to 4 % with the default knobs, but Original). Measured there; **not yet played with an instrument**
 * A **settings page** made for touch, with the voices, the modes, the assignments and the saved presets
 * **MOD Duo, Duo X and Dwarf** (and MOD Desktop); the knobs as a display widget where the device has the aLabs HMI widgets
-* How it was made and measured: [mt-dsp.md](./plugins/src/mod-terrarium/mt-dsp.md). **Not yet loaded or played on a MOD unit**
+* [How it is built](./plugins/src/mod-terrarium/README.md) and [how the rewritten modes were made and measured](./plugins/src/mod-terrarium/mt-dsp.md)
 * [User manual](./plugins/resources/mod-terrarium-poly-octave.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/mod-terrarium-poly-octave.lv2/modgui/manual.html)
 
 <picture>
@@ -227,7 +214,7 @@ MOD UI has an endpoint that installs a plugin archive, the same one the plugin S
 ```bash
 DEVICE=192.168.51.1
 TAG=20261114-1642-feature-hept7-switch-ffb748d    # the release to install, from the Releases page
-for plugin in gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi terrarium-poly-octave mod-terrarium-poly-octave; do
+for plugin in gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi mod-terrarium-poly-octave; do
   curl -sL -o $plugin.tar.gz "https://github.com/SrMouraSilva/plugins-lv2/releases/download/$TAG/$plugin-dwarf.lv2.tar.gz"
   base64 -i $plugin.tar.gz | curl -s -F "package=@-;filename=$plugin.tar.gz" http://$DEVICE/sdk/install
   echo
@@ -270,7 +257,7 @@ Requirements
 sudo apt install lv2-dev
 ```
 
-The Terrarium port is built from a git submodule; fetch it once (`make build` needs it):
+Mod Terrarium Poly Octave is built from a git submodule; fetch it once (`make build` needs it):
 ```bash
 make -C plugins submodules
 ```
@@ -312,7 +299,7 @@ python3 tools/modgui-preview/serve.py        # http://localhost:8000/?plugin=hep
 
 ### Display widgets (MOD Dwarf and Duo X)
 
-Every plugin can draw on the display of a device that implements the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets) extension (the Starless images for the Dwarf and the Duo X; stock firmware does not, and the plugins simply draw nothing there): the two sides of Kill Switch, the active preset of Tetr4 and Hept7 Switch, the footswitches and knobs of Gossiper, the range, neck and voices of both Range Octavers and the knobs of both Terrarium octavers. Each widget adapts to the area it is given, from a footer to the full screen.
+Every plugin can draw on the display of a device that implements the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets) extension (the Starless images for the Dwarf and the Duo X; stock firmware does not, and the plugins simply draw nothing there): the two sides of Kill Switch, the active preset of Tetr4 and Hept7 Switch, the footswitches and knobs of Gossiper, the range, neck and voices of both Range Octavers and the knobs of Mod Terrarium Poly Octave. Each widget adapts to the area it is given, from a footer to the full screen.
 
 ```bash
 python3 tools/hmi-preview/preview.py all   # sheets of every widget on every area, and a Dwarf and a Duo X (needs pillow and the .so files)
@@ -368,21 +355,20 @@ docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/gossiper.lv2/ 
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/kill-switch.lv2/ binaries/dwarf
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/range-octaver.lv2/ binaries/dwarf
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/range-octaver-midi.lv2/ binaries/dwarf
-docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/terrarium-poly-octave.lv2/ binaries/dwarf
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/mod-terrarium-poly-octave.lv2/ binaries/dwarf
 ```
 
 ### One package per plugin, for the MOD store
 
-`plugins/srmourasilva-plugins.mk` builds the eight plugins together, which is what the CI and a local `./build` use. The
+`plugins/srmourasilva-plugins.mk` builds the seven plugins together, which is what the CI and a local `./build` use. The
 store (and [builder.mod.audio](https://builder.mod.audio/buildroot)) takes **one bundle per package**, so that a person
 installs only the plugin they want: each plugin has its own recipe in [store/](./store), `gossiper.mk`, `tetr4-switch.mk`,
-`hept7-switch.mk`, `kill-switch.mk`, `range-octaver.mk`, `range-octaver-midi.mk`, `terrarium-poly-octave.mk` and `mod-terrarium-poly-octave.mk`. A recipe clones this repository at a commit, builds `build-<plugin>` and installs
+`hept7-switch.mk`, `kill-switch.mk`, `range-octaver.mk`, `range-octaver-midi.mk` and `mod-terrarium-poly-octave.mk`. A recipe clones this repository at a commit, builds `build-<plugin>` and installs
 `install-<plugin>` (see [plugins/Makefile](./plugins/Makefile)). The commit has to exist on GitHub:
 
 ```bash
 git push
-python3 tools/store/pin.py        # writes the checked out commit in the eight recipes (or: pin.py <commit>)
+python3 tools/store/pin.py        # writes the checked out commit in the seven recipes (or: pin.py <commit>)
 ```
 
 then upload the recipe of the plugin at <https://builder.mod.audio/buildroot>. After a change of any plugin, pin again.

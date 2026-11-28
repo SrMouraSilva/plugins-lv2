@@ -89,12 +89,14 @@ export const scenarios = {
       await ctx.sleep(600);
       await turnKnob(ctx, knob('up1'), 70);
       await ctx.sleep(600);
-      await ctx.tap(mode(1));
-      await ctx.sleep(800);
       await ctx.tap(mode(2));
-      await ctx.sleep(800);
+      await ctx.sleep(700);
+      await ctx.tap(mode(3));
+      await ctx.sleep(700);
       await ctx.tap(mode(0));
       await ctx.sleep(700);
+      await ctx.tap(mode(1));
+      await ctx.sleep(500);
       await turnKnob(ctx, knob('up1'), -170);
       await turnKnob(ctx, knob('down2'), -170);
       await ctx.sleep(500);
@@ -105,35 +107,17 @@ export const scenarios = {
       await ctx.sleep(900);
       await slideTo(ctx, '.mtpos-slider[data-symbol="down2"]', 0.5);
       await ctx.sleep(700);
-      await ctx.tap('.mtpos-mode[data-mode="1"]', 120);
+      await ctx.tap('.mtpos-mode[data-mode="2"]', 120);
       await ctx.sleep(900);
       await ctx.tap('[mod-port-symbol="mode"]', 120);
       await ctx.eval(`document.querySelector('[mod-port-symbol="mode"]').classList.add('addressed')`);
       await ctx.sleep(800);
-      await ctx.tap('.mtpos-mode[data-mode="0"]', 120);
+      await ctx.tap('.mtpos-mode[data-mode="1"]', 120);
       await ctx.sleep(600);
       await ctx.tap('.mtpos-next', 120);
       await ctx.sleep(900);
       await ctx.tap('.mtpos-dot[data-page="0"]', 120);
       await ctx.sleep(900);
-    }),
-  },
-
-  'terrarium-poly-octave': {
-    // The four knobs of the pedal: a voice two octaves down comes in, the one above too, and back to the start
-    demo: pedalboard('terrarium-poly-octave', '.tpo', true, async (ctx) => {
-      const knob = (symbol) => `.tpo-knob[data-symbol="${symbol}"]`;
-      await ctx.sleep(600);
-      await turnKnob(ctx, knob('down2'), 80);
-      await ctx.sleep(900);
-      await turnKnob(ctx, knob('up1'), 70);
-      await ctx.sleep(900);
-      await turnKnob(ctx, knob('dry'), -40);
-      await ctx.sleep(1200);
-      await turnKnob(ctx, knob('dry'), 40);
-      await turnKnob(ctx, knob('up1'), -170);
-      await turnKnob(ctx, knob('down2'), -170);
-      await ctx.sleep(500);
     }),
   },
 

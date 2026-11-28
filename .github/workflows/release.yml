@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi terrarium-poly-octave mod-terrarium-poly-octave
+  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi mod-terrarium-poly-octave
 
 jobs:
   version:
@@ -77,7 +77,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # the project the Terrarium port is built from (not `submodules: recursive`, which would fetch libraries it does not use)
+      # the project Mod Terrarium Poly Octave is built from (not `submodules: recursive`, which would fetch libraries it does not use)
       - name: Fetch submodules
         run: make -C plugins submodules
 

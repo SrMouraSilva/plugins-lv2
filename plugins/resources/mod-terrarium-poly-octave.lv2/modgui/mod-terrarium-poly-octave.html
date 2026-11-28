@@ -14,13 +14,14 @@
             <div class="mtpo-control"><div class="mtpo-knob" role="slider" tabindex="0" data-symbol="up1" aria-label="Up 1"><span class="mtpo-dial" aria-hidden="true"></span></div><span class="mtpo-label">Up 1</span><output></output></div>
         </div>
 
-        <!-- what the plugin saves: the port `mode` -->
+        <!-- the port `mode` -->
         <div class="mtpo-mode" role="radiogroup" aria-label="Mode">
-            <span class="mtpo-label" aria-hidden="true">Less</span>
+            <span class="mtpo-label" aria-hidden="true">Mode</span>
             <div class="mtpo-choices">
-                <button type="button" class="mtpo-choice on" role="radio" aria-checked="true" data-mode="0" aria-label="Less CPU" title="Less CPU: the original sound">CPU</button>
-                <button type="button" class="mtpo-choice" role="radio" aria-checked="false" data-mode="1" aria-label="Less latency" title="Less latency: the octaves answer sooner">Latency</button>
-                <button type="button" class="mtpo-choice" role="radio" aria-checked="false" data-mode="2" aria-label="Less CPU + less latency" title="Less CPU + less latency: the soonest answer">Both</button>
+                <button type="button" class="mtpo-choice" role="radio" aria-checked="false" data-mode="0" title="Original: the code of the project, unchanged">Original</button>
+                <button type="button" class="mtpo-choice on" role="radio" aria-checked="true" data-mode="1" title="Optimized: sounds like the original, much lighter">Optimized</button>
+                <button type="button" class="mtpo-choice" role="radio" aria-checked="false" data-mode="2" title="Fast: the octaves answer sooner">Fast</button>
+                <button type="button" class="mtpo-choice" role="radio" aria-checked="false" data-mode="3" title="Fastest: the soonest answer and the lightest">Fastest</button>
             </div>
         </div>
 

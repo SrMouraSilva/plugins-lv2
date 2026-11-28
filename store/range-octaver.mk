@@ -1,7 +1,7 @@
 # Range Octaver: its own package of the MOD store, with only the bundle range-octaver.lv2.
 # Upload this file at https://builder.mod.audio/buildroot with a MOD unit connected over USB (the builder takes one
 # bundle per package, which is why every plugin of this repository has a recipe of its own: store/*.mk).
-# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the eight in step (see tools/store/pin.py).
+# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the seven in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
 RANGE_OCTAVER_VERSION = PIN_AFTER_PUSH

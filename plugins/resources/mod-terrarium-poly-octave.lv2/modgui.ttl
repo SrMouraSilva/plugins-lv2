@@ -10,7 +10,7 @@
         modgui:screenshot <modgui/screenshot.png> ;
         modgui:thumbnail <modgui/thumbnail.png> ;
         modgui:documentation <modgui/manual.html> ;
-        modgui:brand "SrMouraSilva" ;
+        modgui:brand "Steven Schulteis + SrMouraSilva" ;
         modgui:label "Mod Poly Octave" ;
         modgui:model "boxy-small" ;
         modgui:panel "1-footswitch" ;

@@ -11,7 +11,8 @@ function (event, funcs) {
   const MEDIUM_PX = 760;
   const SHORT_PX = 700;
   const TINY_PX = 480;                         // a phone held sideways
-  const MODE_NAMES = ['Less CPU', 'Less latency', 'Less CPU + less latency'];
+  const MODE_NAMES = ['Original', 'Optimized', 'Fast', 'Fastest'];
+  const DEFAULT_MODE = 1;
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
   const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
 
@@ -374,7 +375,7 @@ function (event, funcs) {
 
   const handlePort = (event, symbol, value) => {
     if (symbol === 'mode') {
-      event.data.mode = Math.max(0, Math.min(2, Math.round(Number(value))));
+      event.data.mode = clamp(Math.round(Number(value)), 0, MODE_NAMES.length - 1);
       return true;
     }
     // what a finger is holding has the last word until it lets go
@@ -384,7 +385,7 @@ function (event, funcs) {
   };
 
   if (event.type === 'start') {
-    Object.assign(event.data, { values: Object.assign({}, DEFAULTS), held: null, lastSent: {}, timers: {}, mode: 0 });
+    Object.assign(event.data, { values: Object.assign({}, DEFAULTS), held: null, lastSent: {}, timers: {}, mode: DEFAULT_MODE });
     cacheElements(event);
     event.data.el.knobs.forEach((knob) => assignKnob(event, knob));
     event.data.el.sliders.forEach((slider) => assignSlider(event, slider));

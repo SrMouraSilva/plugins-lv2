@@ -2,14 +2,14 @@
 # Copyright 2021-2026 Paulo Mateus
 # SPDX-License-Identifier: Apache-2.0
 #
-# Runs the tests of Range Octaver, of Range Octaver MIDI, of the Terrarium port and of Mod Terrarium Poly Octave on binaries
+# Runs the tests of Range Octaver, of Range Octaver MIDI and of Mod Terrarium Poly Octave on binaries
 # built for the MOD Dwarf, in an arm64 Linux container (Docker; native and fast on Apple silicon). Binaries that pass on a computer can still fail there: with
 # -ffast-math, GCC makes the processor take very small numbers as zero, which once turned the output of Range Octaver
 # into "not a number" on this build only.
 #
 #   sh tools/octaver-test/test_dwarf_binaries.sh DIRECTORY
 #
-# DIRECTORY holds range-octaver.lv2, terrarium-poly-octave.lv2 and mod-terrarium-poly-octave.lv2 as the plugin builder made them (docker cp from
+# DIRECTORY holds range-octaver.lv2 and mod-terrarium-poly-octave.lv2 as the plugin builder made them (docker cp from
 # /root/mod-workdir/moddwarf/target/usr/local/lib/lv2/). The recordings must have been fetched (fetch_audio.py) and the
 # submodule must be there, with lib/q/infra (third_party/terrarium.sh fetches it). Range Octaver MIDI is tested when
 # DIRECTORY holds range-octaver-midi.lv2 too (its recordings: tools/midi-test/fetch_data.py).
@@ -19,8 +19,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/plugins/resources" "$work/plugins/src" "$work/plugins/external" "$work/tools/octaver-test/data/third"
-cp -R "$bundles/range-octaver.lv2" "$bundles/terrarium-poly-octave.lv2" "$bundles/mod-terrarium-poly-octave.lv2" \
-    "$work/plugins/resources/"
+cp -R "$bundles/range-octaver.lv2" "$bundles/mod-terrarium-poly-octave.lv2" "$work/plugins/resources/"
 cp -R "$root/plugins/src/octaver" "$root/plugins/src/mod-terrarium" "$work/plugins/src/"
 cp -R "$root/plugins/external/terrarium-poly-octave" "$work/plugins/external/"
 cp "$root"/tools/octaver-test/*.py "$work/tools/octaver-test/"
@@ -47,5 +46,4 @@ docker run --rm --platform linux/arm64 -v "$work":/w -w /w debian:bookworm-slim 
         tools/octaver-test/third_party/terrarium.cpp -o tools/octaver-test/data/third/terrarium.so
     python3 tools/octaver-test/test_range_octaver.py
     if [ -d tools/midi-test ]; then python3 tools/midi-test/test_range_octaver_midi.py; fi
-    python3 tools/octaver-test/test_terrarium_port.py
     python3 tools/octaver-test/test_mod_terrarium.py'

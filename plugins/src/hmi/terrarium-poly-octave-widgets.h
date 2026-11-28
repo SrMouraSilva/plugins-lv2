@@ -5,11 +5,10 @@
  */
 
 /*
- * The display widget of the LV2 port of terrarium-poly-octave (`voices`: its four knobs), for devices with the aLabs HMI
- * widgets extension (see hmi/widget-host.h). It is an addition of the port: the pedal the project was written for has no
- * display. It only shows the knobs; it has no part in the sound.
+ * The display widget of Mod Terrarium Poly Octave (`voices`: its four knobs), for devices with the aLabs HMI widgets
+ * extension (see hmi/widget-host.h). It only shows the knobs; it has no part in the sound.
  *
- * C, used from the C++ wrapper: the plugin fills `TerrariumView` on every cycle and calls the run function.
+ * The plugin fills `TerrariumView` on every cycle and calls the run function.
  */
 
 #ifndef HMI_TERRARIUM_POLY_OCTAVE_WIDGETS_H

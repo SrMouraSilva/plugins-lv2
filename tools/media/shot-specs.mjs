@@ -109,21 +109,12 @@ export const shots = {
       finger: '.mtpo-control:nth-child(2) .mtpo-knob',
     }),
     icon('step-mode.webp', '.mtpo', {
-      setup: [`send({ type: 'change', symbol: 'mode', value: 1 })`], highlight: ['.mtpo-mode'],
-      finger: '.mtpo-choice[data-mode="1"]',
+      setup: [`send({ type: 'change', symbol: 'mode', value: 2 })`], highlight: ['.mtpo-mode'],
+      finger: '.mtpo-choice[data-mode="2"]',
     }),
     // The settings page, on a laptop and on a phone
     window_('settings.webp', 1440, 800, { setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`] }),
     phone('settings-phone.webp', 760, { setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`] }),
-  ],
-
-  'terrarium-poly-octave': [
-    ...store('.tpo', 'jacks=1'),
-    alone('panel.webp', '.tpo', { margin: 0, scale: 2, query: 'jacks=1' }),
-    icon('step-voices.webp', '.tpo', {
-      setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`], highlight: ['.tpo-knobs'],
-      finger: '.tpo-control:nth-child(2) .tpo-knob',
-    }),
   ],
 
   'range-octaver': [

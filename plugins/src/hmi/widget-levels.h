@@ -6,7 +6,7 @@
 
 /*
  * A few levels side by side as upright bars, each with its name under it and, where there is room, its value over it:
- * the voices of Range Octaver and the knobs of the Terrarium port.
+ * the voices of Range Octaver and the knobs of Mod Terrarium Poly Octave.
  */
 
 #ifndef HMI_WIDGET_LEVELS_H

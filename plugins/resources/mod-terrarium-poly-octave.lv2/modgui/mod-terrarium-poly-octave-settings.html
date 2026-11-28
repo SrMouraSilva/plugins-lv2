@@ -9,7 +9,7 @@
 
         <!-- What is going on, whatever the page: read-only, so flat, with a rule at its side -->
         <div class="mtpos-glance">
-          <div class="mtpos-now"><small>Mode</small><span class="mtpos-mode-now">Less CPU</span></div>
+          <div class="mtpos-now"><small>Mode</small><span class="mtpos-mode-now">Optimized</span></div>
         </div>
 
         <!-- The page being shown: always visible, whatever the input device (a swipe also changes it) -->
@@ -65,7 +65,7 @@
         <section class="mtpos-panel" data-panel="mode">
           <div class="mtpos-panel-head mtpos-with-address">
             <div>
-              <span class="mtpos-eyebrow">What to save</span>
+              <span class="mtpos-eyebrow">Sound and speed</span>
               <h2>Mode</h2>
               <p>The times are how long an octave takes to be heard, on test notes.</p>
             </div>
@@ -73,18 +73,23 @@
           </div>
           <div class="mtpos-modes" role="radiogroup" aria-label="Mode">
             <button type="button" class="mtpo-choice mtpos-mode" role="radio" aria-checked="false" data-mode="0">
-              <span class="mtpos-mode-name">Less CPU</span>
-              <span class="mtpos-mode-text">The original sound, using less of the processor.</span>
+              <span class="mtpos-mode-name">Original</span>
+              <span class="mtpos-mode-text">The author&rsquo;s own code, unchanged. It uses much more processor.</span>
               <span class="mtpos-mode-time">Octave down in about 22 ms, up in about 45 ms</span>
             </button>
             <button type="button" class="mtpo-choice mtpos-mode" role="radio" aria-checked="false" data-mode="1">
-              <span class="mtpos-mode-name">Less latency</span>
+              <span class="mtpos-mode-name">Optimized</span>
+              <span class="mtpos-mode-text">Sounds like the original and uses a fraction of the processor.</span>
+              <span class="mtpos-mode-time">Octave down in about 22 ms, up in about 45 ms</span>
+            </button>
+            <button type="button" class="mtpo-choice mtpos-mode" role="radio" aria-checked="false" data-mode="2">
+              <span class="mtpos-mode-name">Fast</span>
               <span class="mtpos-mode-text">Very close to the original, and the octaves answer sooner.</span>
               <span class="mtpos-mode-time">Octave down in about 14 ms, up in about 32 ms</span>
             </button>
-            <button type="button" class="mtpo-choice mtpos-mode" role="radio" aria-checked="false" data-mode="2">
-              <span class="mtpos-mode-name">Less CPU + less latency</span>
-              <span class="mtpos-mode-text">The soonest answer. Close notes of a chord blur a little more.</span>
+            <button type="button" class="mtpo-choice mtpos-mode" role="radio" aria-checked="false" data-mode="3">
+              <span class="mtpos-mode-name">Fastest</span>
+              <span class="mtpos-mode-text">The soonest answer, the lightest. Close notes of a chord blur a little more.</span>
               <span class="mtpos-mode-time">Octave down in about 11 ms, up in about 24 ms</span>
             </button>
           </div>

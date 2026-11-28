@@ -13,7 +13,7 @@
 
     doap:name "Mod Terrarium Poly Octave" ;
     # what MOD UI shows in its list of plugins
-    mod:brand "SrMouraSilva" ;
+    mod:brand "Steven Schulteis + SrMouraSilva" ;
     mod:label "Mod Poly Octave" ;
     doap:license <http://opensource.org/licenses/MIT> ;
     # the author of the effect and of the algorithm
@@ -21,7 +21,7 @@
         foaf:name "Steven Schulteis" ;
         foaf:homepage <https://github.com/schult/terrarium-poly-octave> ;
     ] ;
-    # who tuned it for the MOD units and maintains it
+    # who made it for the MOD units and maintains it
     doap:maintainer [
         foaf:name "Paulo Mateus" ;
         foaf:homepage <https://github.com/SrMouraSilva/plugins-lv2> ;
@@ -31,7 +31,7 @@
     lv2:extensionData ahw:WidgetNotification ;
 
     # A widget for the display of devices with the aLabs HMI widgets extension: optional, a host without it never shows
-    # it. Keep the symbol in step with WIDGET_SYMBOLS in src/hmi/terrarium-poly-octave-widgets.c (shared with the port)
+    # it. Keep the symbol in step with WIDGET_SYMBOLS in src/hmi/terrarium-poly-octave-widgets.c
     ahw:widget
     [
         a ahw:Widget ;
@@ -48,10 +48,10 @@
 
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:minorVersion 0 ;
-    lv2:microVersion 3 ;
+    lv2:microVersion 7 ;
 
     rdfs:comment """
-Polyphonic octaves, chords included: one and two octaves down and one octave up, tuned for MOD units. It is based on terrarium-poly-octave, the polyphonic octave pedal firmware written by Steven Schulteis (MIT License, https://github.com/schult/terrarium-poly-octave), rewritten to use less of the processor, with a Mode to choose between the original sound (Less CPU), octaves that answer sooner (Less latency) and both savings at once (Less CPU + less latency). Dry, Down 2, Down 1 and Up 1 are silent at the minimum and about unity in the middle. Report problems to the maintainer of this plugin, not to the author of the original project.
+Polyphonic octaves, chords included: one and two octaves down and one octave up, for MOD units. It is the effect of terrarium-poly-octave, the polyphonic octave pedal firmware written by Steven Schulteis (MIT License, https://github.com/schult/terrarium-poly-octave), with a Mode: Original runs that project's own code, unchanged; Optimized sounds like it and uses a fraction of the processor; Fast and Fastest also answer sooner. Dry, Down 2, Down 1 and Up 1 are silent at the minimum and about unity in the middle. Report problems to the maintainer of this plugin, not to the author of the original project.
 """ ;
 
     lv2:port
@@ -72,7 +72,7 @@ Polyphonic octaves, chords included: one and two octaves down and one octave up,
         lv2:index 2 ;
         lv2:symbol "enabled" ;
         lv2:name "Enabled" ;
-        rdfs:comment "The bypass of the plugin: off, the input passes unchanged and nothing is computed." ;
+        rdfs:comment "The bypass of the plugin: off, the input passes unchanged. Except in the Original mode, nothing is computed then." ;
         lv2:default 1 ;
         lv2:minimum 0 ;
         lv2:maximum 1 ;
@@ -124,14 +124,15 @@ Polyphonic octaves, chords included: one and two octaves down and one octave up,
         lv2:index 7 ;
         lv2:symbol "mode" ;
         lv2:name "Mode" ;
-        rdfs:comment "What the plugin saves. Less CPU: the sound of the original project, at a fraction of its processor use. Less latency: the octaves answer sooner, with fewer, wider filter bands. Less CPU + less latency: the soonest answer; close notes of a chord are separated less cleanly. The three modes use about the same processor, far less than the original code. Changing it while playing fades the octaves for a moment." ;
-        lv2:default 0 ;
+        rdfs:comment "Original: the code of terrarium-poly-octave, unchanged; it uses much more processor than the others. Optimized: sounds like the original, at a fraction of the processor. Fast: the octaves answer sooner, with fewer, wider filter bands. Fastest: the soonest answer and the lightest; close notes of a chord are separated less cleanly. Changing it while playing fades the octaves for a moment." ;
+        lv2:default 1 ;
         lv2:minimum 0 ;
-        lv2:maximum 2 ;
+        lv2:maximum 3 ;
         lv2:portProperty lv2:integer , lv2:enumeration ;
         lv2:scalePoint
-            [ rdfs:label "Less CPU" ; rdf:value 0 ] ,
-            [ rdfs:label "Less latency" ; rdf:value 1 ] ,
-            [ rdfs:label "Less CPU + less latency" ; rdf:value 2 ]
+            [ rdfs:label "Original" ; rdf:value 0 ] ,
+            [ rdfs:label "Optimized" ; rdf:value 1 ] ,
+            [ rdfs:label "Fast" ; rdf:value 2 ] ,
+            [ rdfs:label "Fastest" ; rdf:value 3 ]
     ] .
 

@@ -83,14 +83,14 @@ struct MtEngine {
 
 MtTuning mt_tuning(int mode)
 {
-    // MT_LESS_CPU is the sound of the project. The others were chosen by measurement (mt-dsp.md): fewer bands over the
+    // MT_OPTIMIZED is the sound of the project. The others were chosen by measurement (mt-dsp.md): fewer bands over the
     // same range, each as much wider as they are further apart, answer sooner and cost less, at the same level
     static const MtTuning tunings[MT_MODES] = {
         {80, 1.0f, 0},
         {56, 1.0f, 1},
         {40, 1.0f, 1},
     };
-    return tunings[mode >= 0 && mode < MT_MODES ? mode : MT_LESS_CPU];
+    return tunings[mode >= 0 && mode < MT_MODES ? mode : MT_OPTIMIZED];
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

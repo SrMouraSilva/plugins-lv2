@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* Mod Terrarium Poly Octave: a deep blue pedal with the four knobs of the original and the choice of what to save.
+/* Mod Terrarium Poly Octave: a deep blue pedal with the four knobs of the original and the choice of its mode.
    Every rule is namespaced (.mtpo-*), because MOD UI loads this file into the whole page. */
 
 .mtpo {
@@ -17,8 +17,8 @@
   justify-content: space-between;
   width: 360px;
   min-width: 360px;
-  height: 350px;
-  padding: 16px 20px;
+  height: 360px;
+  padding: 16px 18px;
   color: #eef7fc;
   text-align: center;
   line-height: 1.25;
@@ -28,7 +28,7 @@
 }
 
 .mod-terrarium-poly-octave-base.mod-pedal .mod-pedal-input,
-.mod-terrarium-poly-octave-base.mod-pedal .mod-pedal-output { top: 147px; }
+.mod-terrarium-poly-octave-base.mod-pedal .mod-pedal-output { top: 152px; }
 .mod-terrarium-poly-octave-base.mod-pedal .mod-pedal-output { margin-right: -2px; }
 
 .mtpo-title { display: block; font-size: 14px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -70,8 +70,8 @@
 /* the light and the shadow of the disc stay where they are: only the pointer turns */
 .mtpo-dial::after { content: ""; position: absolute; top: 3px; left: calc(50% - 2px); width: 4px; height: 15px; border-radius: 2px; background: #0d2234; transform-origin: 50% 19px; transform: rotate(calc(var(--turn) * 270deg - 135deg)); }
 
-.mtpo-mode { display: flex; align-items: center; gap: 10px; }
-.mtpo-choices { display: grid; grid-template-columns: repeat(3, 78px); gap: 6px; }
+.mtpo-mode { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.mtpo-choices { display: grid; grid-template-columns: repeat(4, 77px); gap: 4px; }
 
 .mtpo :where(button) { margin: 0; padding: 0; border: 0; font: inherit; text-shadow: none; }
 
@@ -80,9 +80,9 @@
   border-radius: 10px;
   cursor: pointer;
   touch-action: manipulation;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: #eef7fc;
   background: #24618a;
@@ -809,13 +809,14 @@ output) {
 .mtpos .mtpos-mode:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 .mtpos[data-w="s"] .mtpos-modes { grid-template-columns: 1fr; }
-.mtpos[data-h="s"] .mtpos-modes { grid-template-columns: repeat(3, 1fr); }
-/* a small phone held upright has one column, held sideways three */
-.mtpos[data-w="s"][data-h="s"] .mtpos-modes { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+.mtpos[data-h="s"] .mtpos-modes { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+/* a small phone held upright has one column, held sideways two */
+.mtpos[data-w="s"][data-h="s"] .mtpos-modes { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
 .mtpos[data-h="s"] .mtpos-controls { gap: 2px 22px; }
 .mtpos[data-h="s"] .mtpos-panel { padding-top: 6px; padding-bottom: 6px; }
 .mtpos[data-h="s"] .mtpos-mode-time { display: none; }
 .mtpos[data-w="s"][data-tiny] .mtpos-mode-text { display: none; }
+.mtpos[data-w="s"][data-tiny] .mtpos-mode { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
 /* four sliders with the page to themselves: two and two, never three and one */
 .mtpos[data-h="s"]:not([data-w="s"]) .mtpos-page > .mtpos-panel .mtpos-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mtpos-control-head span { white-space: nowrap; }

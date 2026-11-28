@@ -1,9 +1,12 @@
 Mod Terrarium Poly Octave
 Copyright 2021-2026 Paulo Mateus, Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
 
-Its algorithm, the layout of its filter bank and its rate conversion filters are those of terrarium-poly-octave
-(https://github.com/schult/terrarium-poly-octave), rewritten in C, under the MIT License below. Its shelf filters use the
-formulas of the Q library (https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman).
+The effect is terrarium-poly-octave (https://github.com/schult/terrarium-poly-octave), under the MIT License below: its
+mode "Original" is compiled from the sources of that project, unchanged, and the other modes are its algorithm, filter bank
+layout and rate conversion filters rewritten in C. It is built with gcem (https://github.com/kthohr/gcem, Apache License
+2.0) and parts of the Q library (https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman), whose
+formulas its shelf filters use. The compatibility headers are Copyright 2021-2026 Paulo Mateus, Apache License 2.0, except
+compat/util/FastSqrt.h, a changed copy of a file of the project.
 
 MIT License
 

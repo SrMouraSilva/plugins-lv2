@@ -1,9 +1,10 @@
 // Copyright 2021-2026 Paulo Mateus
 // SPDX-License-Identifier: Apache-2.0
 //
-// The signal processing of Mod Terrarium Poly Octave: the polyphonic octaves of terrarium-poly-octave (MIT License,
-// Copyright (c) 2024 Steven Schulteis, https://github.com/schult/terrarium-poly-octave), rewritten in C to cost less on
-// the processors of the MOD units and, in two of its modes, to answer sooner. How and why: mt-dsp.md. No LV2 here.
+// The signal processing of the modes "Optimized", "Fast" and "Fastest" of Mod Terrarium Poly Octave: the polyphonic
+// octaves of terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis,
+// https://github.com/schult/terrarium-poly-octave), rewritten in C to cost less on the processors of the MOD units and,
+// in two of the modes, to answer sooner. How and why: mt-dsp.md. No LV2 here. (The mode "Original": mt-original.h.)
 #ifndef MOD_TERRARIUM_DSP_H
 #define MOD_TERRARIUM_DSP_H
 
@@ -16,11 +17,11 @@ extern "C" {
 
 #define MT_MAX_BANDS 80
 
-// The values of the port `mode`: kept in pedalboards, never renumber them
+// The tunings (the port `mode` of the plugin is one more than these: its 0 is the original)
 typedef enum {
-    MT_LESS_CPU = 0,
-    MT_LESS_LATENCY = 1,
-    MT_LESS_BOTH = 2,
+    MT_OPTIMIZED = 0,
+    MT_FAST = 1,
+    MT_FASTEST = 2,
     MT_MODES = 3
 } MtMode;
 
@@ -35,7 +36,7 @@ typedef struct {
 
 typedef struct MtEngine MtEngine;
 
-// The tuning of a mode (MT_LESS_CPU if the number is none of them)
+// The tuning of a mode (MT_OPTIMIZED if the number is none of them)
 MtTuning mt_tuning(int mode);
 
 // NULL if there is no memory. Filters and bands are made for this sample rate

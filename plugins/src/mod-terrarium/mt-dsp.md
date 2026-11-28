@@ -1,15 +1,16 @@
 # `mt-dsp`: Mod Terrarium Poly Octave
 
-The processing of **Mod Terrarium Poly Octave**. Files: `mt-dsp.h`, `mt-dsp.c` (C99, only libm), `mt-filters.h` (the rate
-conversion filters). The LV2 plugin around it is [`../mod-terrarium-poly-octave.c`](../mod-terrarium-poly-octave.c); the
-tests are [`tools/octaver-test/test_mod_terrarium.py`](../../../tools/octaver-test/test_mod_terrarium.py)
-(`--table` prints the measurements below).
+The processing of the modes **Optimized**, **Fast** and **Fastest** of **Mod Terrarium Poly Octave**
+([README](./README.md); the mode **Original** is the project's own code, `mt-original.cpp`). Files: `mt-dsp.h`,
+`mt-dsp.c` (C99, only libm), `mt-filters.h` (the rate conversion filters). The LV2 plugin around it is
+[`../mod-terrarium-poly-octave.c`](../mod-terrarium-poly-octave.c); the tests are
+[`tools/octaver-test/test_mod_terrarium.py`](../../../tools/octaver-test/test_mod_terrarium.py) (`--table` prints the
+measurements below).
 
 ## Provenance
 
 The algorithm, the layout of the bank, the scaling of the phase, the fast square root and the rate conversion filters are
 those of [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave) (MIT, Steven Schulteis), rewritten in C.
-The faithful port of the project is [another plugin](../terrarium-poly-octave/README.md) and stays unchanged.
 
 ## Signal flow
 
@@ -24,39 +25,44 @@ in ─► FIR, 48 kHz to 8 kHz ─► N complex band-passes ─► phase × ½, 
 | Four bands at a time with the compiler's vector extensions (NEON, SSE) | none beyond rounding |
 | A block of up to 32 bank samples per group of bands, its state in registers | none |
 | A voice whose knob is at the minimum is not computed; nothing runs when the plugin is off | a knob at the minimum is silent (in the project it leaks at about −76 dB) |
-| Fewer bands (modes 1 and 2) | see below; saves little (the bank is no longer most of the cost) |
+| Fewer bands (Fast and Fastest) | see below |
 
-Compared with the faithful port, in the build of the **Dwarf's compiler** (GCC 7.5, its flags) run on an Apple M-series
-processor (ARM64 Linux), the best of 25 runs, without the cost of the calls:
+### Measured on a MOD Dwarf
 
-| % of one core (times cheaper than the port) | port | Less CPU | Less latency | Less CPU + less latency |
+Share of one of its four Cortex-A35 cores (1.3 GHz), the time of `run()` alone on 15 s of chords and guitar in blocks of
+128, the best of 7 runs; the build of its toolchain (GCC 7.5):
+
+| % of a core (times cheaper than Original) | Original | Optimized | Fast | Fastest |
 |---|---|---|---|---|
-| all four knobs up | 1.85 | 0.25 (7.4×) | 0.25 (7.3×) | 0.22 (8.5×) |
-| the defaults (Dry, Down 1) | 1.85 | 0.16 (12×) | 0.19 (10×) | 0.17 (11×) |
+| all four knobs up | 16.6 | 6.0 (2.8×) | 4.5 (3.7×) | 3.6 (4.7×) |
+| the defaults (Dry, Down 1) | 16.6 | 3.8 (4.4×) | 3.0 (5.6×) | 2.4 (6.8×) |
+| Dry, Up 1 | 16.6 | 2.8 (5.9×) | 2.3 (7.2×) | 2.0 (8.3×) |
+| bypassed | 16.6 | 0.08 | 0.07 | 0.07 |
 
-* **The modes cost about the same.** The bank has become so cheap that the rate conversion and the shelves are most of
-  what is left: on a computer, going from 80 to 40 bands saves under a fifth. Fewer bands buy latency, not processor
-  time. The next place to look for processor time is `decimate`, `interpolate` and the per sample loops.
-* Part of the difference to the port is the build: the port is compiled without `-ffast-math`.
-* **None of this was measured on a MOD unit**, whose processors (in-order Cortex-A35 and A7) weigh instructions
-  differently.
+The worst single block took at most 7.6 % of its time in the rewritten modes (19.5 % in Original). In the host of the
+Dwarf, adding the plugin raised the reported DSP load by about 10 points in Original and 1.5 in the others, with no input
+connected.
+
+**A computer is not a guide here.** The same binaries on an Apple M-series processor showed the three rewritten modes
+costing about the same (the rate conversion and the shelves being most of the cost); on the Dwarf's in-order processor
+fewer bands do save time. Part of the difference to Original is the build: it is compiled without `-ffast-math`.
 
 ## The modes
 
 | Mode | Bands | Rate conversion |
 |---|---|---|
-| 0 Less CPU | 80 | the project's |
-| 1 Less latency | 56 | short |
-| 2 Less CPU + less latency | 40 | short |
+| Optimized | 80 | the project's |
+| Fast | 56 | short |
+| Fastest | 40 | short |
 
 Measured on notes E2 to E5 with five partials, one voice at a time ("delay": median time until the voice reaches half its
 level; "close": share of the energy of seven pairs and chords of close notes that is where their octaves belong).
 
 | | delay −1 / −2 / +1 | close −1 / −2 / +1 | 6 recordings, −1: clean |
 |---|---|---|---|
-| Less CPU | 22.5 / 19.5 / 45.0 ms | 96 / 99 / 94 % | 93.0 % |
-| Less latency | 13.8 / 12.9 / 32.3 ms | 97 / 98 / 94 % | 92.7 % |
-| Less CPU + less latency | 10.5 / 11.8 / 23.7 ms | 96 / 97 / 85 % | 92.3 % |
+| Optimized | 22.5 / 19.5 / 45.0 ms | 96 / 99 / 94 % | 93.0 % |
+| Fast | 13.8 / 12.9 / 32.3 ms | 97 / 98 / 94 % | 92.7 % |
+| Fastest | 10.5 / 11.8 / 23.7 ms | 96 / 97 / 85 % | 92.3 % |
 
 The level of every voice is within 0.1 dB across the modes, so no make-up gain is used.
 
@@ -88,17 +94,17 @@ apart, keep the overlap. Fewer still go on shortening the delay but blur close n
 * **The voice up has a constant offset** after a note starts (about 16 dB below the voice), in the project too: the pedal's
   output is AC coupled. It is kept in every mode; the measurements filter it out.
 * The signs of the octaves down depend on every sample since the start, so two builds are not equal sample by sample on
-  long recordings (see the port's tests). Short clean chords are: "Less CPU" is held to the project within 0.4 % of the peak.
+  long recordings (see the port's tests). Short clean chords are: "Optimized" is held to the project within 0.4 % of the peak.
 * Built with `-ffast-math` (it is what lets GCC use NEON for float vectors on 32 bit ARM) but **without reassociation**
   (`-fno-associative-math`). With it, GCC 7.5 of the Dwarf rounded the iterations of the single-voice loops in different
   ways, so the sound depended on the host's block size: harmless to the ear (about −70 dB, and the sign changes of the
   octaves down that the project shows between its own builds), but not reproducible. Found by the tests on the Dwarf's
   binaries; neither clang nor GCC 12 showed it. Cost: some 5 to 8 % more processor.
 * The tests run on the ARM binaries too: `tools/octaver-test/test_dwarf_binaries.sh`.
-* Real time: all three engines are made at `instantiate`; changing mode fades the voices for 30 ms, clears the next
-  engine and starts it. No allocation, locks or system calls in `run`.
+* Real time: the engines of the four modes are made at `instantiate`; changing mode fades the voices for 30 ms, clears
+  the next engine and starts it. No allocation, locks or system calls in `run`.
 
 ## Ideas not tried
 
-Hand-written NEON for the square roots; skipping bands that hear nothing; different widths for the voice up and the voices
+Hand-written NEON for the square roots; less time in the rate conversion, the shelves and the per sample loops; skipping bands that hear nothing; different widths for the voice up and the voices
 down (it needs two banks).
