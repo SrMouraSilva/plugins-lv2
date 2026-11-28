@@ -1,16 +1,20 @@
 # CLAUDE.md
 
 LV2 utility plugins for MOD devices (MOD Dwarf first; Duo and Duo X must keep working). Plugins: **Gossiper**,
-**Tetr4 Switch**, **Hept7 Switch** and **Kill Switch**. Code, comments, commits and docs are in English.
+**Tetr4 Switch**, **Hept7 Switch**, **Kill Switch**, **Range Octaver** and **Terrarium Poly Octave**, which is only an
+LV2 port of someone else's project. Code, comments, commits and docs are in English.
 
 ## Layout
 
 ```
-plugins/src/                 C sources (shared code in lv2/, model/, utils/; kill-switch.c is standalone)
+plugins/src/                 C sources (shared code in lv2/, model/, utils/; kill-switch.c and range-octaver.c + octaver/ are standalone)
 plugins/resources/<name>.lv2 the bundle: <name>.ttl, manifest.ttl, modgui.ttl, presets.ttl, modgui/, docs/
 plugins/Makefile             build-<plugin> targets; srmourasilva-plugins.mk is the mod-plugin-builder package
 tools/modgui-preview/        browser preview of any plugin's modgui (no device needed)
 tools/hmi-preview/           pictures of the display widgets on the Dwarf and the Duo X (real plugins in a tiny host); see "Display widgets"
+plugins/external/            git submodules (terrarium-poly-octave): `make -C plugins submodules`, once; never edit them here
+tools/octaver-test/          Range Octaver: design notes, automated tests on real recordings, listening comparison; the port's tests
+docs/plans/                  work agreed for later (guitarmidi-analysis.md: do not start it without the permission it asks for)
 tools/media/                 animations (animated WebP + GIF) and alternative thumbnails (from the preview); see "Animations and alternative thumbnails"
 tools/manual/                builds modgui/manual.html from docs/manual.md; see "HTML manuals" (tools/manual/interactive/: the plugin inside the manual)
 docs/                        guides for other developers: custom-settings-pages, making-animations, alternative-thumbnails, html-manuals, interactive-manuals
@@ -32,7 +36,7 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
 * The build must have **no warnings**, and always build **all** plugins: they share headers (`config.h` is also
   included by Gossiper; a macro of the same name in two plugins is a warning, e.g. `PLUGIN_URI`, which is why the
   switches use `SWITCH_PLUGIN_URI`). `*.so` is git-ignored: delete what you built before committing.
-* There are no automated tests. When you change C code, check it by loading the `.so` in a tiny host (`dlopen`,
+* The only automated tests are Range Octaver's (below). When you change C code, check it by loading the `.so` in a tiny host (`dlopen`,
   urid map, the change-request feature, optionally a fake `WidgetControl`), and **compare the output traces
   before and after** a refactor (build the previous commit with `git archive`). Do this for every plugin that
   shares the code you touched.
@@ -61,6 +65,24 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
 6. **Social preview**: make the repository's cover again so it shows the new plugin (section "Social preview"). It is uploaded by hand on GitHub.
 
 ## C code and LV2
+
+* **The Terrarium port** (`src/terrarium-poly-octave/`, bundle `terrarium-poly-octave.lv2`) must stay a *faithful port*: the signal processing
+  is compiled from the submodule, unchanged, and the name, the TTL comment, the manual and the Readme say clearly that it is only a port of
+  schult/terrarium-poly-octave. The face of the pedal shows the title and, as its brand, only the original author (no "port" line: the user's
+  choice). Its URI is `urn:terrarium-poly-octave:lv2-port`. Anything that changes
+  the sound (the planned low latency mode) is separate, off by default and says so. It is compiled as C++14 for GCC 7 (Dwarf, Duo X) with
+  stand-ins in `compat/`, **without** `-ffast-math`, and is **left out on the MOD Duo** (GCC 4.9: `TERRARIUM_SUPPORTED` in the Makefile,
+  `BR2_TOOLCHAIN_GCC_AT_LEAST_5` in the `.mk`, a skip in `release.yml`). Test: `tools/octaver-test/test_terrarium_port.py`.
+* **A binary that passes on a computer may fail on a unit.** With `-ffast-math` GCC flushes denormals to zero on ARM, which turned Range
+  Octaver's output into NaN on the Dwarf only. Before releasing a change of either octaver, build for the Dwarf and run
+  `tools/octaver-test/test_dwarf_binaries.sh <folder with the two bundles>`.
+* **Range Octaver** is `src/range-octaver.c` (ports and mixing) and `src/octaver/octaver-dsp.c` (the processing, no LV2). After any change to
+  either, run `python3 tools/octaver-test/test_range_octaver.py` (build first; `fetch_audio.py` once for the real recordings) and keep its limits
+  honest: a change that only passes with looser limits is a regression to explain. How it works and why:
+  `tools/octaver-test/README.md`. The values of `OctaverTuning` were chosen by measurement; repeat the measurement to change one, and update the
+  tables of that README and the manual. The knob limits and defaults are repeated in the modgui script (`KNOBS`, `RANGE_DEFAULTS`) and in
+  `tools/octaver-test/octaver.py` (`DEFAULTS`). Never compile it with a different float model without running the tests. It has no custom settings
+  page on purpose (few controls) and no display widget.
 
 * **Kill Switch is one standalone file** (`src/kill-switch.c`, only LV2's core header; its display widget is apart, in `src/hmi/kill-switch-widgets.c`, which only needs the headers of `src/hmi/` that every plugin shares, and draws the endings with the plugin's own `ending_gate`, handed to it).
   It is stereo: a row of steps for each side, plus *endings*, one-shot effects that are functions of the time since the effect was switched on
@@ -206,6 +228,8 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
 Plugins can draw on the display of a MOD Dwarf or Duo X where the device implements the aLabs HMI widgets extension
 (https://github.com/sejerpz/alabs-hmi-widgets, header copied in `src/hmi/`; ISC, listed in `NOTICE`). Details and the preview tool: `tools/hmi-preview/README.md`.
 
+* Range Octaver (`range`, `neck`, `voices`) and the Terrarium port (`voices`, an addition of the port, C linked into the C++ wrapper) have
+  widgets too: `src/hmi/range-octaver-widgets.c` and `terrarium-poly-octave-widgets.c`, with the level bars of `widget-levels.h`.
 * **The widget code stays out of the plugin's main file**: the plugin fills a view (what to show) and calls `*_widgets_run`; drawing, the list of what is on a display and the signature are in the widget file (`src/hmi/<plugin>-widgets.c`, `src/lv2/*/lv2-*-widgets.c`). Add the file to the plugin's `build-<name>` target.
 * A widget is declared in the TTL (`ahw:widget`, with `ahw:minWidth/minHeight`, a natural size and `ahw:suggestedPorts`) and has a
   symbol that is kept in a pedalboard: **never rename it after a release**. The order of `WIDGET_SYMBOLS` is the plugin's own enum.

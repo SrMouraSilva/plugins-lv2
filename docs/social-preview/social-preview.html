@@ -18,6 +18,8 @@
     --tetr4: #7b8cff;
     --hept7: #2ee6d6;
     --kill: #ff5a5f;
+    --range: #ffb02e;
+    --poly: #6ee7b0;
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1280px; height: 640px; overflow: hidden; }
@@ -48,21 +50,24 @@
   li i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
   .grid {
     position: absolute; right: 72px; top: 64px; width: 500px; height: 512px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px 4px; align-content: center;
   }
-  .grid img { width: 236px; height: 236px; display: block; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
+  /* two rows of three: each takes two of the six columns */
+  .grid img { grid-column: span 2; justify-self: center; width: 160px; height: 160px; display: block; filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55)); }
 </style>
 </head>
 <body>
   <div class="text">
     <div class="eyebrow">LV2 · MOD Dwarf, Duo, Duo X</div>
     <h1>SrMouraSilva<span>Plugins</span></h1>
-    <p class="lead">Utility plugins with a full pedal face and a touch-first settings page.</p>
+    <p class="lead">Utility plugins with a full pedal face, made to be played by touch.</p>
     <ul>
       <li style="--c: var(--gossiper)"><i></i>Gossiper</li>
       <li style="--c: var(--kill)"><i></i>Kill Switch</li>
       <li style="--c: var(--tetr4)"><i></i>Tetr4 Switch</li>
       <li style="--c: var(--hept7)"><i></i>Hept7 Switch</li>
+      <li style="--c: var(--range)"><i></i>Range Octaver</li>
+      <li style="--c: var(--poly)"><i></i>Poly Octave (port)</li>
     </ul>
   </div>
   <div class="grid">
@@ -70,6 +75,8 @@
     <img src="../../plugins/resources/kill-switch.lv2/docs/alternative-thumbnail.webp" alt="">
     <img src="../../plugins/resources/tetr4-switch.lv2/docs/alternative-thumbnail.webp" alt="">
     <img src="../../plugins/resources/hept7-switch.lv2/docs/alternative-thumbnail.webp" alt="">
+    <img src="../../plugins/resources/range-octaver.lv2/docs/alternative-thumbnail.webp" alt="">
+    <img src="../../plugins/resources/terrarium-poly-octave.lv2/docs/alternative-thumbnail.webp" alt="">
   </div>
 </body>
 </html>

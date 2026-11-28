@@ -52,7 +52,7 @@ class Plugin:
         model = ttl.load_bundle(self.bundle)
         self.model = model
         text = (self.bundle / f"{name}.ttl").read_text()
-        self.uri = re.search(r"<(http://srmourasilva\.github\.io/plugins/[a-z0-9-]+)>\s*\n\s*a lv2:Plugin", text).group(1)
+        self.uri = re.search(r"<((?:http://srmourasilva\.github\.io/plugins/|urn:)[a-z0-9:-]+)>\s*\n\s*a lv2:Plugin", text).group(1)
         self.controls = {p["symbol"]: p for d in model["ports"]["control"].values() for p in d}
         self.audio = [(p["index"], d) for d in ("input", "output") for p in model["ports"]["audio"][d]]
         self.cv = [p["index"] for p in model["ports"]["cv"]["output"]]
@@ -96,6 +96,10 @@ class Session:
     def address(self, symbol, addressed=True):
         """The host tells the plugin that the port is (or no longer is) addressed to a control of the device."""
         self.lines.append(f"{'addressed' if addressed else 'unaddressed'} {self.plugin.controls[symbol]['index']}")
+
+    def tone(self, hz):
+        """The sine that feeds the audio inputs from now on."""
+        self.lines.append(f"tone {hz}")
 
     def label(self, n, text):
         self.lines.append(f"label {n} {text}")

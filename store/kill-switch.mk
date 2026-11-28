@@ -1,7 +1,7 @@
 # Kill Switch: its own package of the MOD store, with only the bundle kill-switch.lv2.
 # Upload this file at https://builder.mod.audio/buildroot with a MOD unit connected over USB (the builder takes one
 # bundle per package, which is why every plugin of this repository has a recipe of its own: store/*.mk).
-# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the four in step (see tools/store/pin.py).
+# Assembled from store/ of https://github.com/SrMouraSilva/plugins-lv2 -- keep the six in step (see tools/store/pin.py).
 
 # The commit of the repository that is built: it must exist on GitHub. Update it with `python3 tools/store/pin.py`.
 KILL_SWITCH_VERSION = daf95f29a882614ad19e0f9e3d27afddbf14dce2

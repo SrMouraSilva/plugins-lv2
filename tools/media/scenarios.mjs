@@ -54,7 +54,74 @@ async function visitPages(ctx, { next, dot, tile, tileSymbol, onPage }) {
   await ctx.sleep(900);
 }
 
+// Drags the finger up or down on a knob, with real mouse events
+async function turnKnob(ctx, selector, pixels) {
+  const { x, y } = await ctx.eval(`(() => { const r = document.querySelector('${selector}').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+  const finger = (fy, down) => ctx.eval(`(() => { const f = document.getElementById('__finger'); f.style.transition = '${down ? 'none' : 'left .3s ease, top .3s ease, opacity .25s, transform .12s'}'; f.style.left = '${x}px'; f.style.top = '${fy}px'; f.classList.add('shown'); f.classList.toggle('down', ${down}); })()`);
+  const mouse = (type, my) => ctx.page.send('Input.dispatchMouseEvent', { type, x, y: my, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await finger(y, false); await ctx.sleep(380);
+  await finger(y, true); await mouse('mousePressed', y);
+  for (let i = 1; i <= 12; i++) { await mouse('mouseMoved', y - pixels * i / 12); await finger(y - pixels * i / 12, true); await ctx.sleep(45); }
+  await mouse('mouseReleased', y - pixels);
+  await finger(y - pixels, false); await ctx.sleep(220);
+}
+
 export const scenarios = {
+  'terrarium-poly-octave': {
+    // The four knobs of the pedal: a voice two octaves down comes in, the one above too, and back to the start
+    demo: pedalboard('terrarium-poly-octave', '.tpo', true, async (ctx) => {
+      const knob = (symbol) => `.tpo-knob[data-symbol="${symbol}"]`;
+      await ctx.sleep(600);
+      await turnKnob(ctx, knob('down2'), 80);
+      await ctx.sleep(900);
+      await turnKnob(ctx, knob('up1'), 70);
+      await ctx.sleep(900);
+      await turnKnob(ctx, knob('dry'), -40);
+      await ctx.sleep(1200);
+      await turnKnob(ctx, knob('dry'), 40);
+      await turnKnob(ctx, knob('up1'), -170);
+      await turnKnob(ctx, knob('down2'), -170);
+      await ctx.sleep(500);
+    }),
+  },
+
+  'range-octaver': {
+    // The range is set with its buttons and on the map, a voice is added with its knob, Lowest only and Split outputs go
+    // on; the lowest note is what the plugin reports while somebody plays (sent from outside). It ends as it started
+    demo: pedalboard('range-octaver', '.range-octaver', true, async (ctx) => {
+      const send = (symbol, value) => ctx.eval(`send({ type: 'change', symbol: '${symbol}', value: ${value} })`);
+      const end = (symbol, step) => `.ro-end[data-end="${symbol}"] .ro-step[data-step="${step}"]`;
+      const key = (note) => `.ro-key:nth-child(${note - 22})`;
+      await ctx.sleep(600);
+      await send('lowest_note', 40);                                      // a low E is played
+      await ctx.sleep(900);
+      for (let i = 0; i < 3; i++) await ctx.tap(end('range_low', 1), 60);
+      await ctx.tap(key(55));                                             // a tap on the map: the range reaches G3
+      await send('lowest_note', 45);
+      await ctx.sleep(900);
+      await ctx.tap('.ro-view[data-view="1"]');                           // the same map as the neck of a guitar
+      await ctx.sleep(700);
+      await ctx.tap('.ro-position[data-string="3"][data-fret="2"]');      // the 2nd fret of the G string: To goes to A3
+      await ctx.sleep(900);
+      await turnKnob(ctx, '.ro-knob[data-symbol="down2_level"]', 105);    // the voice two octaves down comes in
+      await ctx.sleep(700);
+      await ctx.tap('.ro-chip[data-symbol="lowest_only"]');
+      await send('lowest_note', 50);
+      await ctx.sleep(900);
+      await ctx.tap('.ro-chip[data-symbol="split"]');
+      await ctx.sleep(1200);
+      // back to the start
+      await send('lowest_note', 0);
+      await ctx.tap('.ro-chip[data-symbol="split"]');
+      await ctx.tap('.ro-chip[data-symbol="lowest_only"]');
+      await turnKnob(ctx, '.ro-knob[data-symbol="down2_level"]', -170);
+      await ctx.tap('.ro-view[data-view="0"]');
+      await ctx.tap(key(47));
+      for (let i = 0; i < 3; i++) await ctx.tap(end('range_low', -1), 60);
+      await ctx.sleep(500);
+    }),
+  },
+
   'tetr4-switch': {
     demo: pedalboard('tetr4-switch', '.tetr4-switch', false, async (ctx) => {
       await ctx.sleep(600);

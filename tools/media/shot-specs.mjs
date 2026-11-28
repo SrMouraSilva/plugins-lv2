@@ -57,7 +57,53 @@ const GOSSIPER_PINS = [['.gp-display'], ['.gp-fs[data-n="1"]'], ['.gp-fs[data-n=
 const HEPT7_PINS = [['.h7-info', 1.05, 0], ['.h7-outs', 1.02, 0], ['.h7-pad.p7'], ['.h7-open'], ['.h7-jacks'], ['.mod-output:last-child', .45, .12]];
 const KILL_PINS = [['.ks-mono'], ['.ks-open'], ['.ks-pattern-name', 1, 0], ['.ks-lane[data-side="r"]', 1, 1], ['.ks-mode[data-mode="0"]'], ['.ks-tempo'], ['.ks-speed'], ['.ks-depth'], ['.ks-edge'], ['.ks-foot', .9, .1], ['.mod-input', .9, 1.4], ['.mod-output', .35, 1.4]];
 
+// Range Octaver: a low note playing, so the map and the read-out show it
+const RO_PLAYING = `send({ type: 'change', symbol: 'lowest_note', value: 43 })`;
+const ro = (symbol, value) => `send({ type: 'change', symbol: '${symbol}', value: ${value} })`;
+const RO_PINS = [['.ro-playing', 1, 0], ['.ro-end[data-end="range_low"]', 0, 0], ['.ro-end[data-end="range_high"]', 1, 0], ['.ro-map', 1, 1],
+  ['.ro-control:nth-child(1) .ro-knob'], ['.ro-control:nth-child(2) .ro-knob'], ['.ro-control:nth-child(5) .ro-knob'], ['.ro-chip[data-symbol="lowest_only"]'],
+  ['.ro-chip[data-symbol="mode"]'], ['.ro-chip[data-symbol="split"]'], ['.ro-foot', .9, .1], ['.mod-input', .9, 1.4], ['.mod-output', .35, 1.4], ['.mod-output:last-child', .35, 1.4], ['.ro-views', 1, 0]];
+
 export const shots = {
+  'terrarium-poly-octave': [
+    ...store('.tpo', 'jacks=1'),
+    alone('panel.webp', '.tpo', { margin: 0, scale: 2, query: 'jacks=1' }),
+    icon('step-voices.webp', '.tpo', {
+      setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`], highlight: ['.tpo-knobs'],
+      finger: '.tpo-control:nth-child(2) .tpo-knob',
+    }),
+  ],
+
+  'range-octaver': [
+    ...store('.range-octaver', 'jacks=1', [RO_PLAYING]),
+    // The cover of the manual (2x)
+    alone('panel.webp', '.range-octaver', { margin: 0, scale: 2, query: 'jacks=1', setup: [RO_PLAYING], pins: RO_PINS }),
+    // Quick start: the two ends of the range
+    icon('step-range.webp', '.range-octaver', {
+      setup: [RO_PLAYING, ro('range_low', 40), ro('range_high', 47)], highlight: ['.ro-ends', '.ro-map'],
+      finger: '.ro-end[data-end="range_high"] .ro-step[data-step="1"]',
+    }),
+    // The neck view
+    icon('step-neck.webp', '.range-octaver', {
+      setup: [RO_PLAYING, ro('map_view', 1), ro('range_low', 40), ro('range_high', 55)], highlight: ['.ro-views', '.ro-map'],
+      finger: '.ro-position[data-string="4"][data-fret="5"]',
+    }),
+    // The levels of the voices
+    icon('step-levels.webp', '.range-octaver', {
+      setup: [ro('direct_level', -3), ro('down1_level', 0), ro('down2_level', -9)], highlight: ['.ro-knobs'],
+      finger: '.ro-control:nth-child(3) .ro-knob',
+    }),
+    // Lowest note only
+    icon('step-lowest.webp', '.range-octaver', {
+      setup: [RO_PLAYING, ro('lowest_only', 1), ro('range_high', 55)], highlight: ['.ro-chip[data-symbol="lowest_only"]'],
+      finger: '.ro-chip[data-symbol="lowest_only"]',
+    }),
+    // The octaves on their own output
+    icon('step-split.webp', '.range-octaver', {
+      query: 'jacks=1', setup: [ro('split', 1)], highlight: ['.ro-chip[data-symbol="split"]'], finger: '.ro-chip[data-symbol="split"]',
+    }),
+  ],
+
   'tetr4-switch': [
     ...store('.tetr4-switch', 'jacks=1'),
     // The cover of the manual (2x) and the overview of the settings page, on a laptop and on a phone

@@ -1,4 +1,4 @@
-SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch)
+SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver) and an LV2 port of terrarium-poly-octave
 Copyright 2021-2026 Paulo Mateus
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -30,3 +30,20 @@ original license:
   * plugins/src/hmi/widget-font.h (FONT_BIG)
     The classic 5 x 7 column font that many LCD libraries carry. TODO before a release: confirm which
     source it should be credited to; the 3 x 5 font in the same file was drawn for this project.
+
+Range Octaver links no third-party code. Its octaves are made with the phase scaling technique of E. Thuillier,
+"Real-time polyphonic octave doubling for the guitar" (Aalto University, 2016). The source of terrarium-poly-octave
+(https://github.com/schult/terrarium-poly-octave, MIT License, Copyright (c) 2024 Steven Schulteis) was read before it
+was written, and ideas come from it: the bank of complex filters, the phase scaling formulas and the rule that keeps the
+half phase continuous. They were reimplemented; no file was copied (plugins/src/octaver/octaver-dsp.md).
+
+The plugin "Terrarium Poly Octave (port)" IS terrarium-poly-octave: its code is compiled from the git submodule
+plugins/external/terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis; see LICENSE there and
+LICENSE.txt in the bundle), with its submodules gcem (https://github.com/kthohr/gcem, Apache License 2.0) and Q
+(https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman).
+plugins/src/terrarium-poly-octave/compat/util/FastSqrt.h is a changed copy of a file of the project (MIT), and the
+shelf filters of its LV2 wrapper use the formulas of Q.
+
+The tests download, and do not include, recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780) and,
+for the listening comparison, the other octavers named in tools/octaver-test/third_party/build.sh, which keep their own
+licenses.
