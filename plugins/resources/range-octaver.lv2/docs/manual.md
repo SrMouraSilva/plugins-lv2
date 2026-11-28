@@ -50,21 +50,21 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <figure class="annotated">
 <div class="stage">
 <img src="images/panel.webp" alt="The Range Octaver panel">
-<span class="pin" style="--x:70.3%;--y:3.2%">1</span>
-<span class="pin" style="--x:6.0%;--y:19.1%">2</span>
-<span class="pin" style="--x:70.3%;--y:19.1%">3</span>
-<span class="pin" style="--x:70.3%;--y:56.1%">4</span>
-<span class="pin" style="--x:16.6%;--y:60.0%">5</span>
-<span class="pin" style="--x:29.4%;--y:60.0%">6</span>
-<span class="pin" style="--x:68.0%;--y:60.0%">7</span>
-<span class="pin" style="--x:26.6%;--y:87.8%">8</span>
-<span class="pin" style="--x:48.4%;--y:87.8%">9</span>
-<span class="pin" style="--x:70.3%;--y:87.8%">10</span>
-<span class="pin" style="--x:82.3%;--y:75.0%">11</span>
-<span class="pin" style="--x:1.8%;--y:63.3%">12</span>
-<span class="pin" style="--x:91.0%;--y:32.4%">13</span>
-<span class="pin" style="--x:91.0%;--y:50.6%">14</span>
-<span class="pin" style="--x:53.1%;--y:4.7%">15</span>
+<span class="pin" style="--x:70.3%;--y:3.1%">1</span>
+<span class="pin" style="--x:6.0%;--y:17.8%">2</span>
+<span class="pin" style="--x:70.3%;--y:17.8%">3</span>
+<span class="pin" style="--x:70.3%;--y:53.7%">4</span>
+<span class="pin" style="--x:17.9%;--y:60.4%">5</span>
+<span class="pin" style="--x:33.2%;--y:60.4%">6</span>
+<span class="pin" style="--x:68.1%;--y:60.4%">7</span>
+<span class="pin" style="--x:26.6%;--y:88.2%">8</span>
+<span class="pin" style="--x:48.4%;--y:88.2%">9</span>
+<span class="pin" style="--x:70.3%;--y:88.2%">10</span>
+<span class="pin" style="--x:82.3%;--y:75.8%">11</span>
+<span class="pin" style="--x:1.8%;--y:61.4%">12</span>
+<span class="pin" style="--x:91.0%;--y:31.4%">13</span>
+<span class="pin" style="--x:91.0%;--y:49.1%">14</span>
+<span class="pin" style="--x:53.1%;--y:4.6%">15</span>
 </div>
 <figcaption>Range Octaver with the range B0 to B2, playing a G2.</figcaption>
 </figure>
@@ -143,9 +143,25 @@ in the range it follows them badly. Combine it with a narrow range. +1 oct is al
 The octave starts a little after the note: about **15 milliseconds**, more on the lowest notes (around 20) and less on high ones
 (under 10). The direct sound is not delayed at all.
 
-## 7. Playing it live
+## 7. The settings page
 
-Assign the controls to your device from the settings of the plugin (the gear above it in MOD UI):
+Open it with the **gear** above the plugin. It has everything the pedal has but the footswitch (MOD's bypass), with more room.
+
+![The settings page of Range Octaver](images/settings.webp)
+
+* The page **never scrolls up and down**: what does not fit goes on another page to the right. Change pages with the
+  **arrows** and the dots at the top, or swipe.
+* At the top, on every page, the **Range** and the **lowest note** that plays. They only show.
+* Every control has beside it the button with **three sliders**, to assign it to a control of your device.
+* **Saved presets** has the factory presets and yours.
+
+On a phone each group is a page of its own:
+
+<img src="images/settings-phone.webp" alt="The settings page on a phone" width="300">
+
+## 8. Playing it live
+
+Assign the controls to your device with the buttons of the settings page:
 
 | To do this with your feet or hands | Assign |
 |---|---|
@@ -155,7 +171,7 @@ Assign the controls to your device from the settings of the plugin (the gear abo
 | Move the split between bass and melody | **Range: highest note**, to a knob |
 | Bring the octave in and out | **-1 octave level**, to a knob or an expression pedal |
 
-## 8. On the screen of the device
+## 9. On the screen of the device
 
 On a **MOD Dwarf** or **MOD Duo X** whose system can show **widgets** (the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets)
 extension, in the Starless images), Range Octaver draws on the screen. Other devices, the MOD Duo included, play the same and
@@ -206,7 +222,7 @@ mark 0 dB.
 
 ![The states of Voices](images/range-octaver-voices-states.webp)
 
-## 9. Factory presets
+## 10. Factory presets
 
 | Preset | Range | Voices | Also |
 |---|---|---|---|
@@ -217,7 +233,7 @@ mark 0 dB.
 | Vintage growl | B0 to E4 | Direct 0, −2 oct −9, −1 oct 0 dB | Vintage, Tone 800 Hz |
 | Octave up on the top strings | G3 to E6 | Direct 0 dB, +1 oct −3 dB | −1 oct off |
 
-## 10. Tips
+## 11. Tips
 
 ### Put it first
 
@@ -235,7 +251,7 @@ A ringing open string inside the range is a note like any other.
 
 If notes you meant as melody get an octave, lower **To** by a note or two while you play them.
 
-## 11. Questions & answers
+## 12. Questions & answers
 
 ### I hear no octave.
 
@@ -263,11 +279,11 @@ None to your direct sound. The octave follows the note by about 7 to 25 millisec
 
 Yes. The range starts at B0, the lowest string of a five-string bass.
 
-## 12. Specifications
+## 13. Specifications
 
 | Item | Value |
 |---|---|
-| Version | v1.0.7 |
+| Version | v1.0.9 |
 | Audio | 1 input, 2 outputs (Out, Octave Out) |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Range | B0 to E6 (MIDI 23 to 88) |

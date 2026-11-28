@@ -1,0 +1,179 @@
+<div class="ros" mod-role="range-octaver-settings" data-view="keys">
+  <div class="ros-shell">
+    <div class="ros-screen">
+      <div class="ros-bar">
+        <div class="ros-title">
+          <span class="ros-logo" aria-hidden="true"></span>
+          <div class="ros-name" role="heading" aria-level="1">Range Octaver</div>
+        </div>
+
+        <!-- What is going on, whatever the page: read-only, so flat, with a rule at its side -->
+        <div class="ros-glance">
+          <div class="ros-now"><small>Range</small><span class="ros-range-text">B0 &ndash; B2</span></div>
+          <div class="ros-now"><small>Lowest note</small><output class="ro-note">&ndash;</output></div>
+        </div>
+
+        <!-- The page being shown: always visible, whatever the input device (a swipe also changes it) -->
+        <nav class="ros-nav" aria-label="Pages">
+          <button type="button" class="ros-page-step ros-prev" aria-label="Previous page" title="Previous page">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="ros-dots" aria-hidden="true"></div>
+          <button type="button" class="ros-page-step ros-next" aria-label="Next page" title="Next page">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="ros-sr ros-page-status" aria-live="polite"></span>
+        </nav>
+
+        <button type="button" class="js-close ros-close">Close</button>
+      </div>
+
+      <!-- Never scrolls vertically. The script (layoutSettings) spreads the panels below over as many pages as the screen
+           needs, and puts them back here whenever the size changes -->
+      <main class="ros-pager"></main>
+
+      <div class="ros-stock" hidden>
+        <!-- The range: its ends, the map, and the options that go with the notes -->
+        <section class="ros-panel" data-panel="range">
+          <div class="ros-panel-head">
+            <span class="ros-eyebrow">Notes</span>
+            <h2>The range</h2>
+            <p>Tap or drag on the map: the nearer end follows. The lowest note that plays lights up.</p>
+          </div>
+
+          <div class="ro-ends ros-ends">
+            <div class="ros-end-box">
+              <div class="ro-end" data-end="range_low">
+                <span class="ro-label">From</span>
+                <button type="button" class="ro-step" data-step="-1" aria-label="Lowest note of the range: one down">&minus;</button>
+                <output class="ro-end-note">B0</output>
+                <button type="button" class="ro-step" data-step="1" aria-label="Lowest note of the range: one up">+</button>
+              </div>
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="range_low" title="Assign the lowest note of the range to a hardware control (a knob)" aria-label="Assign the lowest note of the range to a hardware control (a knob)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-end-box">
+              <div class="ro-end" data-end="range_high">
+                <span class="ro-label">To</span>
+                <button type="button" class="ro-step" data-step="-1" aria-label="Highest note of the range: one down">&minus;</button>
+                <output class="ro-end-note">B2</output>
+                <button type="button" class="ro-step" data-step="1" aria-label="Highest note of the range: one up">+</button>
+              </div>
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="range_high" title="Assign the highest note of the range to a hardware control (a knob)" aria-label="Assign the highest note of the range to a hardware control (a knob)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+
+          <button type="button" class="ro-map ros-map" aria-label="Map of the notes: tap or drag to move the nearer end of the range">
+            <span class="ro-keys" aria-hidden="true"></span>
+            <span class="ro-marks" aria-hidden="true"></span>
+            <span class="ro-neck" aria-hidden="true"></span>
+            <span class="ro-frets" aria-hidden="true"></span>
+          </button>
+
+          <div class="ros-options">
+            <div class="ros-segments" role="radiogroup" aria-label="View of the notes">
+              <button type="button" class="ro-view ros-segment" role="radio" aria-checked="true" data-view="0">Keys</button>
+              <button type="button" class="ro-view ros-segment" role="radio" aria-checked="false" data-view="1">Neck</button>
+            </div>
+            <div class="ros-pill">
+              <button type="button" class="ro-chip ros-chip" data-symbol="lowest_only" aria-pressed="false">Lowest only</button>
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="lowest_only" title="Assign Lowest note only to a hardware control (a footswitch)" aria-label="Assign Lowest note only to a hardware control (a footswitch)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Your sound, and how the octaves are made and where they go -->
+        <section class="ros-panel" data-panel="mix">
+          <div class="ros-panel-head">
+            <span class="ros-eyebrow">Outputs</span>
+            <h2>Your sound</h2>
+          </div>
+          <div class="ros-controls">
+            <div class="ros-control" data-control="direct_level">
+              <div class="ros-control-head"><span>Direct</span><output></output></div>
+              <input type="range" class="ros-slider" min="0" max="1000" step="1" data-symbol="direct_level" aria-label="Direct level" />
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="direct_level" title="Assign Direct level to a hardware control (a knob or an expression pedal)" aria-label="Assign Direct level to a hardware control (a knob or an expression pedal)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-pill ros-split">
+              <button type="button" class="ro-chip ros-chip" data-symbol="mode" aria-pressed="false" title="Octaves down by frequency division, like the old analog pedals">Vintage</button>
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="mode" title="Assign Mode to a hardware control (a footswitch)" aria-label="Assign Mode to a hardware control (a footswitch)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-pill ros-split">
+              <button type="button" class="ro-chip ros-chip" data-symbol="split" aria-pressed="false">Split outputs</button>
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="ros-panel" data-panel="octaves">
+          <div class="ros-panel-head">
+            <span class="ros-eyebrow">Voices</span>
+            <h2>Octaves of the range</h2>
+          </div>
+          <div class="ros-controls">
+            <div class="ros-control" data-control="down2_level">
+              <div class="ros-control-head"><span>&minus;2 octaves</span><output></output></div>
+              <input type="range" class="ros-slider" min="0" max="1000" step="1" data-symbol="down2_level" aria-label="Two octaves down level" />
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="down2_level" title="Assign the voice two octaves down to a hardware control" aria-label="Assign the voice two octaves down to a hardware control"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-control" data-control="down1_level">
+              <div class="ros-control-head"><span>&minus;1 octave</span><output></output></div>
+              <input type="range" class="ros-slider" min="0" max="1000" step="1" data-symbol="down1_level" aria-label="One octave down level" />
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="down1_level" title="Assign the voice one octave down to a hardware control" aria-label="Assign the voice one octave down to a hardware control"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-control" data-control="up1_level">
+              <div class="ros-control-head"><span>+1 octave</span><output></output></div>
+              <input type="range" class="ros-slider" min="0" max="1000" step="1" data-symbol="up1_level" aria-label="One octave up level" />
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="up1_level" title="Assign the voice one octave up to a hardware control" aria-label="Assign the voice one octave up to a hardware control"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="ros-control" data-control="tone">
+              <div class="ros-control-head"><span>Tone</span><output></output></div>
+              <input type="range" class="ros-slider" min="0" max="1000" step="1" data-symbol="tone" aria-label="Tone of the octaves" />
+              <button type="button" class="mod-address ros-address" mod-role="input-control-address" mod-port-symbol="tone" title="Assign Tone to a hardware control (a knob or an expression pedal)" aria-label="Assign Tone to a hardware control (a knob or an expression pedal)"><span class="ros-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="ros-panel ros-presets-panel" data-panel="presets">
+          <div class="ros-panel-head">
+            <h2>Saved presets</h2>
+          </div>
+
+          <!-- PRESET LIST: same markup as the generic settings page, so MOD UI keeps wiring it up -->
+          <div class="mod-enumerated mod-presets">
+            <span class="mod-enumerated-title">
+              <form>
+                <span>
+                  <label><input type="radio" name="preset_type" autocomplete="off" class="radio-preset radio-preset-factory" value="factory" checked="checked"> Factory</label>
+                </span>
+                <span>
+                  <label><input type="radio" name="preset_type" autocomplete="off" class="radio-preset radio-preset-user" value="user"> User</label>
+                </span>
+              </form>
+            </span>
+            <div class="mod-enumerated-list mod-preset-factory" mod-widget="custom-select">
+              {{#presets.factory}}
+              <div mod-role="enumeration-option" mod-uri="{{uri}}">{{label}}</div>
+              {{/presets.factory}}
+            </div>
+            <div class="mod-enumerated-list mod-preset-user mod-hidden" mod-widget="custom-select">
+              {{#presets.user}}
+              <div mod-role="enumeration-option" mod-uri="{{uri}}" mod-path="{{path}}">{{label}}</div>
+              {{/presets.user}}
+            </div>
+            <footer>
+              <button class="btn btn-xs btn-primary preset-btn-save disabled" title="Save"></button>
+              <button class="btn btn-xs btn-primary preset-btn-save-as" title="Save as"></button>
+              <button class="btn btn-xs btn-primary preset-btn-rename disabled" title="Rename"></button>
+              <button class="btn btn-xs btn-primary preset-btn-delete disabled" title="Delete"></button>
+              <button class="btn btn-xs btn-primary preset-btn-assign-sel disabled mod-hidden">Assign selected</button>
+              <span class="assign-all">
+                <button class="btn btn-xs btn-primary preset-btn-assign-all" mod-role="presets-address">Assign all</button>
+              </span>
+            </footer>
+          </div>
+          <!-- END PRESET LIST -->
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

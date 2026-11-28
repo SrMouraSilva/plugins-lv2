@@ -5,6 +5,7 @@
     modgui:gui [
         modgui:resourcesDirectory <modgui> ;
         modgui:iconTemplate <modgui/range-octaver.html> ;
+        modgui:settingsTemplate <modgui/range-octaver-settings.html> ;
         modgui:stylesheet <modgui/range-octaver.css> ;
         modgui:javascript <modgui/range-octaver.js> ;
         modgui:screenshot <modgui/screenshot.png> ;

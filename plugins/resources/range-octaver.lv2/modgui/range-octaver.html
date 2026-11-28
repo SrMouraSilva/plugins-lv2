@@ -39,12 +39,23 @@
                 </button>
             </div>
 
+            <!-- The knobs in the same groups as the panels of the settings page -->
             <div class="ro-knobs">
-                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="direct_level" aria-label="Direct level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Direct</span><output></output></div>
-                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down2_level" aria-label="Two octaves down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;2 oct</span><output></output></div>
-                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down1_level" aria-label="One octave down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;1 oct</span><output></output></div>
-                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="up1_level" aria-label="One octave up level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">+1 oct</span><output></output></div>
-                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="tone" aria-label="Tone of the octaves"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Tone</span><output></output></div>
+                <fieldset class="ro-group ro-group-sound" aria-label="Your sound">
+                    <legend class="ro-group-name">Sound</legend>
+                    <div class="ro-group-knobs">
+                        <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="direct_level" aria-label="Direct level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Direct</span><output></output></div>
+                    </div>
+                </fieldset>
+                <fieldset class="ro-group ro-group-octaves" aria-label="Octaves of the range">
+                    <legend class="ro-group-name">Octaves</legend>
+                    <div class="ro-group-knobs">
+                        <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down2_level" aria-label="Two octaves down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;2 oct</span><output></output></div>
+                        <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down1_level" aria-label="One octave down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;1 oct</span><output></output></div>
+                        <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="up1_level" aria-label="One octave up level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">+1 oct</span><output></output></div>
+                        <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="tone" aria-label="Tone of the octaves"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Tone</span><output></output></div>
+                    </div>
+                </fieldset>
             </div>
 
             <div class="ro-switches">

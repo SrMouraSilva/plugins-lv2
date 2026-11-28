@@ -1,6 +1,8 @@
 function (event, funcs) {
   // One function serves every instance of the plugin, so nothing mutable lives in this closure:
-  // the state of each instance is kept in event.data.
+  // the state of each instance is kept in event.data. The pedal (event.icon) and the settings page (event.settings) show
+  // the same state and share the parts that look alike (the ends of the range, the map of the notes, the switches), which
+  // have the same classes on both.
 
   const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const FIRST_NOTE = 23;                       // B0, the limits of range_low and range_high in the TTL
@@ -9,7 +11,7 @@ function (event, funcs) {
   const SEND_EVERY_MS = 40;                    // a knob that is being dragged sends at most this often
   const DRAG_PIXELS = 160;                     // from one end of a knob to the other
 
-  // The knobs: the limits and the default of their ports, as in range-octaver.ttl. "log": a logarithmic port
+  // The knobs: the limits and the default of their ports, as in range-octaver.ttl. On the pedal they are knobs, on the settings page sliders. "log": a logarithmic port
   const KNOBS = {
     direct_level: { min: SILENT_DB, max: 12, value: 0, step: 0.5 },
     down1_level: { min: SILENT_DB, max: 12, value: 0, step: 0.5 },
@@ -23,6 +25,12 @@ function (event, funcs) {
   const FRETS = 22;
   const FRET_NUMBERS = [3, 5, 7, 9, 12, 15, 17, 19, 22];
   const RANGE_DEFAULTS = { range_low: 23, range_high: 47 };
+  const SLIDER_STEPS = 1000;                   // the positions of a slider of the settings page
+  // The settings page: from these widths (CSS pixels of the screen it is drawn on) more panels share a page
+  const WIDEST_PX = 1500;
+  const WIDE_PX = 1100;
+  const MEDIUM_PX = 760;
+  const SHORT_PX = 700;                        // below this height, the descriptions go and everything gets tighter
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const noteName = (note) => `${NOTES[note % 12]}${Math.floor(note / 12) - 1}`;
@@ -88,35 +96,44 @@ function (event, funcs) {
   // ---------------------------------------------------------------------------
   // Drawing
 
+  const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+  const isOn = (value) => (value ? 'true' : 'false');
+
   const draw = (event) => {
     const { state, el } = event.data;
     const values = state.values;
     const low = Math.min(values.range_low, values.range_high);
     const high = Math.max(values.range_low, values.range_high);
-
-    el.ends.forEach((end) => {
-      const symbol = end.getAttribute('data-end');
-      end.querySelector('.ro-end-note').textContent = noteName(values[symbol]);
-    });
-    el.keys.forEach((key, i) => {
-      const note = FIRST_NOTE + i;
-      key.classList.toggle('in', note >= low && note <= high);
-      key.classList.toggle('playing', note === state.note);
-    });
-    el.positions.forEach((position) => {
-      const note = Number(position.getAttribute('data-note'));
-      position.classList.toggle('in', note >= low && note <= high);
-      position.classList.toggle('playing', note === state.note);
-    });
-    // The range may go below the lowest string: the neck says so under its open strings
-    el.below.textContent = low < STRINGS[STRINGS.length - 1] ? `\u2193 ${noteName(low)}` : '';
+    // the lowest note of the range that is playing, found from the sound
+    const playing = [state.note].filter((note) => note > 0);
     const neck = values.map_view >= 0.5;
-    el.root.setAttribute('data-view', neck ? 'neck' : 'keys');
-    el.views.forEach((button) => {
-      button.setAttribute('aria-checked', (Number(button.getAttribute('data-view')) === 1) === neck ? 'true' : 'false');
+
+    el.roots.forEach((root) => {
+      root.setAttribute('data-view', neck ? 'neck' : 'keys');
+      root.classList.toggle('is-bypassed', state.bypass);
+      // The voice up and the tone of the octaves stay in the vintage mode; only the voices down are made differently
+      root.classList.toggle('is-vintage', values.mode >= 0.5);
     });
-    el.note.textContent = state.note ? noteName(state.note) : '–';
-    el.root.classList.toggle('is-bypassed', state.bypass);
+    el.ends.forEach((end) => {
+      setText(end.querySelector('.ro-end-note'), noteName(values[end.getAttribute('data-end')]));
+    });
+    el.maps.forEach((map) => {
+      map.keys.forEach((key, i) => {
+        const note = FIRST_NOTE + i;
+        key.classList.toggle('in', note >= low && note <= high);
+        key.classList.toggle('playing', playing.indexOf(note) >= 0);
+      });
+      map.positions.forEach((position) => {
+        const note = Number(position.getAttribute('data-note'));
+        position.classList.toggle('in', note >= low && note <= high);
+        position.classList.toggle('playing', playing.indexOf(note) >= 0);
+      });
+      // The range may go below the lowest string: the neck says so under its open strings
+      setText(map.below, low < STRINGS[STRINGS.length - 1] ? `\u2193 ${noteName(low)}` : '');
+    });
+    el.views.forEach((button) => button.setAttribute('aria-checked', isOn((Number(button.getAttribute('data-view')) === 1) === neck)));
+    el.notes.forEach((note) => setText(note, playing.length ? noteName(playing[0]) : '\u2013'));
+    el.switches.forEach((button) => button.setAttribute('aria-pressed', isOn(values[button.getAttribute('data-symbol')] >= 0.5)));
 
     el.knobs.forEach((knob) => {
       const symbol = knob.getAttribute('data-symbol');
@@ -128,14 +145,22 @@ function (event, funcs) {
       knob.setAttribute('aria-valuemax', spec.max);
       knob.setAttribute('aria-valuenow', value);
       knob.setAttribute('aria-valuetext', text);
-      knob.parentNode.querySelector('output').textContent = text;
-      knob.parentNode.classList.toggle('is-off', symbol !== 'tone' && value <= SILENT_DB + 0.05);
+      setText(knob.parentNode.querySelector('output'), text);
+      knob.parentNode.classList.toggle('is-off', spec.min === SILENT_DB && value <= SILENT_DB + 0.05);
     });
-    el.switches.forEach((button) => {
-      button.setAttribute('aria-pressed', values[button.getAttribute('data-symbol')] >= 0.5 ? 'true' : 'false');
+
+    // The settings page
+    el.sliders.forEach((slider) => {
+      const symbol = slider.getAttribute('data-symbol');
+      const position = toPosition(KNOBS[symbol], values[symbol]);
+      const text = knobText(symbol, values[symbol]);
+      // the one under a finger is where the finger is
+      if (state.held !== symbol) slider.value = String(Math.round(position * SLIDER_STEPS));
+      slider.style.setProperty('--ros-fill', `${(100 * position).toFixed(1)}%`);
+      slider.setAttribute('aria-valuetext', text);
+      setText(slider.parentNode.querySelector('output'), text);
     });
-    // The voice up and the tone of the octaves stay in the vintage mode; only the voices down are made differently
-    el.root.classList.toggle('is-vintage', values.mode >= 0.5);
+    if (el.rangeText) setText(el.rangeText, `${noteName(low)} \u2013 ${noteName(high)}`);
   };
 
   // ---------------------------------------------------------------------------
@@ -202,11 +227,9 @@ function (event, funcs) {
   };
 
   // The map: the nearer end of the range goes to the note under the finger, and follows it
-  const assignMap = (event) => {
-    const map = event.data.el.map;
+  const assignMap = (event, { map, keyRow, positions }) => {
     const state = () => event.data.state;
     const noteAt = (e) => {
-      const { keyRow, positions } = event.data.el;
       if (state().values.map_view >= 0.5) {
         // the nearest position of the neck: the string by the height, the fret by the width
         const board = positions[0].parentNode.getBoundingClientRect();
@@ -244,26 +267,261 @@ function (event, funcs) {
   const assignEvents = (event) => {
     const el = event.data.el;
     const values = () => event.data.state.values;
+    const click = (elements, action) => elements.forEach((element) => element.addEventListener('click', () => action(element)));
+    const number = (element, name) => Number(element.getAttribute(name));
 
     el.knobs.forEach((knob) => assignKnob(event, knob));
-    assignMap(event);
-    el.views.forEach((button) => button.addEventListener('click', () => set(event, 'map_view', Number(button.getAttribute('data-view')))));
+    el.maps.forEach((map) => assignMap(event, map));
+    el.sliders.forEach((slider) => assignSlider(event, slider));
+    click(el.views, (button) => set(event, 'map_view', number(button, 'data-view')));
     el.ends.forEach((end) => {
       const symbol = end.getAttribute('data-end');
-      end.querySelectorAll('.ro-step').forEach((button) => {
-        button.addEventListener('click', () => setEnd(event, symbol, values()[symbol] + Number(button.getAttribute('data-step'))));
-      });
+      click(Array.from(end.querySelectorAll('.ro-step')), (button) => setEnd(event, symbol, values()[symbol] + number(button, 'data-step')));
     });
-    el.switches.forEach((button) => {
+    click(el.switches, (button) => {
       const symbol = button.getAttribute('data-symbol');
-      button.addEventListener('click', () => set(event, symbol, values()[symbol] >= 0.5 ? 0 : 1));
+      set(event, symbol, values()[symbol] >= 0.5 ? 0 : 1);
+    });
+    if (el.page) assignPage(event);
+  };
+
+  const assignSlider = (event, slider) => {
+    const symbol = slider.getAttribute('data-symbol');
+    const state = () => event.data.state;
+    const value = () => fromPosition(KNOBS[symbol], Number(slider.value) / SLIDER_STEPS);
+    slider.addEventListener('input', () => {
+      state().held = symbol;
+      set(event, symbol, value(), true);
+    });
+    // let go: the last value goes at once, and the host has the last word again
+    slider.addEventListener('change', () => {
+      state().held = null;
+      set(event, symbol, value());
     });
   };
 
-  const cacheElements = (event) => {
-    const root = event.icon.find('.range-octaver')[0];
+  // ---------------------------------------------------------------------------
+  // The settings page: panels spread over as many pages as the screen needs (docs/custom-settings-pages.md)
+
+  const findPage = (root) => {
+    const panel = (name) => root.querySelector(`[data-panel="${name}"]`);
+    return {
+      root,
+      pager: root.querySelector('.ros-pager'),
+      stock: root.querySelector('.ros-stock'),
+      panels: ['range', 'mix', 'octaves', 'presets'].map(panel),
+      page: 0,
+      key: '',
+    };
+  };
+
+  // MOD UI's page has no viewport meta tag, so a phone or a tablet shows it as a ~1024px page shrunk to the screen.
+  // This draws the page in the size of the screen instead: its box is made as many CSS pixels wide as the screen has,
+  // and scaled up to cover the window. Only touch screens that really are shrunk are touched
+  const fitToScreen = (root) => {
+    const style = root.style;
+    const layoutW = Math.max(window.innerWidth, document.documentElement.scrollWidth);
+    const layoutH = window.innerHeight;
+    const screen = window.screen || {};
+    const touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    // screen.width follows the orientation on Android but not on iOS: take the long side when the page is wide
+    const device = layoutW > layoutH ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    const ratio = touch && device > 0 ? device / layoutW : 1;
+
+    if (ratio > 0.3 && ratio < 0.95) {
+      style.right = style.bottom = 'auto';
+      style.width = `${layoutW * ratio}px`;
+      style.height = `${layoutH * ratio}px`;
+      style.transformOrigin = '0 0';
+      style.transform = `scale(${1 / ratio})`;
+    } else {
+      style.right = style.bottom = style.width = style.height = style.transformOrigin = style.transform = '';
+    }
+  };
+
+  const box = (className, children) => {
+    const element = document.createElement('div');
+    element.className = className;
+    element.append(...children);
+    return element;
+  };
+
+  // Everything back in the stock, in the order it was written, and the pages (with their rows) thrown away
+  const gather = (view) => {
+    view.stock.append(...view.panels);
+    view.pager.textContent = '';
+  };
+
+  const setPages = (view, groups) => {
+    return groups.map((nodes) => {
+      const page = box('ros-page', nodes);
+      view.pager.append(page);
+      return page;
+    });
+  };
+
+  const fits = (page) => [page, ...page.querySelectorAll('.ros-panel, .ros-column, .ros-row')]
+    .every((el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1);
+
+  // What goes on which page, from the layout that keeps the most together to one panel a page
+  const arrangements = (view, width) => {
+    const [range, mix, octaves, presets] = view.panels;
+    const row = (...nodes) => box('ros-row', nodes);
+    const column = (...nodes) => box('ros-column', nodes);
+    return [
+      ...(width >= WIDEST_PX ? [() => [[row(range, column(mix, octaves), presets)]]] : []),
+      ...(width >= WIDE_PX ? [
+        () => [[row(range, column(mix, octaves))], [presets]],
+        () => [[column(range, row(mix, octaves))], [presets]],
+      ] : []),
+      ...(width >= MEDIUM_PX ? [() => [[range], [row(mix, octaves)], [presets]]] : []),
+      () => [[range], [mix], [octaves], [presets]],
+    ];
+  };
+
+  const layoutPages = (view, width) => {
+    let pages = [];
+    for (const make of arrangements(view, width)) {
+      gather(view);                        // before make(): it moves the panels into its rows
+      pages = setPages(view, make());
+      if (pages.every(fits)) return;
+    }
+    // What still does not fit scrolls, rather than being cut off
+    pages.forEach((page) => page.classList.toggle('is-scroll', !fits(page)));
+  };
+
+  const goToPage = (view, index, smooth) => {
+    const pager = view.pager;
+    const left = clamp(index, 0, Math.max(0, pager.children.length - 1)) * pager.clientWidth;
+    const still = !smooth || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !pager.scrollTo) pager.scrollLeft = left;
+    else pager.scrollTo({ left, behavior: 'smooth' });
+  };
+
+  // The dots, the buttons and the status for screen readers
+  const updateNav = (view) => {
+    const { pager, root } = view;
+    const count = pager.children.length;
+    const dots = root.querySelector('.ros-dots');
+    view.page = clamp(Math.round(pager.scrollLeft / (pager.clientWidth || 1)), 0, Math.max(0, count - 1));
+    if (dots.children.length !== count) {
+      dots.textContent = '';
+      for (let i = 0; i < count; i++) {
+        const dot = box('ros-dot', []);
+        dot.setAttribute('data-page', i);
+        dots.append(dot);
+      }
+    }
+    Array.from(dots.children).forEach((dot, i) => dot.classList.toggle('is-current', i === view.page));
+    root.querySelector('.ros-prev').disabled = view.page <= 0;
+    root.querySelector('.ros-next').disabled = view.page >= count - 1;
+    root.querySelector('.ros-page-status').textContent = `Page ${view.page + 1} of ${count}`;
+  };
+
+  const layoutSettings = (event) => {
+    const view = event.data.el.page;
+    const root = view.root;
+    // Hidden (the window is closed): nothing to measure; it is laid out when it opens
+    if (!root.getClientRects().length) {
+      view.key = '';
+      return;
+    }
+    fitToScreen(root);
+    const width = root.clientWidth;
+    const height = root.clientHeight;
+    const key = `${width}x${height}`;
+    if (!width || !height || key === view.key) return;
+    view.key = key;
+    view.laying = true;
+
+    const keep = view.page;
+    root.setAttribute('data-w', width >= WIDE_PX ? 'l' : width >= MEDIUM_PX ? 'm' : 's');
+    root.setAttribute('data-h', height < SHORT_PX ? 's' : 'm');
+    layoutPages(view, width);
+    goToPage(view, keep, false);
+    view.laying = false;
+    updateNav(view);
+  };
+
+  const scheduleLayout = (event) => {
+    const view = event.data.el.page;
+    cancelAnimationFrame(view.layoutFrame);
+    view.layoutFrame = requestAnimationFrame(() => layoutSettings(event));
+  };
+
+  // MOD UI's Performance view shows a second copy of the settings template, which no script ever sees: it would stay the
+  // bare HTML. While that view shows this plugin, the live page takes the copy's place, and goes back to <body> (where
+  // MOD UI keeps its window) when the view closes or shows another plugin
+  const adoptInPerformanceView = (event) => {
+    const host = document.querySelector('.js-performance-plugin-settings');
+    const view = document.getElementById('performance');
+    if (!host || !view || typeof MutationObserver !== 'function') return;
+    const live = event.settings[0];
+    const instance = live.getAttribute('mod-instance');
+    let home = null;
+
+    const release = () => {
+      if (!live.hasAttribute('data-performance')) return;
+      live.removeAttribute('data-performance');
+      event.data.el.page.root.removeAttribute('data-performance');
+      live.style.display = 'none';
+      if (home) home.appendChild(live);
+    };
+    new MutationObserver(() => {
+      const copy = Array.from(host.children).find((el) => el !== live && el.getAttribute('mod-instance') === instance);
+      if (copy) {
+        if (!live.hasAttribute('data-performance')) home = live.parentNode;
+        copy.replaceWith(live);
+        live.style.display = 'block';
+        live.setAttribute('data-performance', '');
+        event.data.el.page.root.setAttribute('data-performance', '');
+      } else if (live.parentNode !== host) {
+        release();
+      }
+    }).observe(host, { childList: true });
+    new MutationObserver(() => {
+      if (getComputedStyle(view).display === 'none') release();
+    }).observe(view, { attributes: true, attributeFilter: ['class', 'style'] });
+  };
+
+  const assignPage = (event) => {
+    const view = event.data.el.page;
+    const root = view.root;
+    const step = (direction) => goToPage(view, view.page + direction, true);
+    root.querySelector('.ros-prev').addEventListener('click', () => step(-1));
+    root.querySelector('.ros-next').addEventListener('click', () => step(1));
+    root.querySelector('.ros-dots').addEventListener('click', (e) => {
+      const dot = e.target.closest('.ros-dot');
+      if (dot) goToPage(view, Number(dot.getAttribute('data-page')), true);
+    });
+    event.settings[0].addEventListener('keydown', (e) => {
+      if (e.target.matches && e.target.matches('input, select')) return;     // a slider uses the arrows itself
+      if (e.key === 'ArrowRight') step(1);
+      else if (e.key === 'ArrowLeft') step(-1);
+    });
+    view.pager.addEventListener('scroll', () => {
+      if (!view.navFrame && !view.laying) {
+        view.navFrame = requestAnimationFrame(() => { view.navFrame = 0; updateNav(view); });
+      }
+    }, { passive: true });
+    // The page is laid out when it is shown and whenever the window changes
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(() => scheduleLayout(event)).observe(event.settings[0]);
+    } else {
+      window.addEventListener('resize', () => scheduleLayout(event));
+    }
+    // a web font that arrives later changes what fits on a page
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { view.key = ''; scheduleLayout(event); });
+    }
+    adoptInPerformanceView(event);
+    scheduleLayout(event);
+  };
+
+  // One key for each note of the range of the ports, with the names of the E strings under them; and the neck: a cell
+  // for each position, string by string, with the numbers of some frets under it
+  const buildMap = (root) => {
     const keyRow = root.querySelector('.ro-keys');
-    // One key for each note of the range of the ports; the names of the E strings and of every C under the map
     const marks = root.querySelector('.ro-marks');
     keyRow.textContent = '';
     marks.textContent = '';
@@ -275,8 +533,6 @@ function (event, funcs) {
       mark.textContent = note % 12 === 4 ? noteName(note) : '';
       marks.appendChild(mark);
     }
-
-    // The neck: a cell for each position, string by string; the numbers of some frets under it
     const neck = root.querySelector('.ro-neck');
     const frets = root.querySelector('.ro-frets');
     neck.textContent = '';
@@ -299,19 +555,34 @@ function (event, funcs) {
       frets.appendChild(number);
     }
     frets.firstChild.className = 'ro-below';
-
-    event.data.el = {
-      root,
-      positions: Array.from(neck.children),
-      below: frets.firstChild,
-      views: Array.from(root.querySelectorAll('.ro-view')),
+    return {
+      map: root.querySelector('.ro-map'),
       keyRow,
       keys: Array.from(keyRow.children),
-      map: root.querySelector('.ro-map'),
-      note: root.querySelector('.ro-note'),
-      ends: Array.from(root.querySelectorAll('.ro-end')),
-      knobs: Array.from(root.querySelectorAll('.ro-knob')),
-      switches: Array.from(root.querySelectorAll('.ro-chip')),
+      positions: Array.from(neck.children),
+      below: frets.firstChild,
+    };
+  };
+
+  const cacheElements = (event) => {
+    const icon = event.icon.find('.range-octaver')[0];
+    // the settings window may hold the page as its only element, or inside it
+    const settings = event.settings && event.settings[0];
+    const page = settings && (settings.matches('.ros') ? settings : settings.querySelector('.ros'));
+    const roots = [icon, page].filter(Boolean);
+    const all = (selector) => roots.reduce((found, root) => found.concat(Array.from(root.querySelectorAll(selector))), []);
+
+    event.data.el = {
+      roots,
+      maps: roots.map(buildMap),
+      views: all('.ro-view[data-view]'),
+      notes: all('.ro-note'),
+      ends: all('.ro-end[data-end]'),
+      knobs: all('.ro-knob'),
+      switches: all('.ro-chip'),
+      sliders: all('.ros-slider'),
+      rangeText: page && page.querySelector('.ros-range-text'),
+      page: page && findPage(page),
     };
   };
 

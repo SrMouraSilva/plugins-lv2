@@ -22,7 +22,7 @@
   --ro-amber-ink: #241500;
 
   --ro-width: 520px;
-  --ro-height: 378px;
+  --ro-height: 390px;
 
   font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -348,10 +348,44 @@
   color: var(--ro-muted);
 }
 
+/* The knobs in two groups, each inside a thin frame with its name on it */
 .ro-knobs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 4fr);
+  gap: 8px;
 }
+
+/* (MOD UI styles every fieldset and legend of its page: said again here) */
+.range-octaver .ro-group {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+}
+
+.range-octaver .ro-group-name {
+  display: block;
+  float: none;
+  width: auto;
+  margin: 0 auto;
+  padding: 0 7px;
+  border: 0;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ro-muted);
+  white-space: nowrap;
+}
+
+.ro-group-knobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ro-group-sound .ro-group-knobs { grid-template-columns: minmax(0, 1fr); }
 
 .ro-control { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 
@@ -383,10 +417,10 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
   box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
-  transform: rotate(calc(var(--turn) * 270deg - 135deg));
   pointer-events: none;
 }
 
+/* the light and the shadow of the disc stay where they are: only the pointer turns */
 .ro-dial::after {
   content: "";
   position: absolute;
@@ -396,6 +430,8 @@
   height: 14px;
   border-radius: 2px;
   background: #17292c;
+  transform-origin: 50% 17px;
+  transform: rotate(calc(var(--turn) * 270deg - 135deg));
 }
 
 .ro-switches {
@@ -435,8 +471,9 @@
   color: var(--ro-muted);
 }
 
-.ro-jack-out { top: 53px; }
-.ro-jack-octave { top: 109px; color: var(--ro-amber); }
+/* Beside the jacks: MOD UI gives each output 56 px and 13 px under it, the first starting at the column's top */
+.ro-jack-out { top: 54px; }
+.ro-jack-octave { top: 123px; color: var(--ro-amber); }
 
 .ro-stomp {
   position: absolute;
@@ -485,3 +522,854 @@
 .range-octaver.is-bypassed .ro-key.in { background: #6f8f90; }
 .range-octaver.is-bypassed .ro-key.black.in { background: #567577; }
 .range-octaver.is-bypassed .ro-position.in::after { background: #6f8f90; }
+
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * The settings page (modgui/range-octaver-settings.html). Built as docs/custom-settings-pages.md says: it never
+ * scrolls vertically (the script spreads the panels over pages), and the sizes come from measuring it. The top bar, the
+ * pages, the panels, the assignment buttons and the saved presets are the ones of Kill Switch's page.
+ */
+
+.ros {
+  --rs-ink: #05191d;
+  --rs-ink-2: #0f4a54;
+  --rs-ink-3: #1a6673;
+  --rs-line: rgba(255, 255, 255, 0.12);
+  --rs-text: #f2f7f5;
+  --rs-muted: #a9cbcb;
+  --rs-accent: #ffb02e;
+  /* the map of the notes is the one of the pedal: its colours */
+  --ro-deep: #07282e;
+  --ro-raised: #1a6673;
+  --ro-text: #f2f7f5;
+  --ro-muted: #a9cbcb;
+  --ro-amber: #ffb02e;
+  --ro-amber-ink: #241500;
+  font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Resets with no specificity, so every component rule wins over them */
+:where(.ros) :where(button, input, output) {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.ros {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  /* Never scrolls: what does not fit goes on another page (see the pager) */
+  overflow: hidden;
+  overscroll-behavior: contain;
+
+  /* The margins of the screen. The pager reaches the edges and its pages keep these margins inside, so the shadows of
+     the panels fade out on the page instead of being cut a few pixels from the panel */
+  --ros-gy: 14px;
+  --ros-pl: max(14px, env(safe-area-inset-left));
+  --ros-pr: max(14px, env(safe-area-inset-right));
+  --ros-pb: max(var(--ros-gy), env(safe-area-inset-bottom));
+  padding: max(var(--ros-gy), env(safe-area-inset-top)) var(--ros-pr) var(--ros-pb) var(--ros-pl);
+
+  color: var(--rs-text);
+  font-size: 16px;
+  line-height: 1.3;
+  background:
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #272a31 0%, #181a1f 45%, #0d0e11 100%);
+}
+
+
+.ros *,
+.ros *::before,
+.ros *::after {
+  box-sizing: border-box;
+}
+
+
+.ros-name,
+.ros h2,
+.ros p {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: normal;
+}
+
+
+.ros-shell {
+  max-width: 1500px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+
+.ros-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+
+.ros-stock[hidden] { display: none; }
+
+
+.ros-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* Top bar, straight on the background */
+.ros-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+
+.ros-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+
+.ros-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--rs-text);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+
+.ros .js-close {
+  min-width: 100px;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 24px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  box-shadow: 0 3px 0 var(--rs-ink);
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+}
+
+.ros .js-close:hover { background: var(--rs-ink-3); }
+
+.ros .js-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--rs-ink);
+}
+
+
+/* Page controls: always there. Swiping the pager does the same */
+.ros-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+
+.ros-page-step {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  cursor: pointer;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  box-shadow: 0 3px 0 var(--rs-ink);
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s, opacity 0.15s;
+}
+
+.ros-page-step:hover { background: var(--rs-ink-3); }
+
+.ros-page-step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--rs-ink);
+}
+
+.ros-page-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  box-shadow: 0 3px 0 var(--rs-ink);
+}
+
+
+/* One dot per page, the current one filled. A tap on one goes to its page, but the arrows are the controls */
+.ros-dots {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+
+.ros-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.ros-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.4;
+  transition: width 0.2s, height 0.2s, opacity 0.2s;
+}
+
+.ros-dot.is-current::before {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+}
+
+
+/*
+ * The pages sit side by side in a strip that scrolls (and snaps) horizontally: a swipe on a touch screen, the
+ * arrows elsewhere. Vertically it never scrolls; each page is cut to its height by the script
+ */
+.ros-pager {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--ros-pr)) calc(-1 * var(--ros-pb)) calc(-1 * var(--ros-pl));
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ros-pager::-webkit-scrollbar { display: none; }
+
+
+.ros-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  /* the margins of the screen, and room for the shadow of the panels, which the page clips */
+  padding: 4px var(--ros-pr) var(--ros-pb) var(--ros-pl);
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+
+
+/* Panels */
+.ros-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--rs-ink-2);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--rs-line);
+}
+
+
+.ros-panel-head {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+
+.ros-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+
+.ros h2 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-accent);
+}
+
+
+.ros-panel-head p {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+
+
+.ros .mod-address.ros-address {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+
+.ros .mod-address.ros-address:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+/* Only the icon, beside the control it assigns: 44px, with the disc that says whether it is addressed */
+.ros .mod-address.ros-address.ros-address-small {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+
+/* The state of the assignment button: a dark disc that holds the icon (below), filled when the control is addressed */
+.ros-assign-state {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--rs-accent);
+  background: var(--rs-ink-3);
+}
+
+/*
+ * The icon of the assignment button: the one MOD UI and the device use for it everywhere (faders), so it is
+ * recognised at once. It is MOD UI's own img/icons/36/faders.png (36 x 36, white) used as a mask, so it takes the
+ * colour of the plugin and nothing has to be loaded from MOD UI. Free: the accent on a dark disc; addressed: the
+ * reverse.
+ */
+.ros-assign-state::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAN1wAADdcBQiibeAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAACOSURBVFiF7ZZRCoAwDEOteP8rxy9B0I1lbUcHeZ+CEPqybschhBBfACDz+5uTi5ZPSiAzs9l/r8ggf0rYcHsq8yhg6SpjFUQET1E2crxblOtQV9nK7jwMTcijgMWlLGOCU4sxYgG2KFfqcoGGYEvtOQSuyxUARrrDdK6csnKBQt9DLZiVsHRCelMLIXbgBkToOCu2t7NaAAAAAElFTkSuQmCC") center / 36px 36px no-repeat;
+  mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAN1wAADdcBQiibeAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAACOSURBVFiF7ZZRCoAwDEOteP8rxy9B0I1lbUcHeZ+CEPqybschhBBfACDz+5uTi5ZPSiAzs9l/r8ggf0rYcHsq8yhg6SpjFUQET1E2crxblOtQV9nK7jwMTcijgMWlLGOCU4sxYgG2KFfqcoGGYEvtOQSuyxUARrrDdK6csnKBQt9DLZiVsHRCelMLIXbgBkToOCu2t7NaAAAAAElFTkSuQmCC") center / 36px 36px no-repeat;
+}
+
+
+.ros .mod-address.ros-address.addressed {
+  background-color: rgba(245, 242, 234, 0.12);
+  box-shadow: inset 0 0 0 2px var(--rs-accent);
+}
+
+.ros .mod-address.ros-address.addressed .ros-assign-state {
+  color: var(--rs-ink);
+  background: var(--rs-accent);
+}
+
+
+/* Saved presets: MOD UI wires up this markup, it is only restyled here */
+.ros-presets-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+
+.ros .mod-presets {
+  position: relative;
+  float: none;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  width: auto !important;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+
+.ros .mod-presets > span.mod-enumerated-title {
+  display: block;
+  height: auto;
+  margin-bottom: 8px;
+  overflow: visible !important;
+}
+
+
+.ros .mod-presets form {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+
+.ros .mod-presets form > span {
+  flex: 1 1 0;
+}
+
+
+.ros .mod-presets form label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--rs-ink-3);
+}
+
+
+.ros .mod-presets .radio-preset {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  accent-color: var(--rs-accent);
+  -webkit-appearance: radio;
+  appearance: auto;
+}
+
+
+.ros .mod-presets > div.mod-enumerated-list {
+  float: none;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  min-height: 150px;
+  flex: 1 1 0;
+  padding: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  background: var(--rs-ink);
+}
+
+
+.ros .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"] {
+  height: auto;
+  min-height: 46px;
+  padding: 12px 14px;
+  margin: 0 0 1px;
+  line-height: 1.2;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.ros .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"]:hover { background: var(--rs-ink-3); }
+
+.ros .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"].selected {
+  color: var(--rs-ink);
+  background: var(--rs-accent);
+}
+
+
+.ros .mod-presets footer {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 10px 0 0;
+  padding: 0;
+  background: none;
+}
+
+
+.ros .mod-presets .btn {
+  float: none;
+  width: auto;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background-color: var(--rs-ink-3);
+  background-repeat: no-repeat;
+  background-position: center center;
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+}
+
+
+.ros .mod-presets .btn.preset-btn-save,
+.ros .mod-presets .btn.preset-btn-save-as,
+.ros .mod-presets .btn.preset-btn-delete {
+  width: 48px;
+  margin-right: 0;
+}
+
+
+.ros .mod-presets .btn.preset-btn-rename { width: 56px !important; font-size: 13px; }
+
+
+.ros .mod-presets .btn:hover { background-color: #3a3d46; }
+
+.ros .mod-presets .btn.disabled { opacity: 0.35; cursor: default; }
+
+.ros .mod-presets .btn.disabled:hover { background-color: var(--rs-ink-3); }
+
+
+.ros .mod-presets .assign-all { margin-left: auto; }
+
+.ros .mod-presets .btn.preset-btn-assign-all.addressed {
+  color: var(--rs-ink);
+  background-color: var(--rs-accent);
+}
+
+.ros .ros-name em { font-style: normal; color: var(--rs-accent); }
+
+.ros-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--rs-accent) 0 50%, rgba(255, 176, 46, 0.45) 50%);
+}
+
+/* Read-only: flat, a rule at its side, the caption in small capitals */
+.ros-glance {
+  display: flex;
+  gap: 24px;
+  flex: 0 0 auto;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+}
+
+.ros-now {
+  min-width: 130px;
+  padding-left: 10px;
+  border-left: 3px solid var(--rs-accent);
+}
+
+.ros-now small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.ros .ros-now span,
+.ros .ros-now output {
+  display: block;
+  color: var(--rs-text);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ros-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ros-column > .ros-panel { flex: 0 0 auto; }
+.ros-row > .ros-panel[data-panel="range"] { flex: 1.7 1 0; }
+
+.ros-button {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background: var(--rs-ink-3);
+  box-shadow: 0 3px 0 var(--rs-ink), inset 0 0 0 1px var(--rs-line);
+}
+
+.ros-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rs-ink), inset 0 0 0 1px var(--rs-line); }
+
+/* The ends of the range */
+.ros-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.ros-end-box { display: flex; align-items: center; gap: 4px; }
+
+.ros .ro-end { grid-template-columns: 44px 48px 56px 48px; }
+.ros .ro-step { height: 48px; border-radius: 14px; font-size: 22px; }
+.ros .ro-end-note { font-size: 22px; text-align: center; }
+
+/* The map of the notes: the one of the pedal, larger */
+.ros .ro-map { margin-bottom: 12px; padding: 8px 8px 4px; }
+.ros .ro-keys { height: 110px; }
+.ros .ro-neck { grid-template-rows: repeat(6, 18px); }
+.ros .ro-position::before { top: 9px; }
+.ros .ro-position[data-string="6"]::before { top: 8px; }
+.ros .ro-position.in::after,
+.ros .ro-position.playing::after { top: 3px; width: 12px; height: 12px; margin-left: -6px; }
+.ros .ro-position.open { line-height: 18px; font-size: 11px; }
+.ros .ro-position.open.in::after { width: 18px; margin-left: -9px; top: 1px; height: 16px; }
+.ros[data-view="keys"] .ro-neck,
+.ros[data-view="keys"] .ro-frets,
+.ros[data-view="neck"] .ro-keys,
+.ros[data-view="neck"] .ro-marks { display: none; }
+.ros.is-bypassed .ro-key.in { background: #6f8f90; }
+.ros.is-bypassed .ro-position.in::after { background: #6f8f90; }
+
+.ros-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ros-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 17px;
+  background: var(--rs-ink);
+}
+
+.ros .ros-segment {
+  width: auto;
+  min-width: 64px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.ros .ros-segment[aria-checked="true"] { color: var(--rs-text); background: var(--rs-ink-3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+
+/* A switch and the button that assigns it, as one piece */
+.ros-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 17px;
+  background: var(--rs-ink);
+}
+
+.ros .ros-chip { height: 44px; padding: 0 16px; border-radius: 14px; font-size: 12px; white-space: nowrap; }
+.ros .ros-split { align-self: start; justify-self: start; }
+
+/* The sliders and the other controls: as many columns as there is room for */
+.ros-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px 20px;
+  align-items: start;
+}
+
+.ros-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.ros-control-head {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+  text-align: left;
+}
+
+.ros .ros-control-head output { color: var(--rs-text); letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.ros-control > .ros-address { grid-column: 2; grid-row: 1 / span 2; }
+
+.ros .ros-slider {
+  grid-column: 1;
+  display: block;
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+  background: transparent;
+  touch-action: pan-x;
+  --ros-fill: 50%;
+}
+
+.ros-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--rs-accent) 0 var(--ros-fill), var(--rs-ink) var(--ros-fill) 100%);
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+}
+
+.ros-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+.ros-slider::-moz-range-track { height: 10px; border-radius: 5px; background: var(--rs-ink); }
+.ros-slider::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--rs-accent); }
+.ros-slider::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #d8d4cb; }
+
+/* Narrow */
+.ros[data-w="s"] .ros-glance { gap: 14px; }
+.ros[data-w="s"] .ro-keys { height: 90px; }
+.ros[data-w="s"] .ro-keys { column-gap: 0; }
+.ros[data-w="s"] .ros-ends { justify-content: center; }
+.ros[data-w="s"] .ros-options { justify-content: center; }
+.ros[data-h="s"] .ros-ends { margin-bottom: 6px; }
+.ros[data-h="s"] .ro-map { margin-bottom: 6px; padding-top: 5px; }
+.ros[data-h="s"] .ro-keys { height: 60px; }
+.ros[data-h="s"] .ro-neck { grid-template-rows: repeat(6, 10px); }
+.ros[data-h="s"] .ro-position::before { top: 5px; }
+.ros[data-h="s"] .ro-position[data-string="6"]::before { top: 4px; }
+.ros[data-h="s"] .ro-position.in::after,
+.ros[data-h="s"] .ro-position.playing::after { top: 1px; width: 9px; height: 9px; margin-left: -4px; }
+.ros[data-h="s"] .ro-position.open { line-height: 10px; font-size: 9px; }
+.ros[data-h="s"] .ro-position.open.in::after { width: 15px; margin-left: -7px; top: 0; height: 10px; }
+.ros[data-h="s"] .ros-controls { gap: 4px 20px; }
+.ros[data-h="s"] .ros-panel { padding: 10px 12px; }
+.ros[data-h="s"] .ros-panel-head { margin-bottom: 6px; }
+
+.ros[data-performance] .ros-close { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ros * { transition: none !important; }
+}
+
+/* The colours of this plugin over the copied rules, and the assignment buttons as 44 px squares beside their control */
+.ros {
+  background:
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #14616d 0%, #0a3e47 45%, #06232a 100%);
+}
+
+.ros .mod-presets .btn:hover { background-color: #1a6673; }
+
+.ros .mod-address.ros-address {
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.ros-pill > .ros-address { box-shadow: none; }
+
+/* Panels side by side on one page */
+.ros-row {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A phone: less room above and below the map, so the range fits without scrolling */
+.ros[data-w="s"][data-h="m"] .ros-panel-head p { font-size: 13px; }
+
+.ros-column > .ros-row { flex: 0 0 auto; }
+.ros-column > .ros-row > .ros-panel[data-panel="mix"],
+.ros-column > .ros-row > .ros-panel[data-panel="octaves"] { flex: 1 1 0; }
+
+.ros .ros-now span,
+.ros .ros-now output { margin: 0; padding: 0; line-height: 24px; }
+
+/* The read-outs sit in the top bar; on a narrow screen they take a line of their own under it */
+.ros-bar > .ros-title { margin-right: 0; }
+.ros-bar > .ros-glance { margin-right: auto; }
+.ros[data-w="s"] .ros-name { display: none; }
+.ros[data-w="s"] .ros-title { order: 1; margin-right: 0; }
+.ros[data-w="s"] .ros-bar > .ros-glance { order: 2; flex: 1 1 0; min-width: 0; margin: 0; gap: 8px; }
+.ros[data-w="s"] .ros-now { min-width: 0; flex: 1 1 0; padding-left: 7px; overflow: hidden; }
+.ros[data-w="s"] .ros .ros-now span, .ros[data-w="s"] .ros-now span, .ros[data-w="s"] .ros-now output { font-size: 15px; }
+.ros[data-w="s"] .ros-close { order: 3; min-width: 72px; padding: 0 14px; }
+.ros[data-w="s"] .ros-nav { order: 5; flex: 1 1 100%; justify-content: space-between; }
+.ros[data-h="s"] .ros-presets-panel .ros-panel-head { display: none; }
+
+/* Short (a phone on its side): no descriptions, never a smaller control */
+.ros[data-h="s"] .ros-panel-head p,
+.ros[data-h="s"] .ros-eyebrow { display: none; }
+
+/* ... and a top bar that stays on one line */
+.ros[data-h="s"] .ros-bar { gap: 8px 12px; }
+.ros[data-h="s"] .ros-name { font-size: 18px; }
+.ros[data-h="s"] .ros-presets-panel .mod-presets > div.mod-enumerated-list { min-height: 48px; }
