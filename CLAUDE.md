@@ -16,7 +16,8 @@ tools/hmi-preview/           pictures of the display widgets on the Dwarf and th
 plugins/external/            git submodules (terrarium-poly-octave): `make -C plugins submodules`, once; never edit them here
 tools/octaver-test/          Range Octaver: design notes, automated tests on real recordings, listening comparison; Light Terrarium's tests
 tools/midi-test/             Range Octaver MIDI: design and comparison with basic-pitch, training, measurements, tests, listening page
-docs/plans/                  work agreed for later (guitarmidi-analysis.md: do not start it without the permission it asks for)
+docs/plans/                  work agreed or kept for later (guitarmidi-analysis.md: do not start it without the permission it asks for;
+                             bundle-size.md: what is left to make the bundles smaller, only when asked)
 tools/media/                 animations (animated WebP) and alternative thumbnails (from the preview); see "Animations and alternative thumbnails"
 tools/manual/                builds modgui/manual.html from docs/manual.md; see "HTML manuals" (tools/manual/interactive/: the plugin inside the manual)
 docs/                        guides for other developers: custom-settings-pages, making-animations, alternative-thumbnails, html-manuals, interactive-manuals
@@ -50,6 +51,11 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   files that make lilv print errors), copy with `scp -O` and swap each bundle directory with `mv` (never overwrite a loaded
   `.so`). Restart `mod-ui`, and `jack2` first when ports changed (see above). The firmware's `addressed` calls show in
   `journalctl -b | grep mod-jackd`. Say that it was tested there, or that it was not.
+* **Installing on a unit without a password**: MOD UI installs an archive of a bundle over HTTP, `/sdk/install` (the
+  command and its traps are in the Readme, "Install on the device"; the Dwarf over USB is `192.168.51.1`). It refuses to
+  replace a plugin that is on the loaded pedalboard. Over HTTP you can also check what the unit reads (`/effect/list`,
+  `/effect/get?uri=`), serves (`/effect/file/...`, `/resources/...`) and open the manual in a browser. Without SSH there is
+  no restart of `jack2`: after a change of ports, ask for the unit to be rebooted.
 * Look at the interface with `python3 tools/modgui-preview/serve.py` (see its README). It does not replace a test
   on a real pedalboard or device: say so when you could not test there.
 

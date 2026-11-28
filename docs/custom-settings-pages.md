@@ -55,6 +55,12 @@ modgui/<name>.js                 the JavaScript of the icon AND of the settings 
 There is one stylesheet and one script for the plugin, shared by the icon and the settings page. A plugin that
 declares `modgui:settingsTemplate` must also declare `modgui:stylesheet` and `modgui:javascript` as usual.
 
+In this repository **write these files readable**: they are minified when the bundle is installed
+([plugins/tools/minify/minify.py](../plugins/tools/minify/minify.py)), because the units have little storage. Comments
+and indentation therefore cost nothing on the device, but nothing may depend on them: no script that reads its own
+source, no `white-space: pre` over the indentation of a template. To see what a unit gets, install into an empty folder
+(`make -C plugins install-<name> DESTDIR=/tmp/x`, after the build).
+
 ## 3. The parts the page must keep
 
 Copy these from Hept7's `hept7-switch-settings.html` (or from MOD UI's own `html/resources/settings.html`); without
