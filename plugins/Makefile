@@ -136,6 +136,16 @@ clean:
 
 # --------------------------------------------------------------
 
+# The installed TTLs and modgui are minified (tools/minify/minify.py); the sources in resources/ stay as written. A
+# builder without Python 3 still installs the bundle, as it is, and says so
+MINIFY_PYTHON ?= python3
+
+define minify
+	$(MINIFY_PYTHON) tools/minify/minify.py $(DESTDIR)$(PREFIX)/lib/lv2/$(1).lv2 || echo "warning: $(1).lv2 installed without minification"
+endef
+
+# --------------------------------------------------------------
+
 # One target per plugin, so a package of the MOD store can install only its own bundle (the .so is built by build-<plugin>)
 install-tetr4-switch:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(TETR4_SWITCH).lv2
@@ -144,6 +154,7 @@ install-tetr4-switch:
 	install -m 644 resources/$(TETR4_SWITCH).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(TETR4_SWITCH).lv2/
 
 	cp -r resources/$(TETR4_SWITCH).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(TETR4_SWITCH).lv2/
+	$(call minify,$(TETR4_SWITCH))
 
 install-hept7-switch:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(HEPT7_SWITCH).lv2
@@ -152,6 +163,7 @@ install-hept7-switch:
 	install -m 644 resources/$(HEPT7_SWITCH).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(HEPT7_SWITCH).lv2/
 
 	cp -r resources/$(HEPT7_SWITCH).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(HEPT7_SWITCH).lv2/
+	$(call minify,$(HEPT7_SWITCH))
 
 install-gossiper:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(GOSSIPER).lv2
@@ -160,6 +172,7 @@ install-gossiper:
 	install -m 644 resources/$(GOSSIPER).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(GOSSIPER).lv2/
 
 	cp -r resources/$(GOSSIPER).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(GOSSIPER).lv2/
+	$(call minify,$(GOSSIPER))
 
 install-kill-switch:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(KILL_SWITCH).lv2
@@ -168,6 +181,7 @@ install-kill-switch:
 	install -m 644 resources/$(KILL_SWITCH).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(KILL_SWITCH).lv2/
 
 	cp -r resources/$(KILL_SWITCH).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(KILL_SWITCH).lv2/
+	$(call minify,$(KILL_SWITCH))
 
 install-range-octaver:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2
@@ -176,6 +190,7 @@ install-range-octaver:
 	install -m 644 resources/$(RANGE_OCTAVER).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
 
 	cp -r resources/$(RANGE_OCTAVER).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
+	$(call minify,$(RANGE_OCTAVER))
 
 install-range-octaver-midi:
 	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2
@@ -184,6 +199,7 @@ install-range-octaver-midi:
 	install -m 644 resources/$(RANGE_OCTAVER_MIDI).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
 
 	cp -r resources/$(RANGE_OCTAVER_MIDI).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
+	$(call minify,$(RANGE_OCTAVER_MIDI))
 
 # The license of the project the plugin is made of goes with its bundle, as the MIT License asks
 install-light-terrarium-poly-octave:
@@ -193,6 +209,7 @@ install-light-terrarium-poly-octave:
 		resources/$(LIGHT_TERRARIUM).lv2/LICENSE.txt $(DESTDIR)$(PREFIX)/lib/lv2/$(LIGHT_TERRARIUM).lv2/
 
 	cp -r resources/$(LIGHT_TERRARIUM).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(LIGHT_TERRARIUM).lv2/
+	$(call minify,$(LIGHT_TERRARIUM))
 
 # (a sub-make, so that with -j nothing is installed before everything is built)
 install: build

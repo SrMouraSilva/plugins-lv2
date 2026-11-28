@@ -13,7 +13,7 @@ A bundle of a MOD unit holds an ARM Linux binary (`.so`) that MOD Desktop cannot
 plugins/resources/<plugin>.lv2 and writes, for each plugin, `<out>/<plugin>-<os>.lv2.zip` with one folder, `<plugin>.lv2`, that goes
 in `Documents/MOD Desktop/lv2/` (https://github.com/mod-audio/mod-desktop/blob/main/docs/plugins.md). The folder is the bundle of the
 repository without `docs/` and without the binaries of other systems, with the binary of this one and its manifest.ttl saying so
-(`lv2:binary <plugin.dylib>`). On macOS the binary is signed ad hoc (`codesign -s -`): Apple Silicon refuses an unsigned one, and the
+(`lv2:binary <plugin.dylib>`), and minified as an installed one is (plugins/tools/minify/minify.py). On macOS the binary is signed ad hoc (`codesign -s -`): Apple Silicon refuses an unsigned one, and the
 signature the linker adds is lost when the file is changed after the link.
 
 Builds, which .github/workflows/release.yml runs on a runner of each system (the flags are there):
@@ -31,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RESOURCES = ROOT / "plugins" / "resources"
+sys.path.insert(0, str(ROOT / "plugins" / "tools" / "minify"))
+import minify  # noqa: E402
 
 EXTENSIONS = {"macos": ".dylib", "windows": ".dll", "linux": ".so"}
 BINARIES = tuple(EXTENSIONS.values())
@@ -63,6 +65,7 @@ def stage(name: str, system: str, target: Path) -> Path:
     if count != 1:
         raise SystemExit(f"{manifest}: expected one lv2:binary, found {count}")
     manifest.write_text(text, encoding="utf-8")
+    minify.bundle(bundle)
 
     if system == "macos":
         run("codesign", "--force", "--sign", "-", str(bundle / binary.name))
