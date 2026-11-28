@@ -1,0 +1,45 @@
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/range-octaver>
+    a lv2:Plugin , lv2:PitchPlugin ;
+    lv2:binary <range-octaver.so> ;
+    rdfs:seeAlso <range-octaver.ttl> ,
+                 <modgui.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-bass-under-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Bass under the chords" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-lowest-note>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Lowest note of the chord" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-bass-amp-split>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Split to a bass amp" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-organ>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Organ: two down and one up" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-vintage-growl>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Vintage growl" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-twelve-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Octave up on the top strings" ;
+    rdfs:seeAlso <presets.ttl> .

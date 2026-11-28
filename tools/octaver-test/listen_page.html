@@ -1,0 +1,443 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* layout: versions on the left, transport and the two time charts on the right, scores below; one column when narrow */
+:root {
+  --ground: #f3f4f2; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --line: #dcdbd6;
+  --in: #2a78d6; --expected: #eb6834; --out: #a9a8a2; --band: rgba(42,120,214,.10); --sound: #104281; --head: #0b0b0b;
+  --font-head: "Barlow Semi Condensed", "Arial Narrow", sans-serif; --font-body: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #111110; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --line: #35342f;
+  --in: #3987e5; --expected: #d95926; --out: #6d6c66; --band: rgba(57,135,229,.16); --sound: #9ec5f4; --head: #f0efec; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --ground: #111110; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --line: #35342f;
+  --in: #3987e5; --expected: #d95926; --out: #6d6c66; --band: rgba(57,135,229,.16); --sound: #9ec5f4; --head: #f0efec; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1180px; margin: 0 auto; padding-block: 24px 48px; display: flex; flex-direction: column; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.1; margin: 0; text-wrap: balance; }
+h1 { font-size: 34px; } h2 { font-size: 22px; }
+h3 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+p { margin: 0; max-width: 68ch; }
+.sub { color: var(--ink-2); }
+button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  min-height: 44px; padding: 0 14px; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid var(--in); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--in); box-shadow: inset 0 0 0 1px var(--in); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bench { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+.versions { display: flex; flex-direction: column; gap: 16px; }
+.versions section { display: flex; flex-direction: column; gap: 4px; }
+.versions button { text-align: left; min-height: 44px; padding-block: 8px; line-height: 1.3; }
+.stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (min-width: 861px) and (min-height: 920px) { .stage { position: sticky; top: env(safe-area-inset-top, 0px); } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex;
+  flex-direction: column; gap: 12px; }
+#play { min-width: 120px; background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+#clock { font-variant-numeric: tabular-nums; color: var(--ink-2); }
+label.slider { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+label.slider input { width: 180px; }
+#now { font-size: 26px; }
+.chart { position: relative; }
+canvas { display: block; width: 100%; cursor: pointer; touch-action: pan-y; border-radius: 4px; }
+#roll { height: 180px; } #spec { height: 230px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 18px; height: 8px; border-radius: 2px; background: var(--in); }
+.key.out { background: var(--out); }
+.key.expected { height: 0; border-top: 3px dashed var(--expected); border-radius: 0; background: none; }
+#tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--surface); font-size: 12px;
+  padding: 4px 8px; border-radius: 4px; white-space: nowrap; z-index: 2; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+td button { min-height: 36px; text-align: left; }
+tr[data-current] { background: var(--band); }
+.meter { display: flex; align-items: center; gap: 8px; }
+.meter i { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--in); }
+.meter.leak i { background: var(--expected); }
+.meter b { font-weight: 400; min-width: 52px; }
+.track { width: 110px; }
+.credit { font-size: 12px; color: var(--ink-2); }
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); } .stage { order: -1; } }
+</style>
+
+<main>
+  <header class="intro">
+    <h1 data-t="title"></h1>
+    <p class="sub" data-t="lead"></p>
+  </header>
+
+  <div class="row" role="group" id="takes"></div>
+
+  <div class="bench">
+    <nav class="versions" id="versions"></nav>
+    <div class="stage">
+      <div class="panel">
+        <div class="row">
+          <button id="play" type="button"></button>
+          <span id="clock">0:00</span>
+          <button id="loop" type="button" aria-pressed="true" data-t="loop"></button>
+          <button id="back" type="button" data-t="previous"></button>
+        </div>
+        <div class="row" role="group" id="modes"></div>
+        <label class="slider" for="level"><span data-t="level"></span>
+          <input id="level" type="range" min="0" max="2" step="0.05" value="1"></label>
+      </div>
+      <div class="panel">
+        <div>
+          <h2 id="now" aria-live="polite"></h2>
+          <p class="sub" id="about"></p>
+        </div>
+        <h3 data-t="notes"></h3>
+        <div class="chart"><canvas id="roll" tabindex="0"></canvas><div id="tip" hidden></div></div>
+        <h3 id="specTitle"></h3>
+        <div class="chart"><canvas id="spec" tabindex="0"></canvas></div>
+        <div class="legend" id="legend">
+          <span><i class="key"></i><span data-t="inRange"></span></span>
+          <span><i class="key out"></i><span data-t="outRange"></span></span>
+          <span><i class="key expected"></i><span data-t="expected"></span></span>
+        </div>
+        <p class="credit" data-t="keys"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel" id="scores">
+    <h2 data-t="scoreTitle"></h2>
+    <p class="sub" data-t="scoreNote"></p>
+    <div class="scroll"><table><thead><tr>
+      <th data-t="scoreVersion"></th><th data-t="scoreHit"></th><th data-t="scoreLeak"></th>
+      <th data-t="scoreClean"></th><th data-t="scoreDelay"></th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <p class="credit" data-t="credit"></p>
+</main>
+
+<script>
+const INDEX = /*__INDEX__*/null;
+const S = INDEX.strings;
+const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const noteName = n => NAMES[Math.round(n) % 12] + (Math.floor(Math.round(n) / 12) - 1);
+const hertz = n => 440 * Math.pow(2, (n - 69) / 12);
+const $ = id => document.getElementById(id);
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const versions = [{id: "dry", group: "dry", range: null}].concat(INDEX.versions);
+window.TAKES = {};
+
+const state = {take: 0, version: "ro", previous: "dry", mode: "mix", level: 1, loop: true, playing: false,
+               offset: 0, started: 0, loading: false};
+let audio = null, nodes = null, buffers = null, images = {}, request = 0;
+const data = () => window.TAKES[state.take];
+const current = () => versions.find(v => v.id === state.version) || versions[0];
+
+// ---- sound: every version of the excerpt plays at once, only one of them is heard ----
+
+function context() {
+  if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+  return audio;
+}
+function decode(text) {
+  const raw = atob(text), bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return new Promise((ok, no) => context().decodeAudioData(bytes.buffer, ok, no));
+}
+async function decodeTake() {
+  const take = state.take, all = {};
+  await Promise.all(Object.entries(data().audio).map(async ([id, text]) => { all[id] = await decode(text); }));
+  if (take === state.take) buffers = all;
+}
+function position() {
+  if (!state.playing || !buffers) return state.offset;
+  let t = Math.max(audio.currentTime - state.started, 0);
+  const length = data().seconds;
+  return state.loop ? t % length : Math.min(t, length);
+}
+function stopSources() {
+  if (!nodes) return;
+  nodes.sources.forEach(s => { try { s.stop(); } catch (e) {} });
+  nodes.master.disconnect();
+  nodes = null;
+}
+function startSources() {
+  const ctx = context(), length = data().seconds;
+  const master = ctx.createGain(); master.gain.value = 0.85; master.connect(ctx.destination);
+  const pan = () => { const p = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain(); p.connect(master); return p; };
+  const dryPan = pan(), octPan = pan();
+  const octave = ctx.createGain(); octave.connect(octPan);
+  nodes = {master, dryPan, octPan, octave, gains: {}, sources: []};
+  const when = ctx.currentTime + 0.05;
+  for (const [id, buffer] of Object.entries(buffers)) {
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    source.buffer = buffer; source.loop = state.loop; source.loopStart = 0; source.loopEnd = Math.min(length, buffer.duration);
+    gain.gain.value = 0;
+    source.connect(gain); gain.connect(id === "dry" ? dryPan : octave);
+    source.start(when, Math.min(state.offset, buffer.duration - 0.01));
+    nodes.gains[id] = gain; nodes.sources.push(source);
+  }
+  state.started = when - state.offset;
+  mix(true);
+}
+function mix(at_once) {
+  if (!nodes) return;
+  const now = audio.currentTime, set = (param, value) => {
+    if (at_once) param.value = value; else param.setTargetAtTime(value, now, 0.008);
+  };
+  for (const [id, gain] of Object.entries(nodes.gains)) {
+    if (id === "dry") set(gain.gain, state.version === "dry" || state.mode !== "octave" ? 1 : 0);
+    else set(gain.gain, id === state.version ? 1 : 0);
+  }
+  set(nodes.octave.gain, state.level);
+  const split = state.mode === "stereo" && state.version !== "dry";
+  if (nodes.dryPan.pan) { set(nodes.dryPan.pan, split ? -1 : 0); set(nodes.octPan.pan, split ? 1 : 0); }
+}
+async function play() {
+  context().resume();
+  if (state.playing) return;
+  if (!buffers) {
+    state.loading = true; paint();
+    try { await loadTake(state.take); await decodeTake(); } finally { state.loading = false; }
+    if (!buffers) return paint();
+  }
+  if (state.offset >= data().seconds - 0.05) state.offset = 0;
+  state.playing = true; startSources(); paint(); tick();
+}
+function pause() {
+  state.offset = position(); state.playing = false; stopSources(); paint(); draw();
+}
+function seek(t) {
+  if (!data()) return;
+  state.offset = Math.max(0, Math.min(t, data().seconds - 0.05));
+  if (state.playing) { stopSources(); startSources(); }
+  draw();
+}
+function tick() {
+  if (!state.playing) return;
+  if (!state.loop && position() >= data().seconds - 0.02) { pause(); state.offset = 0; draw(); return; }
+  draw(); requestAnimationFrame(tick);
+}
+
+// ---- loading ----
+
+function loadTake(number) {
+  if (window.TAKES[number]) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const script = document.createElement("script");
+    script.src = "take" + number + ".js";
+    script.onload = ok;
+    script.onerror = () => fetch(script.src).then(r => r.text()).then(text => {
+      window.TAKES[number] = JSON.parse(text.slice(text.indexOf("=") + 1, text.lastIndexOf(";"))); ok();
+    }).catch(no);
+    document.body.appendChild(script);
+  });
+}
+async function chooseTake(number) {
+  const resume = state.playing, ticket = ++request;
+  if (state.playing) pause();
+  state.take = number; state.offset = 0; buffers = null; images = {}; paint(); draw();
+  await loadTake(number);
+  if (ticket !== request) return;
+  draw();
+  if (resume) play();
+}
+function image(id) {
+  if (images[id]) return images[id].complete ? images[id] : null;
+  const img = new Image(); img.onload = draw; img.src = "data:image/png;base64," + data().spectrum[id]; images[id] = img;
+  return null;
+}
+function chooseVersion(id) {
+  if (id !== state.version) state.previous = state.version;
+  state.version = id; mix(false); paint(); draw();
+}
+
+// ---- drawing ----
+
+// The stretches of each note that this version is asked to octave
+function asked(version) {
+  const notes = data().notes;
+  if (!version.range) return notes.map(() => []);
+  const [low, high] = version.range, inside = n => n[2] >= low - 0.5 && n[2] <= high + 0.5;
+  return notes.map(note => {
+    if (!inside(note)) return [];
+    if (!version.lowest) return [[note[0], note[1]]];
+    // only while no lower note of the range sounds
+    let parts = [[note[0], note[1]]];
+    for (const other of notes) {
+      if (other === note || !inside(other) || other[2] >= note[2] - 0.7) continue;
+      parts = parts.flatMap(([a, b]) => [[a, Math.min(b, other[0])], [Math.max(a, other[1]), b]]).filter(p => p[1] - p[0] > 0.03);
+    }
+    return parts;
+  });
+}
+function surface(canvas) {
+  const scale = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+    canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+  }
+  const g = canvas.getContext("2d"); g.setTransform(scale, 0, 0, scale, 0, 0); g.clearRect(0, 0, w, h);
+  return [g, w, h];
+}
+const LEFT = 44;
+const timeX = (t, w) => LEFT + (w - LEFT) * t / data().seconds;
+function pitchRange() {
+  const pitches = data().notes.map(n => n[2]);
+  return pitches.length ? [Math.floor(Math.min(...pitches)) - 2, Math.ceil(Math.max(...pitches)) + 2] : [36, 76];
+}
+function playhead(g, w, h) {
+  g.fillStyle = css("--head"); g.fillRect(timeX(position(), w) - 1, 0, 2, h);
+}
+function drawRoll() {
+  const [g, w, h] = surface($("roll"));
+  const version = current(), [bottom, top] = pitchRange();
+  const y = n => h - h * (n - bottom) / (top - bottom), row = h / (top - bottom);
+  g.font = "11px " + css("--font-body"); g.textBaseline = "middle";
+  if (version.range) {
+    const a = Math.min(h, y(version.range[0] - 0.5)), b = Math.max(0, y(version.range[1] + 0.5));
+    if (a > b) { g.fillStyle = css("--band"); g.fillRect(LEFT, b, w - LEFT, a - b); }
+  }
+  for (let n = bottom + 1; n < top; n++) {
+    if (n % 12 !== 4 && n % 12 !== 0) continue; // E and C
+    g.fillStyle = css("--line"); g.fillRect(LEFT, y(n), w - LEFT, 1);
+    g.fillStyle = css("--ink-2"); g.fillText(noteName(n), 6, y(n));
+  }
+  const wanted = asked(version), height = Math.max(4, Math.min(row - 2, 10));
+  data().notes.forEach((note, i) => {
+    const bar = (a, b, color) => {
+      const x = timeX(Math.max(a, 0), w), end = timeX(Math.min(b, data().seconds), w);
+      g.fillStyle = color; g.beginPath();
+      if (g.roundRect) g.roundRect(x, y(note[2]) - height / 2, Math.max(end - x - 1, 2), height, 2);
+      else g.rect(x, y(note[2]) - height / 2, Math.max(end - x - 1, 2), height);
+      g.fill();
+    };
+    bar(note[0], note[1], css("--out"));
+    wanted[i].forEach(([a, b]) => bar(a, b, css("--in")));
+  });
+  playhead(g, w, h);
+}
+const tint = document.createElement("canvas");
+function drawSpec() {
+  const [g, w, h] = surface($("spec"));
+  const [low, high] = INDEX.spectrum, version = current();
+  const y = f => h - h * Math.log(f / low) / Math.log(high / low);
+  const picture = image(version.id);
+  if (picture) {
+    tint.width = picture.width; tint.height = picture.height;
+    const t = tint.getContext("2d");
+    t.drawImage(picture, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = css("--sound");
+    t.fillRect(0, 0, tint.width, tint.height);
+    g.drawImage(tint, LEFT, 0, (w - LEFT), h);
+  }
+  g.font = "11px " + css("--font-body"); g.textBaseline = "middle";
+  for (const note of [28, 40, 52, 64, 76]) {
+    const at = y(hertz(note));
+    g.fillStyle = css("--line"); g.fillRect(LEFT - 6, at, 6, 1);
+    g.fillStyle = css("--ink-2"); g.fillText(noteName(note), 6, Math.min(Math.max(at, 7), h - 7));
+  }
+  if (version.range) {
+    g.strokeStyle = css("--expected"); g.lineWidth = 1.5; g.setLineDash([5, 3]);
+    asked(version).forEach((parts, i) => parts.forEach(([a, b]) => (version.ratios || [0.5]).forEach(ratio => {
+      const at = y(hertz(data().notes[i][2]) * ratio);
+      g.beginPath(); g.moveTo(timeX(Math.max(a, 0), w), at); g.lineTo(timeX(Math.min(b, data().seconds), w), at); g.stroke();
+    })));
+    g.setLineDash([]);
+  }
+  playhead(g, w, h);
+}
+function draw() {
+  if (!data()) return;
+  drawRoll(); drawSpec();
+  const t = position();
+  $("clock").textContent = t.toFixed(1) + " / " + data().seconds.toFixed(0) + " s";
+}
+function paint() {
+  const version = current();
+  $("play").textContent = state.loading ? S.loading : state.playing ? S.pause : S.play;
+  $("loop").setAttribute("aria-pressed", state.loop);
+  $("now").textContent = S.names[version.id];
+  $("about").textContent = S.about[version.id];
+  $("specTitle").textContent = version.id === "dry" ? S.spectrumDry : S.spectrum;
+  document.querySelectorAll("[data-version]").forEach(b => b.setAttribute("aria-pressed", b.dataset.version === state.version));
+  document.querySelectorAll("[data-take]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.take === state.take));
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
+  document.querySelectorAll("tr[data-row]").forEach(r => r.toggleAttribute("data-current", r.dataset.row === state.version));
+}
+
+// ---- building the page ----
+
+const button = (parent, text, attribute, value, click) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = text;
+  b.dataset[attribute] = value; b.addEventListener("click", click); parent.appendChild(b); return b;
+};
+document.querySelectorAll("[data-t]").forEach(e => { e.textContent = S[e.dataset.t]; });
+INDEX.takes.forEach((take, i) => button($("takes"), S.excerpts[take.kind] || take.name.replace(/^\d+_/, ""), "take", i, () => chooseTake(i)));
+for (const group of ["dry", "ours", "thread", "plain"]) {
+  const members = versions.filter(v => v.group === group);
+  if (!members.length) continue;
+  const section = document.createElement("section"), title = document.createElement("h3");
+  title.textContent = S.groups[group]; section.appendChild(title);
+  members.forEach(v => button(section, S.names[v.id], "version", v.id, () => chooseVersion(v.id)));
+  $("versions").appendChild(section);
+}
+[["mix", "modeMix"], ["octave", "modeOctave"], ["stereo", "modeStereo"]].forEach(([mode, key]) =>
+  button($("modes"), S[key], "mode", mode, () => { state.mode = mode; mix(false); paint(); }));
+const body = document.querySelector("#scores tbody");
+versions.filter(v => INDEX.scores[v.id]).forEach(v => {
+  const s = INDEX.scores[v.id], row = body.insertRow(); row.dataset.row = v.id;
+  button(row.insertCell(), S.names[v.id], "version", v.id, () => { chooseVersion(v.id); $("now").scrollIntoView({behavior: "smooth", block: "center"}); });
+  const meter = (value, kind) => {
+    row.insertCell().innerHTML = '<div class="meter ' + kind + '"><b>' + (100 * value).toFixed(1) + '%</b><div class="track"><i style="width:' +
+      Math.max(100 * value, value > 0 ? 1.5 : 0) + '%"></i></div></div>';
+  };
+  meter(s.hit, "hit"); meter(s.false, "leak"); meter(s.clean, "clean");
+  row.insertCell().textContent = Math.round(s.delay) + " ms";
+});
+if (!Object.keys(INDEX.scores).length) $("scores").hidden = true;
+if (INDEX.takes.length < 2) $("takes").hidden = true;
+
+$("play").addEventListener("click", () => state.playing ? pause() : play());
+$("loop").addEventListener("click", () => {
+  const at = position(); state.loop = !state.loop;
+  if (state.playing) { state.offset = at; stopSources(); startSources(); }
+  paint();
+});
+$("back").addEventListener("click", () => chooseVersion(state.previous));
+$("level").addEventListener("input", e => { state.level = +e.target.value; mix(false); });
+for (const canvas of [$("roll"), $("spec")]) {
+  let dragging = false;
+  const at = e => { const box = canvas.getBoundingClientRect(); return (e.clientX - box.left - LEFT) / (box.width - LEFT) * data().seconds; };
+  canvas.addEventListener("pointerdown", e => { if (data()) { dragging = true; canvas.setPointerCapture(e.pointerId); seek(at(e)); } });
+  canvas.addEventListener("pointermove", e => { if (dragging) seek(at(e)); });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+  canvas.addEventListener("pointercancel", () => { dragging = false; });
+}
+$("roll").addEventListener("pointermove", e => {
+  if (!data()) return;
+  const box = $("roll").getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, [bottom, top] = pitchRange();
+  const t = (x - LEFT) / (box.width - LEFT) * data().seconds, pitch = bottom + (box.height - y) / box.height * (top - bottom);
+  const index = data().notes.findIndex(n => t >= n[0] && t <= n[1] && Math.abs(n[2] - pitch) < 0.9);
+  $("tip").hidden = index < 0;
+  if (index < 0) return;
+  const parts = asked(current())[index], on = parts.some(([a, b]) => t >= a && t <= b);
+  $("tip").textContent = noteName(data().notes[index][2]) + " · " + (on ? S.inRange : S.outRange);
+  $("tip").style.left = Math.min(x + 10, box.width - $("tip").offsetWidth) + "px"; $("tip").style.top = Math.max(y - 30, 0) + "px";
+});
+$("roll").addEventListener("pointerleave", () => { $("tip").hidden = true; });
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === "INPUT") return;
+  const i = versions.findIndex(v => v.id === state.version);
+  if (e.code === "Space") { e.preventDefault(); state.playing ? pause() : play(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); chooseVersion(versions[(i + 1) % versions.length].id); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); chooseVersion(versions[(i + versions.length - 1) % versions.length].id); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); seek(position() + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); seek(position() - 1); }
+  else if (e.key.toLowerCase() === "x") chooseVersion(state.previous);
+});
+window.addEventListener("resize", draw);
+new MutationObserver(draw).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+if (!versions.some(v => v.id === state.version)) state.version = "dry";
+chooseTake(0);
+</script>

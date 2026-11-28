@@ -8,6 +8,7 @@ TETR4_SWITCH = tetr4-switch
 HEPT7_SWITCH = hept7-switch
 GOSSIPER = gossiper
 KILL_SWITCH = kill-switch
+RANGE_OCTAVER = range-octaver
 
 # Tetr4 Switch and Hept7 Switch are the same code base, sized by -DHEPT7_SWITCH (see src/config.h)
 SWITCH_SOURCES = src/utils/utils.c \
@@ -41,7 +42,7 @@ INSTALL_PATH = /usr/local/lib/lv2
 all: build
 #build: build-gossiper
 #build: build-tetr4-switch
-build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch
+build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch build-range-octaver
 
 build-tetr4-switch:
 	$(CC) $(SWITCH_SOURCES) \
@@ -63,6 +64,11 @@ build-kill-switch:
 	$(CC) src/kill-switch.c src/hmi/kill-switch-widgets.c \
 		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(KILL_SWITCH).lv2/$(KILL_SWITCH)$(BINARY_EXT)
 
+# Range Octaver shares only the display widgets' headers with the others: the LV2 plugin, its widgets and its signal processing
+build-range-octaver:
+	$(CC) src/range-octaver.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
+		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(BINARY_EXT)
+
 # --------------------------------------------------------------
 
 clean:
@@ -70,6 +76,7 @@ clean:
 	rm -f $(HEPT7_SWITCH).lv2/$(HEPT7_SWITCH)$(LIB_EXT)
 	rm -f $(GOSSIPER).lv2/$(GOSSIPER)$(LIB_EXT)
 	rm -f $(KILL_SWITCH).lv2/$(KILL_SWITCH)$(LIB_EXT)
+	rm -f $(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(LIB_EXT)
 
 # --------------------------------------------------------------
 
@@ -106,9 +113,17 @@ install-kill-switch:
 
 	cp -r resources/$(KILL_SWITCH).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(KILL_SWITCH).lv2/
 
+install-range-octaver:
+	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2
+
+	install -m 644 resources/$(RANGE_OCTAVER).lv2/*.so  $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
+	install -m 644 resources/$(RANGE_OCTAVER).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
+
+	cp -r resources/$(RANGE_OCTAVER).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
+
 # (a sub-make, so that with -j nothing is installed before everything is built)
 install: build
-	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch
+	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch install-range-octaver
 
 install-user: build
 	install -d ~/.lv2/
@@ -116,6 +131,7 @@ install-user: build
 	cp -r resources/$(HEPT7_SWITCH).lv2/ ~/.lv2/$(HEPT7_SWITCH).lv2
 	cp -r resources/$(GOSSIPER).lv2/ ~/.lv2/$(GOSSIPER).lv2
 	cp -r resources/$(KILL_SWITCH).lv2/ ~/.lv2/$(KILL_SWITCH).lv2
+	cp -r resources/$(RANGE_OCTAVER).lv2/ ~/.lv2/$(RANGE_OCTAVER).lv2
 
 # --------------------------------------------------------------
 
@@ -124,5 +140,6 @@ uninstall-user:
 	rm -r ~/.lv2/$(HEPT7_SWITCH).lv2
 	rm -r ~/.lv2/$(GOSSIPER).lv2
 	rm -r ~/.lv2/$(KILL_SWITCH).lv2
+	rm -r ~/.lv2/$(RANGE_OCTAVER).lv2
 
 # --------------------------------------------------------------

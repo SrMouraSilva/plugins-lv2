@@ -1,0 +1,83 @@
+<div class="mod-pedal range-octaver-base mod-no-shadow">
+    <div mod-role="drag-handle" class="mod-drag-handle"></div>
+
+    <div class="range-octaver">
+        <div class="ro-main">
+            <div class="ro-head">
+                <span class="ro-brand"><span class="ro-title">Range Octaver</span><span class="ro-vendor">{{brand}}</span></span>
+                <!-- How the notes are drawn on the map: the port map_view -->
+                <div class="ro-views" role="radiogroup" aria-label="View of the notes">
+                    <button type="button" class="ro-view" role="radio" aria-checked="true" data-view="0">Keys</button>
+                    <button type="button" class="ro-view" role="radio" aria-checked="false" data-view="1">Neck</button>
+                </div>
+                <!-- Read-only: the lowest note of the range that is playing (the output port lowest_note) -->
+                <span class="ro-playing"><small>Lowest</small> <output class="ro-note">&ndash;</output></span>
+            </div>
+
+            <!-- The range: its two ends, to step through, and the map of the notes, to tap or drag on -->
+            <div class="ro-range">
+                <div class="ro-ends">
+                    <div class="ro-end" data-end="range_low">
+                        <span class="ro-label">From</span>
+                        <button type="button" class="ro-step" data-step="-1" aria-label="Lowest note of the range: one down">&minus;</button>
+                        <output class="ro-end-note">B0</output>
+                        <button type="button" class="ro-step" data-step="1" aria-label="Lowest note of the range: one up">+</button>
+                    </div>
+                    <div class="ro-end" data-end="range_high">
+                        <span class="ro-label">To</span>
+                        <button type="button" class="ro-step" data-step="-1" aria-label="Highest note of the range: one down">&minus;</button>
+                        <output class="ro-end-note">B2</output>
+                        <button type="button" class="ro-step" data-step="1" aria-label="Highest note of the range: one up">+</button>
+                    </div>
+                </div>
+                <button type="button" class="ro-map" aria-label="Map of the notes: tap or drag to move the nearer end of the range">
+                    <span class="ro-keys" aria-hidden="true"></span>
+                    <span class="ro-marks" aria-hidden="true"></span>
+                    <!-- The neck of a guitar in standard tuning, the high E string on top: open strings and 22 frets -->
+                    <span class="ro-neck" aria-hidden="true"></span>
+                    <span class="ro-frets" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <div class="ro-knobs">
+                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="direct_level" aria-label="Direct level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Direct</span><output></output></div>
+                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down2_level" aria-label="Two octaves down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;2 oct</span><output></output></div>
+                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="down1_level" aria-label="One octave down level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">&minus;1 oct</span><output></output></div>
+                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="up1_level" aria-label="One octave up level"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">+1 oct</span><output></output></div>
+                <div class="ro-control"><div class="ro-knob" role="slider" tabindex="0" data-symbol="tone" aria-label="Tone of the octaves"><span class="ro-dial" aria-hidden="true"></span></div><span class="ro-label">Tone</span><output></output></div>
+            </div>
+
+            <div class="ro-switches">
+                <button type="button" class="ro-chip" data-symbol="lowest_only" aria-pressed="false" title="Octave only the lowest note playing in the range">Lowest only</button>
+                <button type="button" class="ro-chip" data-symbol="mode" aria-pressed="false" title="Octaves down by frequency division, like the old analog pedals">Vintage</button>
+                <button type="button" class="ro-chip" data-symbol="split" aria-pressed="false" title="The octaves leave only by Octave Out">Split outputs</button>
+            </div>
+        </div>
+
+        <div class="ro-side">
+            <span class="ro-jack-label ro-jack-out" aria-hidden="true">Out</span>
+            <span class="ro-jack-label ro-jack-octave" aria-hidden="true">Oct</span>
+            <div class="ro-stomp">
+                <div class="ro-led on" mod-role="bypass-light"></div>
+                <div class="ro-foot" mod-role="bypass" title="Turn the octaves on or off"><span class="ro-cap" aria-hidden="true"></span></div>
+                <span class="ro-label">On</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mod-pedal-input">
+        {{#effect.ports.audio.input}}
+        <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-input-image"></div>
+        </div>
+        {{/effect.ports.audio.input}}
+    </div>
+
+    <div class="mod-pedal-output">
+        {{#effect.ports.audio.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.audio.output}}
+    </div>
+</div>

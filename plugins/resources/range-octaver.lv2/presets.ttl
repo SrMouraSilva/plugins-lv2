@@ -1,0 +1,100 @@
+# Factory presets: each one lists every control port (but the bypass)
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-bass-under-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Bass under the chords" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 47 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 0 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-lowest-note>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Lowest note of the chord" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 55 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 1 ] ,
+        [ lv2:symbol "mode" ; pset:value 0 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-bass-amp-split>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Split to a bass amp" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 52 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 0 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 1200 ] ,
+        [ lv2:symbol "split" ; pset:value 1 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-organ>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Organ: two down and one up" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 88 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 0 ] ,
+        [ lv2:symbol "direct_level" ; pset:value -3 ] ,
+        [ lv2:symbol "down1_level" ; pset:value -6 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -12 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -6 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-vintage-growl>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Vintage growl" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 64 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 1 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -9 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 800 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver#preset-twelve-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver> ;
+    rdfs:label "Octave up on the top strings" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 55 ] ,
+        [ lv2:symbol "range_high" ; pset:value 88 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 0 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -3 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] .

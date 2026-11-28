@@ -1,0 +1,29 @@
+{
+  "title": "Range Octaver",
+  "eyebrow": "SrMouraSilva · Plugin manual",
+  "tagline": "An octave for the notes you choose, and no others.",
+  "subtitle": "A polyphonic octaver with a note range and an output of its own for the octaves, for MOD Dwarf, MOD Duo X and MOD Duo",
+  "badges": [
+    "Polyphonic",
+    "Note range",
+    "Lowest note only",
+    "Separate octave output"
+  ],
+  "edition": "User manual · November 2026 edition",
+  "version": "v1.0.7",
+  "hero": "../modgui/screenshot.png",
+  "brand": "#0e4f5a",
+  "brand2": "#07282e",
+  "accent": "#0e6573",
+  "accentDark": "#7fd6e4",
+  "colors": [
+    "#ffb02e",
+    "#1a6673"
+  ],
+  "links": [
+    {
+      "label": "Source code",
+      "url": "https://github.com/SrMouraSilva/plugins-lv2"
+    }
+  ]
+}

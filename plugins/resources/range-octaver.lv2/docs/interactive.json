@@ -1,0 +1,64 @@
+{
+  "areas": [
+    {"id": "playing", "view": "pedalboard", "select": ".ro-playing", "title": "Lowest note", "kicker": "On the pedalboard",
+     "text": "The **lowest note of the range** that is playing. It only shows. (Nothing plays in this manual, so it stays at a dash.)"},
+    {"id": "end", "view": "pedalboard", "select": ".ro-end", "title": "The ends of the range", "chip": "From and To", "kicker": "On the pedalboard",
+     "text": "**From** is the lowest note that gets an octave and **To** the highest; both are included. Step them one note at a time.",
+     "links": [{"label": "Choosing the range", "href": "#choosing-the-range"}]},
+    {"id": "views", "view": "pedalboard", "select": ".ro-views", "title": "Keys or Neck", "kicker": "On the pedalboard",
+     "text": "How the map is drawn: every note as a **keyboard**, or the **neck of a guitar**. It changes nothing in the sound."},
+    {"id": "map", "view": "pedalboard", "select": ".ro-map", "title": "Map of the notes", "kicker": "On the pedalboard",
+     "text": "The notes, **amber inside the range**. Tap or drag: the nearer end of the range follows."},
+    {"id": "knob", "view": "pedalboard", "select": ".ro-control", "title": "Levels and tone", "chip": "Knobs", "kicker": "On the pedalboard",
+     "text": "**Direct** is your own sound; **−2**, **−1** and **+1 oct** are the voices (Off at the bottom); **Tone** darkens the octaves. Drag up or down; tap twice to go back to the start.",
+     "links": [{"label": "The voices", "href": "#the-voices"}]},
+    {"id": "lowest", "view": "pedalboard", "select": ".ro-chip[data-symbol=\"lowest_only\"]", "title": "Lowest only", "kicker": "On the pedalboard",
+     "text": "Of the notes in the range, only the **lowest one playing** gets the octave."},
+    {"id": "vintage", "view": "pedalboard", "select": ".ro-chip[data-symbol=\"mode\"]", "title": "Vintage", "kicker": "On the pedalboard",
+     "text": "The octaves below by **frequency division**, as the old analog pedals did: one note at a time."},
+    {"id": "split", "view": "pedalboard", "select": ".ro-chip[data-symbol=\"split\"]", "title": "Split outputs", "kicker": "On the pedalboard",
+     "text": "`Out` keeps only your direct sound; the octaves leave by **Octave Out**.",
+     "links": [{"label": "Two outputs", "href": "#two-outputs"}]},
+    {"id": "foot", "view": "pedalboard", "select": ".ro-stomp", "title": "On", "kicker": "On the pedalboard",
+     "text": "Lit, the octaves play. It is MOD's own bypass: off, `Out` is your input and `Octave Out` is silent."},
+    {"id": "out", "view": "pedalboard", "select": ".mod-output[mod-port-symbol=\"out\"]", "title": "Out", "kicker": "On the pedalboard",
+     "text": "Your direct sound, with the octaves unless **Split outputs** is on."},
+    {"id": "octave-out", "view": "pedalboard", "select": ".mod-output[mod-port-symbol=\"octave_out\"]", "title": "Octave Out", "kicker": "On the pedalboard",
+     "text": "The octaves alone, for a chain of their own."}
+  ],
+  "tours": [
+    {"id": "neck", "title": "Set the range on a guitar neck", "summary": "Tap the frets.",
+     "steps": [
+       {"view": "pedalboard", "title": "Switch to the neck", "do": [{"tap": ".ro-view[data-view=\"1\"]"}],
+        "text": "Tap **Neck**. The strings are drawn with the thin **e** on top."},
+       {"title": "The highest note", "do": [{"tap": ".ro-position[data-string=\"4\"][data-fret=\"5\"]"}],
+        "text": "Tap the **5th fret of the D string**: the nearer end, **To**, moves up to that G."},
+       {"title": "The lowest note", "do": [{"tap": ".ro-position[data-string=\"6\"][data-fret=\"0\"]"}],
+        "text": "Tap the **open low E**: **From** comes up to E2."}
+     ]},
+    {"id": "range", "title": "Octave only the low strings", "summary": "Move the two ends of the range.",
+     "steps": [
+       {"view": "pedalboard", "title": "The range as it comes", "ring": ".ro-map", "text": "It starts at **B0 to B2**: the amber notes get the octave."},
+       {"title": "Raise the lowest note", "do": [{"tap": ".ro-end[data-end=\"range_low\"] .ro-step[data-step=\"1\"]", "times": 17}],
+        "text": "Step **From** up to **E2**, the lowest string of a guitar. Notes under it are left alone."},
+       {"title": "Lower the highest note", "do": [{"tap": ".ro-end[data-end=\"range_high\"] .ro-step[data-step=\"-1\"]", "times": 2}],
+        "text": "Step **To** down to **A2**. Only E2 to A2 get an octave now."},
+       {"title": "Add the voice two octaves down", "ring": ".ro-control:nth-child(2)", "text": "Drag **−2 oct** up to add a deeper voice. Tap it twice to switch it off again."}
+     ]},
+    {"id": "bass", "title": "One bass note per chord", "summary": "Lowest only.",
+     "steps": [
+       {"view": "pedalboard", "title": "A wider range", "do": [{"tap": ".ro-end[data-end=\"range_high\"] .ro-step[data-step=\"1\"]", "times": 8}],
+        "text": "Raise **To** up to **G3**, so the lowest note of higher chords is in the range too."},
+       {"title": "Lowest only", "do": [{"tap": ".ro-chip[data-symbol=\"lowest_only\"]"}],
+        "text": "Turn on **Lowest only**: whatever the chord, one note gets the octave."}
+     ]},
+    {"id": "rig", "title": "A bass amp for the octaves", "summary": "Split the two outputs.",
+     "steps": [
+       {"view": "pedalboard", "title": "Two outputs", "ring": ".mod-output[mod-port-symbol=\"octave_out\"]",
+        "text": "Connect **Octave Out** to a bass amp, and **Out** to your guitar amp."},
+       {"title": "Split them", "do": [{"tap": ".ro-chip[data-symbol=\"split\"]"}],
+        "text": "Turn on **Split outputs**: the octaves leave only by Octave Out."},
+       {"title": "Darken if needed", "ring": ".ro-control:nth-child(5)", "text": "Drag **Tone** down for a rounder bass."}
+     ]}
+  ]
+}
