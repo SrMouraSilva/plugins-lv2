@@ -7,4 +7,6 @@ out/
 __pycache__/
 *.pyc
 _site/
+plugins/src/terrarium-poly-octave/old-compiler-headers/
 tools/octaver-test/data/
+tools/midi-test/data/

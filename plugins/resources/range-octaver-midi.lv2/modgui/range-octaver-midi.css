@@ -1,0 +1,1431 @@
+/*
+ * Copyright 2021-2026 Paulo Mateus
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
+ * Range Octaver MIDI: the pedal of Range Octaver in a deep violet. The range of notes on top, as two ends to step through
+ * and a map of the notes to drag on, where the notes that are heard light up; the levels under it, the switches under
+ * them, then MIDI; the footswitch (bypass) beside the outputs. Amber is kept for what is IN the range and for what is on.
+ *
+ * Every rule is namespaced (.range-octaver-midi-midi / .rom-*), because MOD UI loads this file into the whole page.
+ */
+
+.range-octaver-midi {
+  --rom-body: #3a2c63;      /* modgui:color */
+  --rom-deep: #1a1230;      /* sunken: the map, the knobs */
+  --rom-raised: #54418a;    /* buttons */
+  --rom-text: #f6f3fc;
+  --rom-muted: #c3b8e0;
+  --rom-amber: #ffb02e;
+  --rom-amber-ink: #241500;
+
+  --rom-width: 580px;
+  --rom-height: 456px;
+
+  font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 10px;
+
+  width: var(--rom-width);
+  min-width: var(--rom-width);
+  height: var(--rom-height);
+  padding: 12px 10px 12px 18px;
+
+  color: var(--rom-text);
+  text-align: center;
+  line-height: 1.2;
+
+  background: linear-gradient(170deg, #48377a 0%, #2a1f4a 100%);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 2px #1e1538;
+}
+
+/* One jack on the left, at the middle; the two outputs on the right, at the top, beside their names. The ring of the
+   body is 2 px wide: the jacks stick out of it */
+.range-octaver-midi-base.mod-pedal .mod-pedal-input { top: 161px; }
+.range-octaver-midi-base.mod-pedal .mod-pedal-output { top: 44px; margin-right: -2px; }
+
+/* Resets with no specificity, so every component rule below wins over them */
+:where(.range-octaver-midi) :where(button, output) {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/*
+ * MOD UI covers the whole icon with a drag handle (.mod-drag-handle, absolute, z-index 20) so the plugin can be
+ * moved by dragging it. Whatever must be clickable has to sit above it; the rest still drags the plugin.
+ */
+.rom-step,
+.rom-view,
+.rom-map,
+.rom-knob,
+.rom-chip,
+.rom-foot {
+  position: relative;
+  z-index: 30;
+}
+
+.range-octaver-midi button:focus-visible,
+.range-octaver-midi .rom-knob:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.rom-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rom-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rom-muted);
+  white-space: nowrap;
+}
+
+.rom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.rom-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* The vendor (modgui:brand), under the name */
+.rom-vendor {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.66;
+}
+
+/* Read-only: no fill, no shadow, no box. A rule at its side, the caption in small capitals, the value as text */
+.rom-playing {
+  display: block;
+  width: 116px;
+  padding: 1px 0 1px 10px;
+  border-left: 3px solid var(--rom-amber);
+}
+
+.rom-playing small {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rom-muted);
+}
+
+.rom-note {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--rom-text);   /* MOD UI colours every output element: say it with a class */
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.rom-range {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.rom-ends {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rom-end {
+  display: grid;
+  grid-template-columns: 38px 40px 46px 40px;
+  align-items: center;
+  gap: 4px;
+}
+
+.rom-end-note {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--rom-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.rom-step {
+  height: 34px;
+  border-radius: 9px;
+  font-size: 20px;
+  font-weight: 700;
+  background: var(--rom-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.rom-step:active { transform: translateY(1px); background: #432f75; }
+
+.rom-map {
+  display: block;
+  width: 100%;
+  padding: 5px 5px 2px;
+  border-radius: 9px;
+  background: var(--rom-deep);
+  box-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.55);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.rom-keys,
+.rom-marks {
+  display: grid;
+  grid-template-columns: repeat(66, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+/* Both views take the same room, so the pedal does not change its size with them */
+.rom-keys { height: 78px; column-gap: 1px; }
+
+.rom-key {
+  display: block;
+  border-radius: 1px 1px 2px 2px;
+  background: #6b5d94;
+}
+
+.rom-key.black { height: 62%; background: #3d3060; }
+.rom-key.in { background: var(--rom-amber); }
+.rom-key.black.in { background: #c27f0e; }
+.rom-key.playing { background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8); }
+
+.rom-marks { height: 14px; padding-top: 2px; }
+
+/* The neck: six strings (thicker going down) crossing the frets; the notes of the range are dots on them */
+.range-octaver-midi[data-view="keys"] .rom-neck,
+.range-octaver-midi[data-view="keys"] .rom-frets,
+.range-octaver-midi[data-view="neck"] .rom-keys,
+.range-octaver-midi[data-view="neck"] .rom-marks { display: none; }
+
+.rom-neck,
+.rom-frets {
+  display: grid;
+  grid-template-columns: 22px repeat(22, minmax(0, 1fr));
+  pointer-events: none;
+}
+
+.rom-neck { grid-template-rows: repeat(6, 13px); }
+
+.rom-position {
+  position: relative;
+  display: block;
+  border-right: 1px solid #75669f;   /* the fret */
+}
+
+.rom-position::before {               /* the string */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -1px;
+  top: 6px;
+  height: 1px;
+  background: #9d90c2;
+  opacity: 0.55;
+}
+
+.rom-position[data-string="4"]::before,
+.rom-position[data-string="5"]::before { height: 2px; }
+.rom-position[data-string="6"]::before { height: 3px; top: 5px; }
+
+.rom-position.open {
+  border-right: 3px solid #ded7ef;   /* the nut */
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 13px;
+  color: var(--rom-muted);
+}
+
+.rom-position.open::before { display: none; }
+
+.rom-position.in::after,
+.rom-position.playing::after {        /* a note of the range */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 1.5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--rom-amber);
+}
+
+.rom-position.open.in { color: var(--rom-amber-ink); }
+.rom-position.open.in::after { z-index: -1; width: 16px; margin-left: -8px; top: 0.5px; height: 12px; border-radius: 4px; }
+.rom-position.open.playing { color: #000; }
+.rom-position.playing::after { background: #fff; box-shadow: 0 0 7px 2px rgba(255, 255, 255, 0.8); }
+.rom-position.open.playing::after { z-index: -1; }
+.rom-neck { isolation: isolate; }
+
+.rom-frets { height: 14px; padding-top: 2px; }
+
+.rom-frets span {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 12px;
+  color: var(--rom-muted);
+  white-space: nowrap;
+}
+
+.rom-frets .rom-below { color: var(--rom-amber); text-align: left; }
+
+/* The switch between the two views */
+.rom-views {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--rom-deep);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.rom-view {
+  width: 58px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rom-muted);
+  cursor: pointer;
+}
+
+.rom-view[aria-checked="true"] {
+  color: var(--rom-text);
+  background: var(--rom-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.rom-marks span {
+  display: block;
+  width: 0;
+  overflow: visible;
+  white-space: nowrap;
+  text-align: left;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--rom-muted);
+}
+
+/* The knobs in two groups, each inside a thin frame with its name on it */
+.rom-knobs {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  gap: 8px;
+}
+
+/* (MOD UI styles every fieldset and legend of its page: said again here) */
+.range-octaver-midi .rom-group {
+  min-width: 0;
+  margin: 0;
+  padding: 2px 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+}
+
+.range-octaver-midi .rom-group-name {
+  display: block;
+  float: none;
+  width: auto;
+  margin: 0 auto;
+  padding: 0 7px;
+  border: 0;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rom-muted);
+  white-space: nowrap;
+}
+
+.rom-group-knobs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rom-group-sound .rom-group-knobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.rom-control { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+
+.rom-control output {
+  color: var(--rom-text);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rom-control.is-off output { color: var(--rom-muted); font-weight: 500; }
+
+.rom-knob {
+  --turn: 0.5;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+  /* the arc that is filled: 270 degrees, from the lower left */
+  background: conic-gradient(from 225deg, var(--rom-amber) calc(var(--turn) * 270deg), var(--rom-deep) 0 270deg, transparent 0);
+}
+
+.rom-control.is-off .rom-knob { background: conic-gradient(from 225deg, var(--rom-deep) 0 270deg, transparent 0); }
+
+.rom-dial {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+/* the light and the shadow of the disc stay where they are: only the pointer turns */
+.rom-dial::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 14px;
+  border-radius: 2px;
+  background: #201636;
+  transform-origin: 50% 17px;
+  transform: rotate(calc(var(--turn) * 270deg - 135deg));
+}
+
+.rom-switches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rom-chip {
+  height: 34px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--rom-raised);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 3px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+.rom-chip[aria-pressed="true"] {
+  color: var(--rom-amber-ink);
+  background: var(--rom-amber);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+/* The right column: the names of the two outputs, beside their jacks, and the footswitch at the bottom */
+.rom-side { position: relative; }
+
+.rom-jack-label {
+  position: absolute;
+  right: -2px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rom-muted);
+}
+
+/* Beside the jacks: MOD UI gives each output 56 px and 13 px under it, the first starting at the column's top */
+.rom-jack-out { top: 54px; }
+.rom-jack-octave { top: 123px; color: var(--rom-amber); }
+.rom-jack-range { top: 192px; color: var(--rom-amber); }
+.rom-jack-midi { top: 261px; }
+
+.rom-stomp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.rom-led {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #2c2148;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.rom-led.on {
+  background: var(--rom-amber);
+  box-shadow: 0 0 10px 2px rgba(255, 176, 46, 0.75);
+}
+
+.rom-foot {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  cursor: pointer;
+  background: linear-gradient(160deg, #dfe3e4, #7d878a);
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.5);
+}
+
+.rom-cap {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fbfcfc, #aab2b4 75%);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.rom-foot:active .rom-cap { inset: 11px; }
+
+.range-octaver-midi.is-bypassed .rom-key.in { background: #8a7fa8; }
+.range-octaver-midi.is-bypassed .rom-key.black.in { background: #655a85; }
+.range-octaver-midi.is-bypassed .rom-position.in::after { background: #8a7fa8; }
+
+/* "MIDI" in the name */
+.rom-title em { font-style: normal; color: var(--rom-amber); }
+
+.rom-midi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rom-transpose { grid-template-columns: auto 40px 40px 40px; column-gap: 6px; }
+
+/* what needs the notes is faded while they are not listened for */
+.range-octaver-midi.is-deaf .rom-control.needs-notes { opacity: 0.45; }
+
+
+/* ---------------------------------------------------------------------------------------------------------------------
+ * The settings page (modgui/range-octaver-midi-settings.html). Built as docs/custom-settings-pages.md says: it never
+ * scrolls vertically (the script spreads the panels over pages), and the sizes come from measuring it. The top bar, the
+ * pages, the panels, the assignment buttons and the saved presets are the ones of Kill Switch's page.
+ */
+
+.roms {
+  --rs-ink: #120c24;
+  --rs-ink-2: #2b2150;
+  --rs-ink-3: #413272;
+  --rs-line: rgba(255, 255, 255, 0.12);
+  --rs-text: #f6f3fc;
+  --rs-muted: #c3b8e0;
+  --rs-accent: #ffb02e;
+  /* the map of the notes is the one of the pedal: its colours */
+  --rom-deep: #150f29;
+  --rom-raised: #54418a;
+  --rom-text: #f6f3fc;
+  --rom-muted: #c3b8e0;
+  --rom-amber: #ffb02e;
+  --rom-amber-ink: #241500;
+  font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Resets with no specificity, so every component rule wins over them */
+:where(.roms) :where(button, input, output) {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.roms {
+  position: absolute;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  /* Never scrolls: what does not fit goes on another page (see the pager) */
+  overflow: hidden;
+  overscroll-behavior: contain;
+
+  /* The margins of the screen. The pager reaches the edges and its pages keep these margins inside, so the shadows of
+     the panels fade out on the page instead of being cut a few pixels from the panel */
+  --roms-gy: 14px;
+  --roms-pl: max(14px, env(safe-area-inset-left));
+  --roms-pr: max(14px, env(safe-area-inset-right));
+  --roms-pb: max(var(--roms-gy), env(safe-area-inset-bottom));
+  padding: max(var(--roms-gy), env(safe-area-inset-top)) var(--roms-pr) var(--roms-pb) var(--roms-pl);
+
+  color: var(--rs-text);
+  font-size: 16px;
+  line-height: 1.3;
+  background:
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #272a31 0%, #181a1f 45%, #0d0e11 100%);
+}
+
+
+.roms *,
+.roms *::before,
+.roms *::after {
+  box-sizing: border-box;
+}
+
+
+.roms-name,
+.roms h2,
+.roms p {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: normal;
+}
+
+
+.roms-shell {
+  max-width: 1500px;
+  height: 100%;
+  margin: 0 auto;
+}
+
+
+.roms-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+
+.roms-stock[hidden] { display: none; }
+
+
+.roms-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+
+/* Top bar, straight on the background */
+.roms-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+
+.roms-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+
+.roms-name {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--rs-text);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+
+.roms .js-close {
+  min-width: 100px;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 24px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  box-shadow: 0 3px 0 var(--rs-ink);
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s;
+}
+
+.roms .js-close:hover { background: var(--rs-ink-3); }
+
+.roms .js-close:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--rs-ink);
+}
+
+
+/* Page controls: always there. Swiping the pager does the same */
+.roms-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+
+.roms-page-step {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  cursor: pointer;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  box-shadow: 0 3px 0 var(--rs-ink);
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.15s, opacity 0.15s;
+}
+
+.roms-page-step:hover { background: var(--rs-ink-3); }
+
+.roms-page-step:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--rs-ink);
+}
+
+.roms-page-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+  box-shadow: 0 3px 0 var(--rs-ink);
+}
+
+
+/* One dot per page, the current one filled. A tap on one goes to its page, but the arrows are the controls */
+.roms-dots {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+}
+
+
+.roms-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 36px;
+  cursor: pointer;
+}
+
+.roms-dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.4;
+  transition: width 0.2s, height 0.2s, opacity 0.2s;
+}
+
+.roms-dot.is-current::before {
+  width: 12px;
+  height: 12px;
+  opacity: 1;
+}
+
+
+/*
+ * The pages sit side by side in a strip that scrolls (and snaps) horizontally: a swipe on a touch screen, the
+ * arrows elsewhere. Vertically it never scrolls; each page is cut to its height by the script
+ */
+.roms-pager {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--roms-pr)) calc(-1 * var(--roms-pb)) calc(-1 * var(--roms-pl));
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.roms-pager::-webkit-scrollbar { display: none; }
+
+
+.roms-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  /* the margins of the screen, and room for the shadow of the panels, which the page clips */
+  padding: 4px var(--roms-pr) var(--roms-pb) var(--roms-pl);
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+
+
+/* Panels */
+.roms-panel {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--rs-ink-2);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--rs-line);
+}
+
+
+.roms-panel-head {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+
+.roms-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+
+.roms h2 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-accent);
+}
+
+
+.roms-panel-head p {
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--rs-muted);
+}
+
+
+
+.roms .mod-address.roms-address {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 8px 6px 14px;
+  border-radius: 14px;
+  text-align: left;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: none;
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+
+.roms .mod-address.roms-address:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+/* Only the icon, beside the control it assigns: 44px, with the disc that says whether it is addressed */
+.roms .mod-address.roms-address.roms-address-small {
+  flex: 0 0 auto;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+
+/* The state of the assignment button: a dark disc that holds the icon (below), filled when the control is addressed */
+.roms-assign-state {
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--rs-accent);
+  background: var(--rs-ink-3);
+}
+
+/*
+ * The icon of the assignment button: the one MOD UI and the device use for it everywhere (faders), so it is
+ * recognised at once. It is MOD UI's own img/icons/36/faders.png (36 x 36, white) used as a mask, so it takes the
+ * colour of the plugin and nothing has to be loaded from MOD UI. Free: the accent on a dark disc; addressed: the
+ * reverse.
+ */
+.roms-assign-state::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAN1wAADdcBQiibeAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAACOSURBVFiF7ZZRCoAwDEOteP8rxy9B0I1lbUcHeZ+CEPqybschhBBfACDz+5uTi5ZPSiAzs9l/r8ggf0rYcHsq8yhg6SpjFUQET1E2crxblOtQV9nK7jwMTcijgMWlLGOCU4sxYgG2KFfqcoGGYEvtOQSuyxUARrrDdK6csnKBQt9DLZiVsHRCelMLIXbgBkToOCu2t7NaAAAAAElFTkSuQmCC") center / 36px 36px no-repeat;
+  mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAN1wAADdcBQiibeAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAACOSURBVFiF7ZZRCoAwDEOteP8rxy9B0I1lbUcHeZ+CEPqybschhBBfACDz+5uTi5ZPSiAzs9l/r8ggf0rYcHsq8yhg6SpjFUQET1E2crxblOtQV9nK7jwMTcijgMWlLGOCU4sxYgG2KFfqcoGGYEvtOQSuyxUARrrDdK6csnKBQt9DLZiVsHRCelMLIXbgBkToOCu2t7NaAAAAAElFTkSuQmCC") center / 36px 36px no-repeat;
+}
+
+
+.roms .mod-address.roms-address.addressed {
+  background-color: rgba(245, 242, 234, 0.12);
+  box-shadow: inset 0 0 0 2px var(--rs-accent);
+}
+
+.roms .mod-address.roms-address.addressed .roms-assign-state {
+  color: var(--rs-ink);
+  background: var(--rs-accent);
+}
+
+
+/* Saved presets: MOD UI wires up this markup, it is only restyled here */
+.roms-presets-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+
+.roms .mod-presets {
+  position: relative;
+  float: none;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  width: auto !important;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+
+.roms .mod-presets > span.mod-enumerated-title {
+  display: block;
+  height: auto;
+  margin-bottom: 8px;
+  overflow: visible !important;
+}
+
+
+.roms .mod-presets form {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+
+.roms .mod-presets form > span {
+  flex: 1 1 0;
+}
+
+
+.roms .mod-presets form label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--rs-ink-3);
+}
+
+
+.roms .mod-presets .radio-preset {
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 !important;
+  accent-color: var(--rs-accent);
+  -webkit-appearance: radio;
+  appearance: auto;
+}
+
+
+.roms .mod-presets > div.mod-enumerated-list {
+  float: none;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  min-height: 150px;
+  flex: 1 1 0;
+  padding: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  background: var(--rs-ink);
+}
+
+
+.roms .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"] {
+  height: auto;
+  min-height: 46px;
+  padding: 12px 14px;
+  margin: 0 0 1px;
+  line-height: 1.2;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--rs-text);
+  background: var(--rs-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.roms .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"]:hover { background: var(--rs-ink-3); }
+
+.roms .mod-presets .mod-enumerated-list > div[mod-role="enumeration-option"].selected {
+  color: var(--rs-ink);
+  background: var(--rs-accent);
+}
+
+
+.roms .mod-presets footer {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  margin: 10px 0 0;
+  padding: 0;
+  background: none;
+}
+
+
+.roms .mod-presets .btn {
+  float: none;
+  width: auto;
+  min-width: 48px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background-color: var(--rs-ink-3);
+  background-repeat: no-repeat;
+  background-position: center center;
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+}
+
+
+.roms .mod-presets .btn.preset-btn-save,
+.roms .mod-presets .btn.preset-btn-save-as,
+.roms .mod-presets .btn.preset-btn-delete {
+  width: 48px;
+  margin-right: 0;
+}
+
+
+.roms .mod-presets .btn.preset-btn-rename { width: 56px !important; font-size: 13px; }
+
+
+.roms .mod-presets .btn:hover { background-color: #3a3d46; }
+
+.roms .mod-presets .btn.disabled { opacity: 0.35; cursor: default; }
+
+.roms .mod-presets .btn.disabled:hover { background-color: var(--rs-ink-3); }
+
+
+.roms .mod-presets .assign-all { margin-left: auto; }
+
+.roms .mod-presets .btn.preset-btn-assign-all.addressed {
+  color: var(--rs-ink);
+  background-color: var(--rs-accent);
+}
+
+.roms .roms-name em { font-style: normal; color: var(--rs-accent); }
+
+.roms-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, var(--rs-accent) 0 55%, #6b5d94 55%);
+}
+
+/* Read-only: flat, a rule at its side, the caption in small capitals */
+.roms-glance {
+  display: flex;
+  gap: 24px;
+  flex: 0 0 auto;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+}
+
+.roms-now {
+  min-width: 130px;
+  padding-left: 10px;
+  border-left: 3px solid var(--rs-accent);
+}
+
+.roms-now small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.roms .roms-now span,
+.roms .roms-now output {
+  display: block;
+  color: var(--rs-text);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.roms-column {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.roms-column > .roms-panel { flex: 0 0 auto; }
+.roms-row > .roms-panel[data-panel="range"] { flex: 1.7 1 0; }
+
+.roms-button {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--rs-text);
+  background: var(--rs-ink-3);
+  box-shadow: 0 3px 0 var(--rs-ink), inset 0 0 0 1px var(--rs-line);
+}
+
+.roms-button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--rs-ink), inset 0 0 0 1px var(--rs-line); }
+
+/* The ends of the range */
+.roms-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.roms-end-box { display: flex; align-items: center; gap: 4px; }
+
+.roms .rom-end { grid-template-columns: 44px 48px 56px 48px; }
+.roms .rom-step { height: 48px; border-radius: 14px; font-size: 22px; }
+.roms .rom-end-note { font-size: 22px; text-align: center; }
+
+/* The map of the notes: the one of the pedal, larger */
+.roms .rom-map { margin-bottom: 12px; padding: 8px 8px 4px; }
+.roms .rom-keys { height: 110px; }
+.roms .rom-neck { grid-template-rows: repeat(6, 18px); }
+.roms .rom-position::before { top: 9px; }
+.roms .rom-position[data-string="6"]::before { top: 8px; }
+.roms .rom-position.in::after,
+.roms .rom-position.playing::after { top: 3px; width: 12px; height: 12px; margin-left: -6px; }
+.roms .rom-position.open { line-height: 18px; font-size: 11px; }
+.roms .rom-position.open.in::after { width: 18px; margin-left: -9px; top: 1px; height: 16px; }
+.roms[data-view="keys"] .rom-neck,
+.roms[data-view="keys"] .rom-frets,
+.roms[data-view="neck"] .rom-keys,
+.roms[data-view="neck"] .rom-marks { display: none; }
+.roms.is-bypassed .rom-key.in { background: #8a7fa8; }
+.roms.is-bypassed .rom-position.in::after { background: #8a7fa8; }
+
+.roms-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.roms-segments {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 17px;
+  background: var(--rs-ink);
+}
+
+.roms .roms-segment {
+  width: auto;
+  min-width: 64px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+}
+
+.roms .roms-segment[aria-checked="true"] { color: var(--rs-text); background: var(--rs-ink-3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+
+/* A switch and the button that assigns it, as one piece */
+.roms-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 17px;
+  background: var(--rs-ink);
+}
+
+.roms .roms-chip { height: 44px; padding: 0 16px; border-radius: 14px; font-size: 12px; white-space: nowrap; }
+.roms .roms-split { align-self: start; justify-self: start; }
+
+/* The sliders and the other controls: as many columns as there is room for */
+.roms-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px 20px;
+  align-items: start;
+}
+
+.roms-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.roms-control-head {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+  text-align: left;
+}
+
+.roms .roms-control-head output { color: var(--rs-text); letter-spacing: normal; text-transform: none; white-space: nowrap; }
+.roms-control > .roms-address { grid-column: 2; grid-row: 1 / span 2; }
+
+.roms-ends-text {
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--rs-muted);
+}
+
+.roms .roms-slider {
+  grid-column: 1;
+  display: block;
+  width: 100%;
+  height: 40px;
+  cursor: pointer;
+  background: transparent;
+  touch-action: pan-x;
+  --roms-fill: 50%;
+}
+
+.roms-slider::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--rs-accent) 0 var(--roms-fill), var(--rs-ink) var(--roms-fill) 100%);
+  box-shadow: inset 0 0 0 1px var(--rs-line);
+}
+
+.roms-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #f4f1ea, #a9a59b 70%, #8b877e);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+.roms-slider::-moz-range-track { height: 10px; border-radius: 5px; background: var(--rs-ink); }
+.roms-slider::-moz-range-progress { height: 10px; border-radius: 5px; background: var(--rs-accent); }
+.roms-slider::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #d8d4cb; }
+
+.roms-field {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) auto 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.roms-field-name {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rs-muted);
+  text-align: left;
+}
+
+.roms-stepper { display: grid; grid-template-columns: 48px 56px 48px; align-items: center; gap: 4px; }
+.roms .roms-stepper output { display: block; color: var(--rs-text); font-size: 20px; font-weight: 800; text-align: center; }
+
+.roms.is-deaf .needs-notes { opacity: 0.45; }
+
+/* Narrow */
+.roms[data-w="s"] .roms-glance { gap: 14px; }
+.roms[data-w="s"] .rom-keys { height: 90px; }
+.roms[data-w="s"] .rom-keys { column-gap: 0; }
+.roms[data-w="s"] .roms-ends { justify-content: center; }
+.roms[data-w="s"] .roms-options { justify-content: center; }
+.roms[data-w="s"] .roms-field { grid-template-columns: minmax(0, 1fr) auto 44px; }
+.roms[data-w="s"] .roms-sends-field .roms-segment { min-width: 52px; padding: 0 8px; }
+.roms[data-w="s"] .roms-field-name { letter-spacing: 0.04em; }
+
+/* Short (a phone on its side): tighter, no descriptions, never a smaller control */
+.roms[data-h="s"] .roms-panel-head p,
+.roms[data-h="s"] .roms-eyebrow,
+.roms[data-h="s"] .roms-ends-text { display: none; }
+.roms[data-h="s"] .roms-ends { margin-bottom: 6px; }
+.roms[data-h="s"] .rom-map { margin-bottom: 6px; padding-top: 5px; }
+.roms[data-h="s"] .rom-keys { height: 60px; }
+.roms[data-h="s"] .rom-neck { grid-template-rows: repeat(6, 10px); }
+.roms[data-h="s"] .rom-position::before { top: 5px; }
+.roms[data-h="s"] .rom-position[data-string="6"]::before { top: 4px; }
+.roms[data-h="s"] .rom-position.in::after,
+.roms[data-h="s"] .rom-position.playing::after { top: 1px; width: 9px; height: 9px; margin-left: -4px; }
+.roms[data-h="s"] .rom-position.open { line-height: 10px; font-size: 9px; }
+.roms[data-h="s"] .rom-position.open.in::after { width: 15px; margin-left: -7px; top: 0; height: 10px; }
+.roms[data-h="s"] .roms-controls { gap: 4px 20px; }
+.roms[data-h="s"] .roms-panel { padding: 10px 12px; }
+.roms[data-h="s"] .roms-panel-head { margin-bottom: 6px; }
+
+.roms[data-performance] .roms-close { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .roms * { transition: none !important; }
+}
+
+/* The colours of this plugin over the copied rules, and the assignment buttons as 44 px squares beside their control */
+.roms {
+  background:
+    radial-gradient(90% 60% at 12% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 60%),
+    linear-gradient(165deg, #3a2c63 0%, #241a45 45%, #140e28 100%);
+}
+
+.roms .mod-presets .btn:hover { background-color: #54418a; }
+
+.roms .mod-address.roms-address {
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.roms-pill > .roms-address { box-shadow: none; }
+
+/* Panels side by side on one page */
+.roms-row {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.roms [data-panel="midi"] .roms-controls { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.roms-sends-field { grid-column: 1 / -1; }
+
+/* A phone: less room above and below the map, so the range fits without scrolling */
+.roms[data-w="s"][data-h="m"] .roms-panel-head p { font-size: 13px; }
+
+.roms-column > .roms-row { flex: 0 0 auto; }
+.roms-column > .roms-row > .roms-panel[data-panel="mix"],
+.roms-column > .roms-row > .roms-panel[data-panel="octaves"] { flex: 1 1 0; }
+
+.roms .roms-now span,
+.roms .roms-now output { margin: 0; padding: 0; line-height: 24px; }
+
+/* The read-outs sit in the top bar; on a narrow screen they take a line of their own under it */
+.roms-bar > .roms-title { margin-right: 0; }
+.roms-bar > .roms-glance { margin-right: auto; }
+.roms[data-w="s"] .roms-name { display: none; }
+.roms[data-w="s"] .roms-title { order: 1; margin-right: 0; }
+.roms[data-w="s"] .roms-bar > .roms-glance { order: 2; flex: 1 1 0; min-width: 0; margin: 0; gap: 8px; }
+.roms[data-w="s"] .roms-now { min-width: 0; flex: 1 1 0; padding-left: 7px; overflow: hidden; }
+.roms[data-w="s"] .roms .roms-now span, .roms[data-w="s"] .roms-now span, .roms[data-w="s"] .roms-now output { font-size: 15px; }
+.roms[data-w="s"] .roms-close { order: 3; min-width: 72px; padding: 0 14px; }
+.roms[data-w="s"] .roms-nav { order: 5; flex: 1 1 100%; justify-content: space-between; }
+.roms[data-h="s"] .roms-presets-panel .roms-panel-head { display: none; }
+
+/* A short screen: a top bar that stays on one line */
+.roms[data-h="s"] .roms-bar { gap: 8px 12px; }
+.roms[data-h="s"] .roms-name { font-size: 18px; }
+.roms[data-h="s"] .roms-presets-panel .mod-presets > div.mod-enumerated-list { min-height: 48px; }

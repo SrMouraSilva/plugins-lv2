@@ -1,0 +1,119 @@
+<div class="mod-pedal range-octaver-midi-base mod-no-shadow">
+    <div mod-role="drag-handle" class="mod-drag-handle"></div>
+
+    <div class="range-octaver-midi">
+        <div class="rom-main">
+            <div class="rom-head">
+                <span class="rom-brand"><span class="rom-title">Range Octaver <em>MIDI</em></span><span class="rom-vendor">{{brand}}</span></span>
+                <!-- How the notes are drawn on the map: the port map_view -->
+                <div class="rom-views" role="radiogroup" aria-label="View of the notes">
+                    <button type="button" class="rom-view" role="radio" aria-checked="true" data-view="0">Keys</button>
+                    <button type="button" class="rom-view" role="radio" aria-checked="false" data-view="1">Neck</button>
+                </div>
+                <!-- Read-only: the notes of the range that are heard (the output ports note_1 to note_6), or without
+                     detection the lowest one (lowest_note) -->
+                <span class="rom-playing"><small class="rom-playing-label">Heard</small> <output class="rom-note">&ndash;</output></span>
+            </div>
+
+            <!-- The range: its two ends, to step through, and the map of the notes, to tap or drag on -->
+            <div class="rom-range">
+                <div class="rom-ends">
+                    <div class="rom-end" data-end="range_low">
+                        <span class="rom-label">From</span>
+                        <button type="button" class="rom-step" data-step="-1" aria-label="Lowest note of the range: one down">&minus;</button>
+                        <output class="rom-end-note">B0</output>
+                        <button type="button" class="rom-step" data-step="1" aria-label="Lowest note of the range: one up">+</button>
+                    </div>
+                    <div class="rom-end" data-end="range_high">
+                        <span class="rom-label">To</span>
+                        <button type="button" class="rom-step" data-step="-1" aria-label="Highest note of the range: one down">&minus;</button>
+                        <output class="rom-end-note">B2</output>
+                        <button type="button" class="rom-step" data-step="1" aria-label="Highest note of the range: one up">+</button>
+                    </div>
+                </div>
+                <button type="button" class="rom-map" aria-label="Map of the notes: tap or drag to move the nearer end of the range">
+                    <span class="rom-keys" aria-hidden="true"></span>
+                    <span class="rom-marks" aria-hidden="true"></span>
+                    <!-- The neck of a guitar in standard tuning, the high E string on top: open strings and 22 frets -->
+                    <span class="rom-neck" aria-hidden="true"></span>
+                    <span class="rom-frets" aria-hidden="true"></span>
+                </button>
+            </div>
+
+            <!-- The knobs in the same two groups as the panels of the settings page -->
+            <div class="rom-knobs">
+                <fieldset class="rom-group rom-group-sound" aria-label="Your sound and the range">
+                    <legend class="rom-group-name">Sound and range</legend>
+                    <div class="rom-group-knobs">
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="direct_level" aria-label="Direct level"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">Direct</span><output></output></div>
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="range_level" aria-label="Range Out level"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">Range</span><output></output></div>
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="harmonics" aria-label="Harmonics of the notes of the range"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">Harm.</span><output></output></div>
+                    </div>
+                </fieldset>
+                <fieldset class="rom-group rom-group-octaves" aria-label="Octaves of the range">
+                    <legend class="rom-group-name">Octaves</legend>
+                    <div class="rom-group-knobs">
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="down2_level" aria-label="Two octaves down level"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">&minus;2 oct</span><output></output></div>
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="down1_level" aria-label="One octave down level"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">&minus;1 oct</span><output></output></div>
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="up1_level" aria-label="One octave up level"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">+1 oct</span><output></output></div>
+                        <div class="rom-control"><div class="rom-knob" role="slider" tabindex="0" data-symbol="tone" aria-label="Tone of the octaves"><span class="rom-dial" aria-hidden="true"></span></div><span class="rom-label">Tone</span><output></output></div>
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="rom-switches">
+                <button type="button" class="rom-chip" data-symbol="lowest_only" aria-pressed="false" title="Take only the lowest note playing in the range">Lowest only</button>
+                <button type="button" class="rom-chip" data-symbol="detection" aria-pressed="true" title="Listen for the notes, to separate them better">Detect notes</button>
+                <button type="button" class="rom-chip" data-symbol="split" aria-pressed="false" title="The octaves leave only by Octave Out">Split outputs</button>
+            </div>
+
+            <div class="rom-midi">
+                <span class="rom-label">MIDI</span>
+                <div class="rom-views rom-sends" role="radiogroup" aria-label="Notes sent as MIDI">
+                    <button type="button" class="rom-view rom-send" role="radio" aria-checked="false" data-notes="0">Off</button>
+                    <button type="button" class="rom-view rom-send" role="radio" aria-checked="true" data-notes="1">Range</button>
+                    <button type="button" class="rom-view rom-send" role="radio" aria-checked="false" data-notes="2">All</button>
+                </div>
+                <div class="rom-end rom-transpose">
+                    <span class="rom-label">Transpose</span>
+                    <button type="button" class="rom-step rom-shift" data-step="-1" aria-label="MIDI one semitone down">&minus;</button>
+                    <output class="rom-end-note rom-semitones">0</output>
+                    <button type="button" class="rom-step rom-shift" data-step="1" aria-label="MIDI one semitone up">+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="rom-side">
+            <span class="rom-jack-label rom-jack-out" aria-hidden="true">Out</span>
+            <span class="rom-jack-label rom-jack-octave" aria-hidden="true">Oct</span>
+            <span class="rom-jack-label rom-jack-range" aria-hidden="true">Range</span>
+            <span class="rom-jack-label rom-jack-midi" aria-hidden="true">MIDI</span>
+            <div class="rom-stomp">
+                <div class="rom-led on" mod-role="bypass-light"></div>
+                <div class="rom-foot" mod-role="bypass" title="Turn the effect on or off"><span class="rom-cap" aria-hidden="true"></span></div>
+                <span class="rom-label">On</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mod-pedal-input">
+        {{#effect.ports.audio.input}}
+        <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-input-image"></div>
+        </div>
+        {{/effect.ports.audio.input}}
+    </div>
+
+    <div class="mod-pedal-output">
+        {{#effect.ports.audio.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.audio.output}}
+        {{#effect.ports.midi.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-midi-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.midi.output}}
+    </div>
+</div>

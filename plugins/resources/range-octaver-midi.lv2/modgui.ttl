@@ -1,0 +1,23 @@
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/range-octaver-midi.html> ;
+        modgui:settingsTemplate <modgui/range-octaver-midi-settings.html> ;
+        modgui:stylesheet <modgui/range-octaver-midi.css> ;
+        modgui:javascript <modgui/range-octaver-midi.js> ;
+        modgui:screenshot <modgui/screenshot.png> ;
+        modgui:thumbnail <modgui/thumbnail.png> ;
+        # The HTML manual (built from docs/manual.md by tools/manual/build_manual_html.py): self-contained, because MOD UI
+        # serves it from /effect/file/documentation, where relative links do not work
+        modgui:documentation <modgui/manual.html> ;
+        modgui:brand "SrMouraSilva" ;
+        modgui:label "Range Octaver MIDI" ;
+        modgui:model "boxy-small" ;
+        modgui:panel "1-footswitch" ;
+        modgui:color "#3a2c63" ;
+        # MOD UI reports these outputs to the javascript whenever they change: the notes shown on the pedal
+        modgui:monitoredOutputs [ lv2:symbol "lowest_note" ] , [ lv2:symbol "note_1" ] , [ lv2:symbol "note_2" ] , [ lv2:symbol "note_3" ] , [ lv2:symbol "note_4" ] , [ lv2:symbol "note_5" ] , [ lv2:symbol "note_6" ] ;
+    ] .

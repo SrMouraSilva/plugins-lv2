@@ -1,0 +1,588 @@
+# Port indices: 0 in, 1 out, 2 octave_out, 3 range_out, 4 midi_out, 5 enabled, 6 range_low, 7 range_high, 8
+# lowest_only, 9 detection, 10 harmonics, 11 direct_level, 12 range_level, 13 down1_level, 14 down2_level, 15
+# up1_level, 16 tone, 17 split, 18 midi_notes, 19 midi_channel, 20 midi_transpose, 21 midi_velocity, 22 sensitivity,
+# 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6. Keep PortIndex in
+# src/range-octaver-midi.c in step.
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix atom:   <http://lv2plug.in/ns/ext/atom#> .
+@prefix midi:   <http://lv2plug.in/ns/ext/midi#> .
+@prefix urid:   <http://lv2plug.in/ns/ext/urid#> .
+@prefix work:   <http://lv2plug.in/ns/ext/worker#> .
+@prefix rsz:    <http://lv2plug.in/ns/ext/resize-port#> .
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix pprops: <http://lv2plug.in/ns/ext/port-props#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix units:  <http://lv2plug.in/ns/extensions/units#> .
+@prefix pg:     <http://lv2plug.in/ns/ext/port-groups#> .
+@prefix plug:   <http://srmourasilva.github.io/plugins/range-octaver-midi#> .
+@prefix ahw:    <https://github.com/sejerpz/alabs-hmi-widgets#> .
+
+plug:group_range
+    a pg:Group ;
+    lv2:symbol "range" ;
+    lv2:name "Range" .
+
+plug:group_levels
+    a pg:Group ;
+    lv2:symbol "levels" ;
+    lv2:name "Levels" .
+
+plug:group_voices
+    a pg:Group ;
+    lv2:symbol "voices" ;
+    lv2:name "Sound" .
+
+plug:group_midi
+    a pg:Group ;
+    lv2:symbol "midi" ;
+    lv2:name "MIDI" .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi>
+    a lv2:Plugin , lv2:PitchPlugin ;
+
+    doap:name "Range Octaver MIDI" ;
+    doap:license <http://opensource.org/licenses/Apache-2.0> ;
+    doap:developer [
+        foaf:name "Paulo Mateus" ;
+        foaf:homepage <> ;
+    ] ;
+    doap:maintainer [
+        foaf:name "SrMouraSilva" ;
+        foaf:homepage <https://github.com/SrMouraSilva/plugins-lv2> ;
+    ] ;
+
+    lv2:requiredFeature urid:map ;
+    lv2:optionalFeature lv2:hardRTCapable , work:schedule , ahw:WidgetDraw ;
+    lv2:extensionData work:interface , ahw:WidgetNotification ;
+
+    # Widgets for the display of devices with the aLabs HMI widgets extension (MOD Dwarf and Duo X on the Starless
+    # images): optional, a host without it never shows them. Keep the symbols in step with WIDGET_SYMBOLS in the source.
+    ahw:widget
+    [
+        a ahw:Widget ;
+        lv2:symbol "range" ;
+        lv2:name "Range" ;
+        rdfs:comment "The two ends of the range, a map of the notes and the lowest note that is playing. Placing it offers to assign the ends of the range and Lowest note only to controls of the device." ;
+        ahw:minWidth 40 ;
+        ahw:minHeight 8 ;
+        ahw:naturalWidth 82 ;
+        ahw:naturalHeight 37 ;
+        ahw:pixelFormat ahw:Mono1 ;
+        ahw:suggestedPorts ( "range_low" "range_high" "lowest_only" ) ;
+    ] ,
+    [
+        a ahw:Widget ;
+        lv2:symbol "neck" ;
+        lv2:name "Neck" ;
+        rdfs:comment "The notes of the range on the neck of a guitar, the thin e string on top, and where the lowest note that plays is. Placing it offers to assign the ends of the range and Lowest note only." ;
+        ahw:minWidth 62 ;
+        ahw:minHeight 24 ;
+        ahw:naturalWidth 124 ;
+        ahw:naturalHeight 37 ;
+        ahw:pixelFormat ahw:Mono1 ;
+        ahw:suggestedPorts ( "range_low" "range_high" "lowest_only" ) ;
+    ] ,
+    [
+        a ahw:Widget ;
+        lv2:symbol "voices" ;
+        lv2:name "Voices" ;
+        rdfs:comment "The levels of the direct sound and of the voices two and one octave down and one up. Placing it offers to assign the four levels." ;
+        ahw:minWidth 40 ;
+        ahw:minHeight 20 ;
+        ahw:naturalWidth 82 ;
+        ahw:naturalHeight 37 ;
+        ahw:pixelFormat ahw:Mono1 ;
+        ahw:suggestedPorts ( "direct_level" "down2_level" "down1_level" "up1_level" ) ;
+    ] ;
+
+    # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
+    lv2:majorVersion 1 ;
+    lv2:minorVersion 0 ;
+    lv2:microVersion 5 ;
+
+    rdfs:comment """
+Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. It works best first in the chain, with a clean signal.
+""" ;
+
+    lv2:port
+    [
+        a lv2:InputPort , lv2:AudioPort ;
+        lv2:index 0 ;
+        lv2:symbol "in" ;
+        lv2:name "In" ;
+        rdfs:comment "The instrument, best first in the chain."
+    ] ,
+    [
+        a lv2:OutputPort , lv2:AudioPort ;
+        lv2:index 1 ;
+        lv2:symbol "out" ;
+        lv2:name "Out" ;
+        rdfs:comment "The direct sound, with the octaves unless Split outputs is on."
+    ] ,
+    [
+        a lv2:OutputPort , lv2:AudioPort ;
+        lv2:index 2 ;
+        lv2:symbol "octave_out" ;
+        lv2:name "Octave Out" ;
+        rdfs:comment "The octaves alone, for a chain of their own."
+    ] ,
+    [
+        a lv2:OutputPort , lv2:AudioPort ;
+        lv2:index 3 ;
+        lv2:symbol "range_out" ;
+        lv2:name "Range Out" ;
+        rdfs:comment "The notes of the range alone, at their own pitch, separated from the rest."
+    ] ,
+    [
+        a lv2:OutputPort , atom:AtomPort ;
+        atom:bufferType atom:Sequence ;
+        atom:supports midi:MidiEvent ;
+        rsz:minimumSize 2048 ;
+        lv2:index 4 ;
+        lv2:symbol "midi_out" ;
+        lv2:name "MIDI Out" ;
+        rdfs:comment "The notes that are heard, as MIDI: those of the range or all of them (MIDI notes)."
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 5 ;
+        lv2:symbol "enabled" ;
+        lv2:name "Enabled" ;
+        rdfs:comment "The bypass of the plugin. Bypassed, Out is the input, the other outputs are silent and the MIDI notes end." ;
+        lv2:default 1 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        lv2:designation lv2:enabled
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 6 ;
+        lv2:symbol "range_low" ;
+        lv2:name "Range: lowest note" ;
+        rdfs:comment "The lowest note of the range. B0 is the lowest string of a five-string bass; the lowest of a guitar is E2." ;
+        lv2:default 23 ;
+        lv2:minimum 23 ;
+        lv2:maximum 88 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "B0" ; rdf:value 23 ] ,
+            [ rdfs:label "C1" ; rdf:value 24 ] ,
+            [ rdfs:label "C#1" ; rdf:value 25 ] ,
+            [ rdfs:label "D1" ; rdf:value 26 ] ,
+            [ rdfs:label "D#1" ; rdf:value 27 ] ,
+            [ rdfs:label "E1" ; rdf:value 28 ] ,
+            [ rdfs:label "F1" ; rdf:value 29 ] ,
+            [ rdfs:label "F#1" ; rdf:value 30 ] ,
+            [ rdfs:label "G1" ; rdf:value 31 ] ,
+            [ rdfs:label "G#1" ; rdf:value 32 ] ,
+            [ rdfs:label "A1" ; rdf:value 33 ] ,
+            [ rdfs:label "A#1" ; rdf:value 34 ] ,
+            [ rdfs:label "B1" ; rdf:value 35 ] ,
+            [ rdfs:label "C2" ; rdf:value 36 ] ,
+            [ rdfs:label "C#2" ; rdf:value 37 ] ,
+            [ rdfs:label "D2" ; rdf:value 38 ] ,
+            [ rdfs:label "D#2" ; rdf:value 39 ] ,
+            [ rdfs:label "E2" ; rdf:value 40 ] ,
+            [ rdfs:label "F2" ; rdf:value 41 ] ,
+            [ rdfs:label "F#2" ; rdf:value 42 ] ,
+            [ rdfs:label "G2" ; rdf:value 43 ] ,
+            [ rdfs:label "G#2" ; rdf:value 44 ] ,
+            [ rdfs:label "A2" ; rdf:value 45 ] ,
+            [ rdfs:label "A#2" ; rdf:value 46 ] ,
+            [ rdfs:label "B2" ; rdf:value 47 ] ,
+            [ rdfs:label "C3" ; rdf:value 48 ] ,
+            [ rdfs:label "C#3" ; rdf:value 49 ] ,
+            [ rdfs:label "D3" ; rdf:value 50 ] ,
+            [ rdfs:label "D#3" ; rdf:value 51 ] ,
+            [ rdfs:label "E3" ; rdf:value 52 ] ,
+            [ rdfs:label "F3" ; rdf:value 53 ] ,
+            [ rdfs:label "F#3" ; rdf:value 54 ] ,
+            [ rdfs:label "G3" ; rdf:value 55 ] ,
+            [ rdfs:label "G#3" ; rdf:value 56 ] ,
+            [ rdfs:label "A3" ; rdf:value 57 ] ,
+            [ rdfs:label "A#3" ; rdf:value 58 ] ,
+            [ rdfs:label "B3" ; rdf:value 59 ] ,
+            [ rdfs:label "C4" ; rdf:value 60 ] ,
+            [ rdfs:label "C#4" ; rdf:value 61 ] ,
+            [ rdfs:label "D4" ; rdf:value 62 ] ,
+            [ rdfs:label "D#4" ; rdf:value 63 ] ,
+            [ rdfs:label "E4" ; rdf:value 64 ] ,
+            [ rdfs:label "F4" ; rdf:value 65 ] ,
+            [ rdfs:label "F#4" ; rdf:value 66 ] ,
+            [ rdfs:label "G4" ; rdf:value 67 ] ,
+            [ rdfs:label "G#4" ; rdf:value 68 ] ,
+            [ rdfs:label "A4" ; rdf:value 69 ] ,
+            [ rdfs:label "A#4" ; rdf:value 70 ] ,
+            [ rdfs:label "B4" ; rdf:value 71 ] ,
+            [ rdfs:label "C5" ; rdf:value 72 ] ,
+            [ rdfs:label "C#5" ; rdf:value 73 ] ,
+            [ rdfs:label "D5" ; rdf:value 74 ] ,
+            [ rdfs:label "D#5" ; rdf:value 75 ] ,
+            [ rdfs:label "E5" ; rdf:value 76 ] ,
+            [ rdfs:label "F5" ; rdf:value 77 ] ,
+            [ rdfs:label "F#5" ; rdf:value 78 ] ,
+            [ rdfs:label "G5" ; rdf:value 79 ] ,
+            [ rdfs:label "G#5" ; rdf:value 80 ] ,
+            [ rdfs:label "A5" ; rdf:value 81 ] ,
+            [ rdfs:label "A#5" ; rdf:value 82 ] ,
+            [ rdfs:label "B5" ; rdf:value 83 ] ,
+            [ rdfs:label "C6" ; rdf:value 84 ] ,
+            [ rdfs:label "C#6" ; rdf:value 85 ] ,
+            [ rdfs:label "D6" ; rdf:value 86 ] ,
+            [ rdfs:label "D#6" ; rdf:value 87 ] ,
+            [ rdfs:label "E6" ; rdf:value 88 ] ;
+        pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 7 ;
+        lv2:symbol "range_high" ;
+        lv2:name "Range: highest note" ;
+        rdfs:comment "The highest note of the range: the notes above it are not separated, octaved or sent as range notes. Assign it to a knob to move the split while you play." ;
+        lv2:default 47 ;
+        lv2:minimum 23 ;
+        lv2:maximum 88 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "B0" ; rdf:value 23 ] ,
+            [ rdfs:label "C1" ; rdf:value 24 ] ,
+            [ rdfs:label "C#1" ; rdf:value 25 ] ,
+            [ rdfs:label "D1" ; rdf:value 26 ] ,
+            [ rdfs:label "D#1" ; rdf:value 27 ] ,
+            [ rdfs:label "E1" ; rdf:value 28 ] ,
+            [ rdfs:label "F1" ; rdf:value 29 ] ,
+            [ rdfs:label "F#1" ; rdf:value 30 ] ,
+            [ rdfs:label "G1" ; rdf:value 31 ] ,
+            [ rdfs:label "G#1" ; rdf:value 32 ] ,
+            [ rdfs:label "A1" ; rdf:value 33 ] ,
+            [ rdfs:label "A#1" ; rdf:value 34 ] ,
+            [ rdfs:label "B1" ; rdf:value 35 ] ,
+            [ rdfs:label "C2" ; rdf:value 36 ] ,
+            [ rdfs:label "C#2" ; rdf:value 37 ] ,
+            [ rdfs:label "D2" ; rdf:value 38 ] ,
+            [ rdfs:label "D#2" ; rdf:value 39 ] ,
+            [ rdfs:label "E2" ; rdf:value 40 ] ,
+            [ rdfs:label "F2" ; rdf:value 41 ] ,
+            [ rdfs:label "F#2" ; rdf:value 42 ] ,
+            [ rdfs:label "G2" ; rdf:value 43 ] ,
+            [ rdfs:label "G#2" ; rdf:value 44 ] ,
+            [ rdfs:label "A2" ; rdf:value 45 ] ,
+            [ rdfs:label "A#2" ; rdf:value 46 ] ,
+            [ rdfs:label "B2" ; rdf:value 47 ] ,
+            [ rdfs:label "C3" ; rdf:value 48 ] ,
+            [ rdfs:label "C#3" ; rdf:value 49 ] ,
+            [ rdfs:label "D3" ; rdf:value 50 ] ,
+            [ rdfs:label "D#3" ; rdf:value 51 ] ,
+            [ rdfs:label "E3" ; rdf:value 52 ] ,
+            [ rdfs:label "F3" ; rdf:value 53 ] ,
+            [ rdfs:label "F#3" ; rdf:value 54 ] ,
+            [ rdfs:label "G3" ; rdf:value 55 ] ,
+            [ rdfs:label "G#3" ; rdf:value 56 ] ,
+            [ rdfs:label "A3" ; rdf:value 57 ] ,
+            [ rdfs:label "A#3" ; rdf:value 58 ] ,
+            [ rdfs:label "B3" ; rdf:value 59 ] ,
+            [ rdfs:label "C4" ; rdf:value 60 ] ,
+            [ rdfs:label "C#4" ; rdf:value 61 ] ,
+            [ rdfs:label "D4" ; rdf:value 62 ] ,
+            [ rdfs:label "D#4" ; rdf:value 63 ] ,
+            [ rdfs:label "E4" ; rdf:value 64 ] ,
+            [ rdfs:label "F4" ; rdf:value 65 ] ,
+            [ rdfs:label "F#4" ; rdf:value 66 ] ,
+            [ rdfs:label "G4" ; rdf:value 67 ] ,
+            [ rdfs:label "G#4" ; rdf:value 68 ] ,
+            [ rdfs:label "A4" ; rdf:value 69 ] ,
+            [ rdfs:label "A#4" ; rdf:value 70 ] ,
+            [ rdfs:label "B4" ; rdf:value 71 ] ,
+            [ rdfs:label "C5" ; rdf:value 72 ] ,
+            [ rdfs:label "C#5" ; rdf:value 73 ] ,
+            [ rdfs:label "D5" ; rdf:value 74 ] ,
+            [ rdfs:label "D#5" ; rdf:value 75 ] ,
+            [ rdfs:label "E5" ; rdf:value 76 ] ,
+            [ rdfs:label "F5" ; rdf:value 77 ] ,
+            [ rdfs:label "F#5" ; rdf:value 78 ] ,
+            [ rdfs:label "G5" ; rdf:value 79 ] ,
+            [ rdfs:label "G#5" ; rdf:value 80 ] ,
+            [ rdfs:label "A5" ; rdf:value 81 ] ,
+            [ rdfs:label "A#5" ; rdf:value 82 ] ,
+            [ rdfs:label "B5" ; rdf:value 83 ] ,
+            [ rdfs:label "C6" ; rdf:value 84 ] ,
+            [ rdfs:label "C#6" ; rdf:value 85 ] ,
+            [ rdfs:label "D6" ; rdf:value 86 ] ,
+            [ rdfs:label "D#6" ; rdf:value 87 ] ,
+            [ rdfs:label "E6" ; rdf:value 88 ] ;
+        pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 8 ;
+        lv2:symbol "lowest_only" ;
+        lv2:name "Lowest note only" ;
+        rdfs:comment "Takes only the lowest note that is playing inside the range, so a chord gives a single bass note: to the audio outputs and to MIDI (Range)." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 9 ;
+        lv2:symbol "detection" ;
+        lv2:name "Note detection" ;
+        rdfs:comment "The plugin listens for which notes are playing and uses it to separate better: harmonics of other notes that fall inside the range are muted and the harmonics of the notes of the range are heard. It takes some tens of milliseconds to know a note; the sound never waits for it. Off: only the frequency of each sound counts, as in Range Octaver." ;
+        lv2:default 1 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 10 ;
+        lv2:symbol "harmonics" ;
+        lv2:name "Harmonics" ;
+        rdfs:comment "How much of the harmonics of the notes of the range is heard in Range Out: 100% is the whole note, 0% its fundamental alone. The octaves are made without them. It needs Note detection." ;
+        lv2:default 100 ;
+        lv2:minimum 0 ;
+        lv2:maximum 100 ;
+        units:unit units:pc ;
+        pg:group plug:group_voices
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 11 ;
+        lv2:symbol "direct_level" ;
+        lv2:name "Direct level" ;
+        rdfs:comment "The level of the sound as you play it, on Out. At the minimum it is silent." ;
+        lv2:default 0 ;
+        lv2:minimum -60 ;
+        lv2:maximum 12 ;
+        units:unit units:db ;
+        pg:group plug:group_levels
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 12 ;
+        lv2:symbol "range_level" ;
+        lv2:name "Range Out level" ;
+        rdfs:comment "The level of Range Out, the separated notes. At the minimum it is silent." ;
+        lv2:default 0 ;
+        lv2:minimum -60 ;
+        lv2:maximum 12 ;
+        units:unit units:db ;
+        pg:group plug:group_levels
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 13 ;
+        lv2:symbol "down1_level" ;
+        lv2:name "-1 octave level" ;
+        rdfs:comment "The level of the voice one octave down. At the minimum it is silent. Assign it to a knob or an expression pedal." ;
+        lv2:default 0 ;
+        lv2:minimum -60 ;
+        lv2:maximum 12 ;
+        units:unit units:db ;
+        pg:group plug:group_levels
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 14 ;
+        lv2:symbol "down2_level" ;
+        lv2:name "-2 octaves level" ;
+        rdfs:comment "The level of the voice two octaves down. At the minimum it is silent." ;
+        lv2:default -60 ;
+        lv2:minimum -60 ;
+        lv2:maximum 12 ;
+        units:unit units:db ;
+        pg:group plug:group_levels
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 15 ;
+        lv2:symbol "up1_level" ;
+        lv2:name "+1 octave level" ;
+        rdfs:comment "The level of the voice one octave up. At the minimum it is silent." ;
+        lv2:default -60 ;
+        lv2:minimum -60 ;
+        lv2:maximum 12 ;
+        units:unit units:db ;
+        pg:group plug:group_levels
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 16 ;
+        lv2:symbol "tone" ;
+        lv2:name "Octave tone" ;
+        rdfs:comment "A low-pass filter on the octaves only: lower it for a rounder, darker sound." ;
+        lv2:default 4000 ;
+        lv2:minimum 100 ;
+        lv2:maximum 4000 ;
+        lv2:portProperty pprops:logarithmic ;
+        units:unit units:hz ;
+        pg:group plug:group_voices
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 17 ;
+        lv2:symbol "split" ;
+        lv2:name "Split outputs" ;
+        rdfs:comment "Off: Out has the direct sound and the octaves. On: the octaves leave only by Octave Out. Octave Out always has the octaves." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_voices
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 18 ;
+        lv2:symbol "midi_notes" ;
+        lv2:name "MIDI notes" ;
+        rdfs:comment "Which notes MIDI Out sends: none, only those of the range, or all that are heard." ;
+        lv2:default 1 ;
+        lv2:minimum 0 ;
+        lv2:maximum 2 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "Off" ; rdf:value 0 ] , [ rdfs:label "Range" ; rdf:value 1 ] , [ rdfs:label "All" ; rdf:value 2 ] ;
+        pg:group plug:group_midi
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 19 ;
+        lv2:symbol "midi_channel" ;
+        lv2:name "MIDI channel" ;
+        rdfs:comment "The channel of the notes sent." ;
+        lv2:default 1 ;
+        lv2:minimum 1 ;
+        lv2:maximum 16 ;
+        lv2:portProperty lv2:integer ;
+        pg:group plug:group_midi
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 20 ;
+        lv2:symbol "midi_transpose" ;
+        lv2:name "MIDI transpose" ;
+        rdfs:comment "Semitones added to the notes sent: -12 plays a synth one octave below." ;
+        lv2:default 0 ;
+        lv2:minimum -36 ;
+        lv2:maximum 36 ;
+        lv2:portProperty lv2:integer ;
+        units:unit units:semitone12TET ;
+        pg:group plug:group_midi
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 21 ;
+        lv2:symbol "midi_velocity" ;
+        lv2:name "MIDI velocity" ;
+        rdfs:comment "0: the velocity follows how hard each note is played. Any other value: every note is sent with it." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer ;
+        pg:group plug:group_midi
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 22 ;
+        lv2:symbol "sensitivity" ;
+        lv2:name "Sensitivity" ;
+        rdfs:comment "How easily a note is believed. Higher finds quiet notes sooner and makes more mistakes; lower misses more. 50% did best on the test recordings." ;
+        lv2:default 50 ;
+        lv2:minimum 0 ;
+        lv2:maximum 100 ;
+        units:unit units:pc ;
+        pg:group plug:group_midi
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 23 ;
+        lv2:symbol "map_view" ;
+        lv2:name "Map view" ;
+        rdfs:comment "What the map of the notes on the pedal looks like: a keyboard or the neck of a guitar. It changes nothing in the sound; it is kept with the pedalboard." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "Keys" ; rdf:value 0 ] , [ rdfs:label "Neck" ; rdf:value 1 ] ;
+        pg:group plug:group_voices
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 24 ;
+        lv2:symbol "lowest_note" ;
+        lv2:name "Lowest note" ;
+        rdfs:comment "The MIDI number of the lowest note of the range that is playing, found from the sound itself, 0 when there is none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 25 ;
+        lv2:symbol "note_1" ;
+        lv2:name "Detected note 1" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 26 ;
+        lv2:symbol "note_2" ;
+        lv2:name "Detected note 2" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 27 ;
+        lv2:symbol "note_3" ;
+        lv2:name "Detected note 3" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 28 ;
+        lv2:symbol "note_4" ;
+        lv2:name "Detected note 4" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 29 ;
+        lv2:symbol "note_5" ;
+        lv2:name "Detected note 5" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:OutputPort , lv2:ControlPort ;
+        lv2:index 30 ;
+        lv2:symbol "note_6" ;
+        lv2:name "Detected note 6" ;
+        rdfs:comment "The MIDI number of one of the notes of the range that the detector hears, from the lowest; 0 for none." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 127 ;
+        lv2:portProperty lv2:integer
+    ] .

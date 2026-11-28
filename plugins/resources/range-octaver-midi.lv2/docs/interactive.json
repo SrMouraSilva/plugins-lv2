@@ -1,0 +1,403 @@
+{
+ "areas": [
+  {
+   "id": "playing",
+   "view": "pedalboard",
+   "select": ".rom-playing",
+   "title": "Heard",
+   "kicker": "On the pedalboard",
+   "text": "The **notes of the range that are heard**, from the lowest. With Detect notes off it says **Lowest**. It only shows. (Nothing plays in this manual, so it stays at a dash.)",
+   "links": [
+    {
+     "label": "Note detection",
+     "href": "#note-detection"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "view": "pedalboard",
+   "select": ".rom-end[data-end]",
+   "title": "The ends of the range",
+   "chip": "From and To",
+   "kicker": "On the pedalboard",
+   "text": "**From** is the lowest note of the range and **To** the highest; both are included. Step them one note at a time."
+  },
+  {
+   "id": "views",
+   "view": "pedalboard",
+   "select": ".rom-view[data-view]",
+   "title": "Keys or Neck",
+   "kicker": "On the pedalboard",
+   "text": "How the map is drawn: every note as a **keyboard**, or the **neck of a guitar**. It changes nothing in the sound."
+  },
+  {
+   "id": "map",
+   "view": "pedalboard",
+   "select": ".rom-map",
+   "title": "Map of the notes",
+   "kicker": "On the pedalboard",
+   "text": "The notes, **amber inside the range**, white while they are heard. Tap or drag: the nearer end of the range follows."
+  },
+  {
+   "id": "knob",
+   "view": "pedalboard",
+   "select": ".rom-control",
+   "title": "Levels, tone and harmonics",
+   "chip": "Knobs",
+   "kicker": "On the pedalboard",
+   "text": "**Direct** is your own sound, **Range** the separated notes, **−2**, **−1** and **+1 oct** the octaves of the range, **Tone** darkens them and **Harm.** keeps more or less of the tone of each note. Drag up or down; tap twice to go back to the start.",
+   "links": [
+    {
+     "label": "The four outputs",
+     "href": "#the-four-outputs"
+    }
+   ]
+  },
+  {
+   "id": "lowest",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"lowest_only\"]",
+   "title": "Lowest only",
+   "kicker": "On the pedalboard",
+   "text": "Of the notes in the range, only the **lowest one playing** is taken, in the audio and in MIDI (Range)."
+  },
+  {
+   "id": "detect",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"detection\"]",
+   "title": "Detect notes",
+   "kicker": "On the pedalboard",
+   "text": "Listens for the notes to separate them better: their harmonics join them, and those of other notes are muted.",
+   "links": [
+    {
+     "label": "Note detection",
+     "href": "#note-detection"
+    }
+   ]
+  },
+  {
+   "id": "split",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"split\"]",
+   "title": "Split outputs",
+   "kicker": "On the pedalboard",
+   "text": "`Out` keeps only your direct sound; the octaves leave by **Octave Out**."
+  },
+  {
+   "id": "sends",
+   "view": "pedalboard",
+   "select": ".rom-sends",
+   "title": "MIDI notes",
+   "kicker": "On the pedalboard",
+   "text": "What **MIDI Out** sends: **Off**, the notes of the **Range**, or **All** that are heard.",
+   "links": [
+    {
+     "label": "MIDI",
+     "href": "#midi"
+    }
+   ]
+  },
+  {
+   "id": "transpose",
+   "view": "pedalboard",
+   "select": ".rom-transpose",
+   "title": "Transpose",
+   "kicker": "On the pedalboard",
+   "text": "Semitones added to the MIDI notes: **−12** plays a synth an octave below."
+  },
+  {
+   "id": "foot",
+   "view": "pedalboard",
+   "select": ".rom-stomp",
+   "title": "On",
+   "kicker": "On the pedalboard",
+   "text": "Lit, the effect works. It is MOD's own bypass: off, `Out` is your input, the other outputs are silent and the MIDI notes end."
+  },
+  {
+   "id": "out",
+   "view": "pedalboard",
+   "select": ".mod-output[mod-port-symbol=\"out\"]",
+   "title": "Out",
+   "kicker": "On the pedalboard",
+   "text": "Your direct sound, with the octaves unless **Split outputs** is on."
+  },
+  {
+   "id": "octave-out",
+   "view": "pedalboard",
+   "select": ".mod-output[mod-port-symbol=\"octave_out\"]",
+   "title": "Octave Out",
+   "kicker": "On the pedalboard",
+   "text": "The octaves of the range alone."
+  },
+  {
+   "id": "range-out",
+   "view": "pedalboard",
+   "select": ".mod-output[mod-port-symbol=\"range_out\"]",
+   "title": "Range Out",
+   "kicker": "On the pedalboard",
+   "text": "The **notes of the range alone**, at their own pitch."
+  },
+  {
+   "id": "midi-out",
+   "view": "pedalboard",
+   "select": ".mod-output[mod-port-symbol=\"midi_out\"]",
+   "title": "MIDI Out",
+   "kicker": "On the pedalboard",
+   "text": "The notes as MIDI, for a synthesizer."
+  },
+  {
+   "id": "s-close",
+   "view": "settings",
+   "select": ".roms-close",
+   "title": "Close",
+   "text": "Goes back to the pedalboard.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-nav",
+   "view": "settings",
+   "select": ".roms-nav",
+   "title": "Pages",
+   "text": "The page never scrolls up and down: what does not fit goes on another page to the right. The **arrows** and the **dots** change the page; on a touch screen you can also swipe.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-glance",
+   "view": "settings",
+   "select": ".roms-glance",
+   "title": "Range and Heard",
+   "text": "The range and the notes that are heard, on every page. It is only to look at.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-assign",
+   "view": "settings",
+   "select": ".roms-address",
+   "title": "Assign to a control",
+   "text": "The button with the three sliders opens MOD's dialog, to link the control beside it to a footswitch, a knob or a pedal.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-ends",
+   "view": "settings",
+   "select": ".roms-end-box",
+   "title": "The ends of the range",
+   "text": "**From** and **To**, one note at a time, each with its assignment button.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-map",
+   "view": "settings",
+   "select": ".roms-map",
+   "title": "Map of the notes",
+   "text": "Tap or drag: the nearer end of the range follows. The notes that are heard light up in white.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-views",
+   "view": "settings",
+   "select": ".roms-options .roms-segments",
+   "title": "Keys or Neck",
+   "text": "How the map is drawn. It changes nothing in the sound.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-options",
+   "view": "settings",
+   "select": ".roms-pill",
+   "title": "Switches",
+   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Split outputs** keeps the octaves off `Out`.",
+   "kicker": "Settings page",
+   "links": [
+    {
+     "label": "Note detection",
+     "href": "#note-detection"
+    }
+   ]
+  },
+  {
+   "id": "s-control",
+   "view": "settings",
+   "select": ".roms-control",
+   "title": "Levels and settings",
+   "text": "Drag the slider; its value is at the right of its name. **Direct** and **Range Out** set what leaves by those jacks, **Harmonics** how much of the tone of each note is kept, the octaves and their **Tone** the voices, **Velocity** and **Sensitivity** the MIDI notes.",
+   "kicker": "Settings page"
+  },
+  {
+   "id": "s-field",
+   "view": "settings",
+   "select": ".roms-field",
+   "title": "MIDI",
+   "text": "What is sent (**Off**, the **Range** or **All**), **Transpose** in semitones and the **Channel**.",
+   "kicker": "Settings page",
+   "links": [
+    {
+     "label": "MIDI",
+     "href": "#midi"
+    }
+   ]
+  },
+  {
+   "id": "s-presets",
+   "view": "settings",
+   "select": ".mod-presets",
+   "title": "Saved presets",
+   "text": "The factory presets and your own: tap one to load it; the buttons save, rename and delete yours.",
+   "kicker": "Settings page"
+  }
+ ],
+ "tours": [
+  {
+   "id": "separate",
+   "title": "Take the low strings on their own",
+   "summary": "Set the range and use Range Out.",
+   "steps": [
+    {
+     "view": "pedalboard",
+     "title": "Raise the lowest note",
+     "do": [
+      {
+       "tap": ".rom-end[data-end=\"range_low\"] .rom-step[data-step=\"1\"]",
+       "times": 17
+      }
+     ],
+     "text": "Step **From** up to **E2**, the lowest string of a guitar."
+    },
+    {
+     "title": "The highest note",
+     "ring": ".rom-end[data-end=\"range_high\"]",
+     "text": "**To** is at **B2**: the range is E2 to B2, the low notes."
+    },
+    {
+     "title": "Its own jack",
+     "ring": ".mod-output[mod-port-symbol=\"range_out\"]",
+     "text": "Connect **Range Out** to a bass amp: those notes alone leave by it."
+    },
+    {
+     "title": "Split the octaves too",
+     "do": [
+      {
+       "tap": ".rom-chip[data-symbol=\"split\"]"
+      }
+     ],
+     "text": "Turn on **Split outputs**: `Out` keeps your direct sound only."
+    }
+   ]
+  },
+  {
+   "id": "synth",
+   "title": "A MIDI bass under your guitar",
+   "summary": "Send the range an octave down.",
+   "steps": [
+    {
+     "view": "pedalboard",
+     "title": "Only the range",
+     "ring": ".rom-sends",
+     "text": "**MIDI** is on **Range**: only the notes of the range are sent."
+    },
+    {
+     "title": "An octave below",
+     "do": [
+      {
+       "tap": ".rom-shift[data-step=\"-1\"]",
+       "times": 12
+      }
+     ],
+     "text": "Step **Transpose** down to **−12**."
+    },
+    {
+     "title": "One note per chord",
+     "do": [
+      {
+       "tap": ".rom-chip[data-symbol=\"lowest_only\"]"
+      }
+     ],
+     "text": "Turn on **Lowest only**: one note at a time reaches the synth."
+    },
+    {
+     "title": "Connect the synth",
+     "ring": ".mod-output[mod-port-symbol=\"midi_out\"]",
+     "text": "Connect **MIDI Out** to a synthesizer plugin."
+    }
+   ]
+  },
+  {
+   "id": "neck",
+   "title": "Set the range on a guitar neck",
+   "summary": "Tap the frets.",
+   "steps": [
+    {
+     "view": "pedalboard",
+     "title": "Switch to the neck",
+     "do": [
+      {
+       "tap": ".rom-view[data-view=\"1\"]"
+      }
+     ],
+     "text": "Tap **Neck**. The strings are drawn with the thin **e** on top."
+    },
+    {
+     "title": "The highest note",
+     "do": [
+      {
+       "tap": ".rom-position[data-string=\"4\"][data-fret=\"5\"]"
+      }
+     ],
+     "text": "Tap the **5th fret of the D string**: the nearer end, **To**, moves up to that G."
+    },
+    {
+     "title": "The lowest note",
+     "do": [
+      {
+       "tap": ".rom-position[data-string=\"6\"][data-fret=\"0\"]"
+      }
+     ],
+     "text": "Tap the **open low E**: **From** comes up to E2."
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "title": "Set up MIDI on the settings page",
+   "summary": "Channel, velocity and sensitivity are only there.",
+   "steps": [
+    {
+     "view": "settings",
+     "title": "The settings page",
+     "ring": ".roms-nav",
+     "text": "On the device, open it with the gear above the plugin. Its pages are changed with the arrows."
+    },
+    {
+     "title": "What is sent",
+     "do": [
+      {
+       "tap": ".rom-send[data-notes=\"2\"]"
+      }
+     ],
+     "text": "Tap **All**: every note that is heard is sent, not only those of the range."
+    },
+    {
+     "title": "The channel",
+     "do": [
+      {
+       "tap": ".roms-channel-step[data-step=\"1\"]",
+       "times": 1
+      }
+     ],
+     "text": "Step **Channel** to the one your synthesizer listens on."
+    },
+    {
+     "title": "How hard",
+     "ring": ".roms-control[data-control=\"midi_velocity\"]",
+     "text": "**Velocity** at the start of the slider follows how hard you play; anywhere else every note has that value."
+    },
+    {
+     "title": "Too many notes?",
+     "ring": ".roms-control[data-control=\"sensitivity\"]",
+     "text": "Lower **Sensitivity** to hear fewer wrong notes; raise it to catch quiet ones."
+    }
+   ]
+  }
+ ]
+}

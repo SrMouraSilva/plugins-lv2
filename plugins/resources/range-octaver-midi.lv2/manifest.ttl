@@ -1,0 +1,45 @@
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi>
+    a lv2:Plugin , lv2:PitchPlugin ;
+    lv2:binary <range-octaver-midi.so> ;
+    rdfs:seeAlso <range-octaver-midi.ttl> ,
+                 <modgui.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-bass-under-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Bass under the chords" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-separate-low-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Low strings to their own amp" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-bass-amp-split>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Octave to a bass amp" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-bass>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "MIDI bass synth" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-all>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Every note to MIDI" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-lowest-note>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Lowest note of the chord" ;
+    rdfs:seeAlso <presets.ttl> .

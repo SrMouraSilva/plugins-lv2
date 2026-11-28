@@ -1,0 +1,237 @@
+<div class="roms" mod-role="range-octaver-midi-settings" data-view="keys">
+  <div class="roms-shell">
+    <div class="roms-screen">
+      <div class="roms-bar">
+        <div class="roms-title">
+          <span class="roms-logo" aria-hidden="true"></span>
+          <div class="roms-name" role="heading" aria-level="1">Range Octaver <em>MIDI</em></div>
+        </div>
+
+        <!-- What is going on, whatever the page: read-only, so flat, with a rule at its side -->
+        <div class="roms-glance">
+          <div class="roms-now"><small>Range</small><span class="roms-range-text">B0 &ndash; B2</span></div>
+          <div class="roms-now"><small class="rom-playing-label">Heard</small><output class="rom-note">&ndash;</output></div>
+        </div>
+
+        <!-- The page being shown: always visible, whatever the input device (a swipe also changes it) -->
+        <nav class="roms-nav" aria-label="Pages">
+          <button type="button" class="roms-page-step roms-prev" aria-label="Previous page" title="Previous page">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="roms-dots" aria-hidden="true"></div>
+          <button type="button" class="roms-page-step roms-next" aria-label="Next page" title="Next page">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <span class="roms-sr roms-page-status" aria-live="polite"></span>
+        </nav>
+
+        <button type="button" class="js-close roms-close">Close</button>
+      </div>
+
+      <!-- Never scrolls vertically. The script (layoutSettings) spreads the panels below over as many pages as the screen
+           needs, and puts them back here whenever the size changes -->
+      <main class="roms-pager"></main>
+
+      <div class="roms-stock" hidden>
+        <!-- The range: its ends, the map, and the options that go with the notes -->
+        <section class="roms-panel" data-panel="range">
+          <div class="roms-panel-head">
+            <span class="roms-eyebrow">Notes</span>
+            <h2>The range</h2>
+            <p>Tap or drag on the map: the nearer end follows. The notes that are heard light up.</p>
+          </div>
+
+          <div class="rom-ends roms-ends">
+            <div class="roms-end-box">
+              <div class="rom-end" data-end="range_low">
+                <span class="rom-label">From</span>
+                <button type="button" class="rom-step" data-step="-1" aria-label="Lowest note of the range: one down">&minus;</button>
+                <output class="rom-end-note">B0</output>
+                <button type="button" class="rom-step" data-step="1" aria-label="Lowest note of the range: one up">+</button>
+              </div>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="range_low" title="Assign the lowest note of the range to a hardware control (a knob)" aria-label="Assign the lowest note of the range to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-end-box">
+              <div class="rom-end" data-end="range_high">
+                <span class="rom-label">To</span>
+                <button type="button" class="rom-step" data-step="-1" aria-label="Highest note of the range: one down">&minus;</button>
+                <output class="rom-end-note">B2</output>
+                <button type="button" class="rom-step" data-step="1" aria-label="Highest note of the range: one up">+</button>
+              </div>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="range_high" title="Assign the highest note of the range to a hardware control (a knob)" aria-label="Assign the highest note of the range to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+
+          <button type="button" class="rom-map roms-map" aria-label="Map of the notes: tap or drag to move the nearer end of the range">
+            <span class="rom-keys" aria-hidden="true"></span>
+            <span class="rom-marks" aria-hidden="true"></span>
+            <span class="rom-neck" aria-hidden="true"></span>
+            <span class="rom-frets" aria-hidden="true"></span>
+          </button>
+
+          <div class="roms-options">
+            <div class="roms-segments" role="radiogroup" aria-label="View of the notes">
+              <button type="button" class="rom-view roms-segment" role="radio" aria-checked="true" data-view="0">Keys</button>
+              <button type="button" class="rom-view roms-segment" role="radio" aria-checked="false" data-view="1">Neck</button>
+            </div>
+            <div class="roms-pill">
+              <button type="button" class="rom-chip roms-chip" data-symbol="lowest_only" aria-pressed="false">Lowest only</button>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="lowest_only" title="Assign Lowest note only to a hardware control (a footswitch)" aria-label="Assign Lowest note only to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-pill">
+              <button type="button" class="rom-chip roms-chip" data-symbol="detection" aria-pressed="true">Detect notes</button>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="detection" title="Assign Note detection to a hardware control (a footswitch)" aria-label="Assign Note detection to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- What leaves by Out and by Range Out -->
+        <section class="roms-panel" data-panel="mix">
+          <div class="roms-panel-head">
+            <span class="roms-eyebrow">Outputs</span>
+            <h2>Your sound and the range</h2>
+          </div>
+          <div class="roms-controls">
+            <div class="roms-control" data-control="direct_level">
+              <div class="roms-control-head"><span>Direct</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="direct_level" aria-label="Direct level" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="direct_level" title="Assign Direct level to a hardware control (a knob or an expression pedal)" aria-label="Assign Direct level to a hardware control (a knob or an expression pedal)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control" data-control="range_level">
+              <div class="roms-control-head"><span>Range Out</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="range_level" aria-label="Range Out level" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="range_level" title="Assign Range Out level to a hardware control (a knob or an expression pedal)" aria-label="Assign Range Out level to a hardware control (a knob or an expression pedal)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control needs-notes" data-control="harmonics">
+              <div class="roms-control-head"><span>Harmonics</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="harmonics" aria-label="Harmonics of the notes of the range" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="harmonics" title="Assign Harmonics to a hardware control (a knob)" aria-label="Assign Harmonics to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-pill roms-split">
+              <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false">Split outputs</button>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="roms-panel" data-panel="octaves">
+          <div class="roms-panel-head">
+            <span class="roms-eyebrow">Voices</span>
+            <h2>Octaves of the range</h2>
+          </div>
+          <div class="roms-controls">
+            <div class="roms-control" data-control="down2_level">
+              <div class="roms-control-head"><span>&minus;2 octaves</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="down2_level" aria-label="Two octaves down level" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="down2_level" title="Assign the voice two octaves down to a hardware control" aria-label="Assign the voice two octaves down to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control" data-control="down1_level">
+              <div class="roms-control-head"><span>&minus;1 octave</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="down1_level" aria-label="One octave down level" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="down1_level" title="Assign the voice one octave down to a hardware control" aria-label="Assign the voice one octave down to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control" data-control="up1_level">
+              <div class="roms-control-head"><span>+1 octave</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="up1_level" aria-label="One octave up level" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="up1_level" title="Assign the voice one octave up to a hardware control" aria-label="Assign the voice one octave up to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control" data-control="tone">
+              <div class="roms-control-head"><span>Tone</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="tone" aria-label="Tone of the octaves" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="tone" title="Assign Tone to a hardware control (a knob or an expression pedal)" aria-label="Assign Tone to a hardware control (a knob or an expression pedal)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="roms-panel" data-panel="midi">
+          <div class="roms-panel-head">
+            <span class="roms-eyebrow">MIDI Out</span>
+            <h2>Notes for a synth</h2>
+            <p>Notes leave some tens of milliseconds after you pick them.</p>
+          </div>
+          <div class="roms-controls">
+            <div class="roms-field roms-sends-field">
+              <span class="roms-field-name">Send</span>
+              <div class="roms-segments" role="radiogroup" aria-label="Notes sent as MIDI">
+                <button type="button" class="rom-send roms-segment" role="radio" aria-checked="false" data-notes="0">Off</button>
+                <button type="button" class="rom-send roms-segment" role="radio" aria-checked="true" data-notes="1">Range</button>
+                <button type="button" class="rom-send roms-segment" role="radio" aria-checked="false" data-notes="2">All</button>
+              </div>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="midi_notes" title="Assign MIDI notes to a hardware control (a footswitch)" aria-label="Assign MIDI notes to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-field">
+              <span class="roms-field-name">Transpose</span>
+              <div class="roms-stepper">
+                <button type="button" class="rom-shift roms-button" data-step="-1" aria-label="MIDI one semitone down">&minus;</button>
+                <output class="rom-semitones" aria-label="Semitones added to the MIDI notes">0</output>
+                <button type="button" class="rom-shift roms-button" data-step="1" aria-label="MIDI one semitone up">+</button>
+              </div>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="midi_transpose" title="Assign MIDI transpose to a hardware control" aria-label="Assign MIDI transpose to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-field">
+              <span class="roms-field-name">Channel</span>
+              <div class="roms-stepper">
+                <button type="button" class="roms-channel-step roms-button" data-step="-1" aria-label="MIDI channel one down">&minus;</button>
+                <output class="roms-channel" aria-label="MIDI channel">1</output>
+                <button type="button" class="roms-channel-step roms-button" data-step="1" aria-label="MIDI channel one up">+</button>
+              </div>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="midi_channel" title="Assign MIDI channel to a hardware control" aria-label="Assign MIDI channel to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control" data-control="midi_velocity">
+              <div class="roms-control-head"><span>Velocity</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="midi_velocity" aria-label="MIDI velocity: at the minimum it follows how hard you play" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="midi_velocity" title="Assign MIDI velocity to a hardware control" aria-label="Assign MIDI velocity to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-control needs-notes-or-midi" data-control="sensitivity">
+              <div class="roms-control-head"><span>Sensitivity</span><output></output></div>
+              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="sensitivity" aria-label="Sensitivity of the note detection" />
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="sensitivity" title="Assign Sensitivity to a hardware control" aria-label="Assign Sensitivity to a hardware control"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              <div class="roms-ends-text"><small>fewer wrong notes</small><small>finds quiet notes</small></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="roms-panel roms-presets-panel" data-panel="presets">
+          <div class="roms-panel-head">
+            <h2>Saved presets</h2>
+          </div>
+
+          <!-- PRESET LIST: same markup as the generic settings page, so MOD UI keeps wiring it up -->
+          <div class="mod-enumerated mod-presets">
+            <span class="mod-enumerated-title">
+              <form>
+                <span>
+                  <label><input type="radio" name="preset_type" autocomplete="off" class="radio-preset radio-preset-factory" value="factory" checked="checked"> Factory</label>
+                </span>
+                <span>
+                  <label><input type="radio" name="preset_type" autocomplete="off" class="radio-preset radio-preset-user" value="user"> User</label>
+                </span>
+              </form>
+            </span>
+            <div class="mod-enumerated-list mod-preset-factory" mod-widget="custom-select">
+              {{#presets.factory}}
+              <div mod-role="enumeration-option" mod-uri="{{uri}}">{{label}}</div>
+              {{/presets.factory}}
+            </div>
+            <div class="mod-enumerated-list mod-preset-user mod-hidden" mod-widget="custom-select">
+              {{#presets.user}}
+              <div mod-role="enumeration-option" mod-uri="{{uri}}" mod-path="{{path}}">{{label}}</div>
+              {{/presets.user}}
+            </div>
+            <footer>
+              <button class="btn btn-xs btn-primary preset-btn-save disabled" title="Save"></button>
+              <button class="btn btn-xs btn-primary preset-btn-save-as" title="Save as"></button>
+              <button class="btn btn-xs btn-primary preset-btn-rename disabled" title="Rename"></button>
+              <button class="btn btn-xs btn-primary preset-btn-delete disabled" title="Delete"></button>
+              <button class="btn btn-xs btn-primary preset-btn-assign-sel disabled mod-hidden">Assign selected</button>
+              <span class="assign-all">
+                <button class="btn btn-xs btn-primary preset-btn-assign-all" mod-role="presets-address">Assign all</button>
+              </span>
+            </footer>
+          </div>
+          <!-- END PRESET LIST -->
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

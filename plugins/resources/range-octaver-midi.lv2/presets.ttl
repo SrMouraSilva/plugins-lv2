@@ -1,0 +1,143 @@
+# Factory presets: each one lists every control port (but the bypass and the map view)
+
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-bass-under-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Bass under the chords" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 23 ] ,
+        [ lv2:symbol "range_high" ; pset:value 47 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-separate-low-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Low strings to their own amp" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 40 ] ,
+        [ lv2:symbol "range_high" ; pset:value 47 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-bass-amp-split>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Octave to a bass amp" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 40 ] ,
+        [ lv2:symbol "range_high" ; pset:value 52 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value -60 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 1200 ] ,
+        [ lv2:symbol "split" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-bass>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "MIDI bass synth" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 40 ] ,
+        [ lv2:symbol "range_high" ; pset:value 52 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value -12 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-all>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Every note to MIDI" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 40 ] ,
+        [ lv2:symbol "range_high" ; pset:value 88 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 0 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 2 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+
+<http://srmourasilva.github.io/plugins/range-octaver-midi#preset-lowest-note>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/range-octaver-midi> ;
+    rdfs:label "Lowest note of the chord" ;
+    lv2:port
+        [ lv2:symbol "range_low" ; pset:value 40 ] ,
+        [ lv2:symbol "range_high" ; pset:value 59 ] ,
+        [ lv2:symbol "lowest_only" ; pset:value 1 ] ,
+        [ lv2:symbol "detection" ; pset:value 1 ] ,
+        [ lv2:symbol "harmonics" ; pset:value 100 ] ,
+        [ lv2:symbol "direct_level" ; pset:value 0 ] ,
+        [ lv2:symbol "range_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down1_level" ; pset:value 0 ] ,
+        [ lv2:symbol "down2_level" ; pset:value -60 ] ,
+        [ lv2:symbol "up1_level" ; pset:value -60 ] ,
+        [ lv2:symbol "tone" ; pset:value 4000 ] ,
+        [ lv2:symbol "split" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_notes" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
+        [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
+        [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
