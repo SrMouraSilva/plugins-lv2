@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 LV2 utility plugins for MOD devices (MOD Dwarf first; Duo and Duo X must keep working). Plugins: **Gossiper**,
-**Tetr4 Switch**, **Hept7 Switch**, **Kill Switch**, **Range Octaver** and **Terrarium Poly Octave**, which is only an
-LV2 port of someone else's project. Code, comments, commits and docs are in English.
+**Tetr4 Switch**, **Hept7 Switch**, **Kill Switch**, **Range Octaver**, **Terrarium Poly Octave**, which is only an
+LV2 port of someone else's project, and **Mod Terrarium Poly Octave**, that project's effect rewritten for the MOD units. Code, comments, commits and docs are in English.
 
 ## Layout
 
@@ -14,6 +14,7 @@ tools/modgui-preview/        browser preview of any plugin's modgui (no device n
 tools/hmi-preview/           pictures of the display widgets on the Dwarf and the Duo X (real plugins in a tiny host); see "Display widgets"
 plugins/external/            git submodules (terrarium-poly-octave): `make -C plugins submodules`, once; never edit them here
 tools/octaver-test/          Range Octaver: design notes, automated tests on real recordings, listening comparison; the port's tests
+tools/midi-test/             Range Octaver MIDI: design and comparison with basic-pitch, training, measurements, tests, listening page
 docs/plans/                  work agreed for later (guitarmidi-analysis.md: do not start it without the permission it asks for)
 tools/media/                 animations (animated WebP + GIF) and alternative thumbnails (from the preview); see "Animations and alternative thumbnails"
 tools/manual/                builds modgui/manual.html from docs/manual.md; see "HTML manuals" (tools/manual/interactive/: the plugin inside the manual)
@@ -71,18 +72,32 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   schult/terrarium-poly-octave. The face of the pedal shows the title and, as its brand, only the original author (no "port" line: the user's
   choice). Its URI is `urn:terrarium-poly-octave:lv2-port`. Anything that changes
   the sound (the planned low latency mode) is separate, off by default and says so. It is compiled as C++14 for GCC 7 (Dwarf, Duo X) with
-  stand-ins in `compat/`, **without** `-ffast-math`, and is **left out on the MOD Duo** (GCC 4.9: `TERRARIUM_SUPPORTED` in the Makefile,
-  `BR2_TOOLCHAIN_GCC_AT_LEAST_5` in the `.mk`, a skip in `release.yml`). Test: `tools/octaver-test/test_terrarium_port.py`.
+  stand-ins in `compat/`, **without** `-ffast-math`. For the GCC 4.9 of the MOD Duo, `compat/old-compiler.sh` makes copies of three headers
+  at build time with the same arithmetic (it fails if the project changed under it). Test: `tools/octaver-test/test_terrarium_port.py`.
+* **Mod Terrarium Poly Octave** is `src/mod-terrarium-poly-octave.c` (ports, mix, change of mode) and `src/mod-terrarium/mt-dsp.c` (the
+  processing, C99 with GCC vector extensions so that the Duo builds it; no submodule). Its port `mode` is *Less CPU* (the sound of the
+  project, which the tests hold it to), *Less latency* and *Less CPU + less latency*: the tunings are in `mt_tuning`, chosen by
+  measurement (`mt-dsp.md`). After any change run `python3 tools/octaver-test/test_mod_terrarium.py` (build it and the port first). It
+  shares the port's display widget file (`src/hmi/terrarium-poly-octave-widgets.c`): change it and both change. It has a custom settings
+  page (voices, mode, saved presets): a control added to the icon goes there too.
 * **A binary that passes on a computer may fail on a unit.** With `-ffast-math` GCC flushes denormals to zero on ARM, which turned Range
   Octaver's output into NaN on the Dwarf only. Before releasing a change of either octaver, build for the Dwarf and run
-  `tools/octaver-test/test_dwarf_binaries.sh <folder with the two bundles>`.
+  `tools/octaver-test/test_dwarf_binaries.sh <folder with the three bundles>`.
 * **Range Octaver** is `src/range-octaver.c` (ports and mixing) and `src/octaver/octaver-dsp.c` (the processing, no LV2). After any change to
   either, run `python3 tools/octaver-test/test_range_octaver.py` (build first; `fetch_audio.py` once for the real recordings) and keep its limits
   honest: a change that only passes with looser limits is a regression to explain. How it works and why:
   `tools/octaver-test/README.md`. The values of `OctaverTuning` were chosen by measurement; repeat the measurement to change one, and update the
   tables of that README and the manual. The knob limits and defaults are repeated in the modgui script (`KNOBS`, `RANGE_DEFAULTS`) and in
-  `tools/octaver-test/octaver.py` (`DEFAULTS`). Never compile it with a different float model without running the tests. It has no custom settings
-  page on purpose (few controls) and no display widget.
+  `tools/octaver-test/octaver.py` (`DEFAULTS`). Never compile it with a different float model without running the tests. It has a custom settings
+  page (asked for by the user): the pedal and the page share the parts that look alike (same classes), and the knobs of the pedal are grouped
+  in frames as the panels of the page.
+* **Range Octaver MIDI** (`src/range-octaver-midi.c`, `src/midi-octaver/`) uses the filter bank of Range Octaver, told which notes sound by a
+  small causal network. Rules: the sound never waits for the detector, which runs in the LV2 worker (inline only in a host without one); the
+  note list in `OctaverSettings` is optional and **without it Range Octaver's output is bit for bit as before** (compare without `-ffast-math`
+  after a change); `weights.h` is written by `tools/midi-test/export.py`, never by hand, and the thresholds of `engine.c` are the ones
+  `evaluate.py tune` chose for that model. Features come from the same C code in training and in the plugin: changing `features.c` means
+  training again. basic-pitch is only measured against (no code or weights of it). After a change run
+  `python3 tools/midi-test/test_range_octaver_midi.py` and, for the notes or the model, `evaluate.py` (its README).
 
 * **Kill Switch is one standalone file** (`src/kill-switch.c`, only LV2's core header; its display widget is apart, in `src/hmi/kill-switch-widgets.c`, which only needs the headers of `src/hmi/` that every plugin shares, and draws the endings with the plugin's own `ending_gate`, handed to it).
   It is stereo: a row of steps for each side, plus *endings*, one-shot effects that are functions of the time since the effect was switched on
@@ -189,7 +204,7 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   `text/plain`: the device serves them like that, and `application/javascript` makes jQuery run them).
   An overlay drawn over those controls (an announcement, a tooltip) then needs a higher one still, with `pointer-events: none`.
 * The icon must not rely on MOD UI's film/knob widgets; draw it yourself. Outputs are laid out by MOD UI
-  (`.mod-pedal-output`, 56 px per jack): with many outputs use a CSS grid with several columns.
+  (`.mod-pedal-output`: 56 px per jack and 13 px under it, so labels drawn beside them are 69 px apart): with many outputs use a CSS grid with several columns.
 * **A custom settings page** (`modgui:settingsTemplate`; the full guide is `docs/custom-settings-pages.md`, read it first): root absolutely positioned over the whole window, a
   `.js-close` button (the window closes with it), the assignment buttons as `[mod-role=input-control-address]` with
   `mod-port-symbol` (MOD UI adds the `addressed` class), and the saved-presets block copied from MOD UI's

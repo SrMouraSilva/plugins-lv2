@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver terrarium-poly-octave
+  PLUGINS: gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi terrarium-poly-octave mod-terrarium-poly-octave
 
 jobs:
   version:
@@ -101,8 +101,6 @@ jobs:
         run: |
           mkdir -p dist
           for plugin in $PLUGINS; do
-            # the compiler of the MOD Duo is too old for the Terrarium port (see plugins/Makefile)
-            if [ "$plugin" = terrarium-poly-octave ] && [ "${{ matrix.device }}" = duo ]; then continue; fi
             test -f "out/$plugin.lv2/$plugin.so"
             tar -czf "dist/$plugin-${{ matrix.device }}.lv2.tar.gz" -C out "$plugin.lv2"
           done
@@ -252,7 +250,7 @@ jobs:
 
           cat > notes.md <<NOTES
           Bundles for **MOD Duo**, **MOD Duo X** and **MOD Dwarf**
-          (\`<plugin>-duo\`, \`<plugin>-duo-x\` and \`<plugin>-dwarf\`). The Terrarium port has no MOD Duo build.
+          (\`<plugin>-duo\`, \`<plugin>-duo-x\` and \`<plugin>-dwarf\`).
 
           | | |
           |---|---|

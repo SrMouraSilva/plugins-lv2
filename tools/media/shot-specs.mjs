@@ -61,10 +61,60 @@ const KILL_PINS = [['.ks-mono'], ['.ks-open'], ['.ks-pattern-name', 1, 0], ['.ks
 const RO_PLAYING = `send({ type: 'change', symbol: 'lowest_note', value: 43 })`;
 const ro = (symbol, value) => `send({ type: 'change', symbol: '${symbol}', value: ${value} })`;
 const RO_PINS = [['.ro-playing', 1, 0], ['.ro-end[data-end="range_low"]', 0, 0], ['.ro-end[data-end="range_high"]', 1, 0], ['.ro-map', 1, 1],
-  ['.ro-control:nth-child(1) .ro-knob'], ['.ro-control:nth-child(2) .ro-knob'], ['.ro-control:nth-child(5) .ro-knob'], ['.ro-chip[data-symbol="lowest_only"]'],
+  ['.ro-knob[data-symbol="direct_level"]'], ['.ro-knob[data-symbol="down2_level"]'], ['.ro-knob[data-symbol="tone"]'], ['.ro-chip[data-symbol="lowest_only"]'],
   ['.ro-chip[data-symbol="mode"]'], ['.ro-chip[data-symbol="split"]'], ['.ro-foot', .9, .1], ['.mod-input', .9, 1.4], ['.mod-output', .35, 1.4], ['.mod-output:last-child', .35, 1.4], ['.ro-views', 1, 0]];
 
+// Range Octaver MIDI: two notes of the range being heard
+const ROM_PLAYING = [`send({ type: 'change', symbol: 'range_low', value: 40 })`, `send({ type: 'change', symbol: 'range_high', value: 52 })`,
+  `send({ type: 'change', symbol: 'note_1', value: 40 })`, `send({ type: 'change', symbol: 'note_2', value: 47 })`];
+const ROM_PINS = [['.rom-playing', 1, 0], ['.rom-end[data-end="range_low"]', 0, 0], ['.rom-end[data-end="range_high"]', 1, 0], ['.rom-map', 1, 1],
+  ['.rom-knob[data-symbol="direct_level"]'], ['.rom-knob[data-symbol="range_level"]'], ['.rom-knob[data-symbol="harmonics"]'],
+  ['.rom-chip[data-symbol="detection"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1], ['.mod-input', .9, 1.4],
+  ['.mod-output:nth-child(3)', .35, 1.4], ['.mod-output:last-child', .35, 1.4]];
+
 export const shots = {
+  'range-octaver-midi': [
+    ...store('.range-octaver-midi', 'jacks=1', ROM_PLAYING),
+    // The cover of the manual (2x)
+    alone('panel.webp', '.range-octaver-midi', { margin: 0, scale: 2, query: 'jacks=1', setup: ROM_PLAYING, pins: ROM_PINS }),
+    // Quick start: the two ends of the range
+    icon('step-range.webp', '.range-octaver-midi', {
+      setup: ROM_PLAYING, highlight: ['.rom-ends', '.rom-map'], finger: '.rom-end[data-end="range_high"] .rom-step[data-step="1"]',
+    }),
+    // The settings page, on a laptop and on a phone
+    window_('settings.webp', 1440, 800, { setup: ROM_PLAYING }),
+    phone('settings-phone.webp', 760, { setup: ROM_PLAYING }),
+    // The separated notes on their own output
+    icon('step-range-out.webp', '.range-octaver-midi', {
+      query: 'jacks=1', setup: ROM_PLAYING, highlight: ['.rom-group-sound'], finger: '.rom-knob[data-symbol="range_level"]',
+    }),
+    // Note detection
+    icon('step-detect.webp', '.range-octaver-midi', {
+      setup: ROM_PLAYING, highlight: ['.rom-chip[data-symbol="detection"]'], finger: '.rom-chip[data-symbol="detection"]',
+    }),
+    // MIDI
+    icon('step-midi.webp', '.range-octaver-midi', {
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'midi_transpose', value: -12 })`], highlight: ['.rom-midi'],
+      finger: '.rom-shift[data-step="-1"]',
+    }),
+  ],
+
+  'mod-terrarium-poly-octave': [
+    ...store('.mtpo', 'jacks=1'),
+    alone('panel.webp', '.mtpo', { margin: 0, scale: 2, query: 'jacks=1' }),
+    icon('step-voices.webp', '.mtpo', {
+      setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`], highlight: ['.mtpo-knobs'],
+      finger: '.mtpo-control:nth-child(2) .mtpo-knob',
+    }),
+    icon('step-mode.webp', '.mtpo', {
+      setup: [`send({ type: 'change', symbol: 'mode', value: 1 })`], highlight: ['.mtpo-mode'],
+      finger: '.mtpo-choice[data-mode="1"]',
+    }),
+    // The settings page, on a laptop and on a phone
+    window_('settings.webp', 1440, 800, { setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`] }),
+    phone('settings-phone.webp', 760, { setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`] }),
+  ],
+
   'terrarium-poly-octave': [
     ...store('.tpo', 'jacks=1'),
     alone('panel.webp', '.tpo', { margin: 0, scale: 2, query: 'jacks=1' }),
@@ -78,6 +128,9 @@ export const shots = {
     ...store('.range-octaver', 'jacks=1', [RO_PLAYING]),
     // The cover of the manual (2x)
     alone('panel.webp', '.range-octaver', { margin: 0, scale: 2, query: 'jacks=1', setup: [RO_PLAYING], pins: RO_PINS }),
+    // The settings page, on a laptop and on a phone
+    window_('settings.webp', 1440, 800, { setup: [RO_PLAYING] }),
+    phone('settings-phone.webp', 760, { setup: [RO_PLAYING] }),
     // Quick start: the two ends of the range
     icon('step-range.webp', '.range-octaver', {
       setup: [RO_PLAYING, ro('range_low', 40), ro('range_high', 47)], highlight: ['.ro-ends', '.ro-map'],
@@ -91,7 +144,7 @@ export const shots = {
     // The levels of the voices
     icon('step-levels.webp', '.range-octaver', {
       setup: [ro('direct_level', -3), ro('down1_level', 0), ro('down2_level', -9)], highlight: ['.ro-knobs'],
-      finger: '.ro-control:nth-child(3) .ro-knob',
+      finger: '.ro-knob[data-symbol="down1_level"]',
     }),
     // Lowest note only
     icon('step-lowest.webp', '.range-octaver', {

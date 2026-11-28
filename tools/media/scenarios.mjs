@@ -66,7 +66,59 @@ async function turnKnob(ctx, selector, pixels) {
   await finger(y - pixels, false); await ctx.sleep(220);
 }
 
+// Drags the finger along a slider, from where its thumb is to a share of its width, with real mouse events
+async function slideTo(ctx, selector, share) {
+  const { from, to, y } = await ctx.eval(`(() => { const s = document.querySelector('${selector}'), r = s.getBoundingClientRect(), at = (s.value - s.min) / (s.max - s.min); const x = (v) => r.left + 15 + (r.width - 30) * v; return { from: x(at), to: x(${share}), y: r.top + r.height / 2 }; })()`);
+  const finger = (x, down) => ctx.eval(`(() => { const f = document.getElementById('__finger'); f.style.transition = '${down ? 'none' : 'left .3s ease, top .3s ease, opacity .25s, transform .12s'}'; f.style.left = '${x}px'; f.style.top = '${y}px'; f.classList.add('shown'); f.classList.toggle('down', ${down}); })()`);
+  const mouse = (type, x) => ctx.page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await finger(from, false); await ctx.sleep(380);
+  await finger(from, true); await mouse('mousePressed', from);
+  for (let i = 1; i <= 12; i++) { const x = from + (to - from) * i / 12; await mouse('mouseMoved', x); await finger(x, true); await ctx.sleep(45); }
+  await mouse('mouseReleased', to);
+  await finger(to, false); await ctx.sleep(220);
+}
+
 export const scenarios = {
+  'mod-terrarium-poly-octave': {
+    // A voice two octaves down comes in with its knob, then each of the three modes, and back to the start
+    demo: pedalboard('mod-terrarium-poly-octave', '.mtpo', true, async (ctx) => {
+      const knob = (symbol) => `.mtpo-knob[data-symbol="${symbol}"]`;
+      const mode = (value) => `.mtpo-choice[data-mode="${value}"]`;
+      await ctx.sleep(600);
+      await turnKnob(ctx, knob('down2'), 80);
+      await ctx.sleep(600);
+      await turnKnob(ctx, knob('up1'), 70);
+      await ctx.sleep(600);
+      await ctx.tap(mode(1));
+      await ctx.sleep(800);
+      await ctx.tap(mode(2));
+      await ctx.sleep(800);
+      await ctx.tap(mode(0));
+      await ctx.sleep(700);
+      await turnKnob(ctx, knob('up1'), -170);
+      await turnKnob(ctx, knob('down2'), -170);
+      await ctx.sleep(500);
+    }),
+
+    // The settings page: a voice set with its slider, the pages with the arrows, a mode chosen and assigned
+    settings: settings('mod-terrarium-poly-octave', async (ctx) => {
+      await ctx.sleep(900);
+      await slideTo(ctx, '.mtpos-slider[data-symbol="down2"]', 0.5);
+      await ctx.sleep(700);
+      await ctx.tap('.mtpos-mode[data-mode="1"]', 120);
+      await ctx.sleep(900);
+      await ctx.tap('[mod-port-symbol="mode"]', 120);
+      await ctx.eval(`document.querySelector('[mod-port-symbol="mode"]').classList.add('addressed')`);
+      await ctx.sleep(800);
+      await ctx.tap('.mtpos-mode[data-mode="0"]', 120);
+      await ctx.sleep(600);
+      await ctx.tap('.mtpos-next', 120);
+      await ctx.sleep(900);
+      await ctx.tap('.mtpos-dot[data-page="0"]', 120);
+      await ctx.sleep(900);
+    }),
+  },
+
   'terrarium-poly-octave': {
     // The four knobs of the pedal: a voice two octaves down comes in, the one above too, and back to the start
     demo: pedalboard('terrarium-poly-octave', '.tpo', true, async (ctx) => {
@@ -118,6 +170,89 @@ export const scenarios = {
       await ctx.tap('.ro-view[data-view="0"]');
       await ctx.tap(key(47));
       for (let i = 0; i < 3; i++) await ctx.tap(end('range_low', -1), 60);
+      await ctx.sleep(500);
+    }),
+    // The settings page: the range on its map and its neck, the pages with the arrows, one control assigned on the way
+    settings: settings('range-octaver', async (ctx) => {
+      const send = (symbol, value) => ctx.eval(`send({ type: 'change', symbol: '${symbol}', value: ${value} })`);
+      await ctx.sleep(800);
+      await ctx.tap('.ros .ro-key:nth-child(30)');                         // a tap on the map: the range reaches E3
+      await send('lowest_note', 40);
+      await ctx.sleep(800);
+      await ctx.tap('.ros .ro-view[data-view="1"]');                       // the neck
+      await send('lowest_note', 45);
+      await ctx.sleep(900);
+      await ctx.tap('.ros .ro-view[data-view="0"]');
+      await visitPages(ctx, { next: '.ros-next', dot: '.ros-dot', tile: true, tileSymbol: (page) => (page === 1 ? 'down1_level' : '') });
+      await send('lowest_note', 0);
+      await ctx.sleep(500);
+    }),
+  },
+
+  'range-octaver-midi': {
+    // The notes that are heard light up (the plugin reports them: sent from outside), the range is set, the neck view,
+    // the separated range comes down, MIDI is transposed and sends every note. It ends as it started
+    demo: pedalboard('range-octaver-midi', '.range-octaver-midi', true, async (ctx) => {
+      const send = (symbol, value) => ctx.eval(`send({ type: 'change', symbol: '${symbol}', value: ${value} })`);
+      const hear = async (...notes) => { for (let i = 0; i < 6; i++) await send(`note_${i + 1}`, notes[i] || 0); };
+      const key = (note) => `.rom-key:nth-child(${note - 22})`;
+      await ctx.sleep(400);
+      await ctx.tap(key(64));                                             // taps on the map move the nearer end:
+      await ctx.tap(key(40));                                             // the range from E2...
+      await ctx.tap(key(52));                                             // ... to E3
+      await hear(40);
+      await ctx.sleep(400);
+      await hear(40, 47, 52);                                             // a chord: its notes in the range light up
+      await ctx.sleep(550);
+      await hear(45, 52);
+      await ctx.tap('.rom-view[data-view="1"]');                          // the same map as the neck of a guitar
+      await ctx.sleep(550);
+      await hear(43, 50);
+      await turnKnob(ctx, '.rom-knob[data-symbol="range_level"]', -45);   // the separated range, a little lower
+      await ctx.sleep(500);
+      await ctx.tap('.rom-shift[data-step="-1"]', 60);
+      await ctx.tap('.rom-shift[data-step="-1"]', 60);
+      await ctx.tap('.rom-send[data-notes="2"]');                         // every note as MIDI
+      await hear(45, 52);
+      await ctx.sleep(800);
+      // back to the start
+      await hear();
+      await ctx.tap('.rom-send[data-notes="1"]');
+      await ctx.tap('.rom-shift[data-step="1"]', 60);
+      await ctx.tap('.rom-shift[data-step="1"]', 60);
+      await turnKnob(ctx, '.rom-knob[data-symbol="range_level"]', 45);
+      await send('range_level', 0);                                        // exactly where it started
+      await ctx.tap('.rom-view[data-view="0"]');
+      await ctx.tap(key(47));
+      await ctx.tap(key(23));
+      await ctx.sleep(400);
+    }),
+    // The settings page: the range on its map, the pages with the arrows, MIDI set up, one control assigned on the way
+    settings: settings('range-octaver-midi', async (ctx) => {
+      const send = (symbol, value) => ctx.eval(`send({ type: 'change', symbol: '${symbol}', value: ${value} })`);
+      const hear = async (...notes) => { for (let i = 0; i < 6; i++) await send(`note_${i + 1}`, notes[i] || 0); };
+      await ctx.sleep(800);
+      await ctx.tap('.roms .rom-key:nth-child(30)');                       // a tap on the map: the range reaches E3
+      await hear(40, 47);
+      await ctx.sleep(800);
+      await ctx.tap('.roms .rom-view[data-view="1"]');                     // the neck
+      await hear(45, 52);
+      await ctx.sleep(900);
+      await ctx.tap('.roms .rom-view[data-view="0"]');
+      await visitPages(ctx, {
+        next: '.roms-next', dot: '.roms-dot', tile: true, tileSymbol: (page) => (page === 1 ? 'range_level' : ''),
+        onPage: async () => {
+          if (await ctx.eval(`(() => { const b = document.querySelector('.roms-channel-step[data-step="1"]'); const r = b.getBoundingClientRect(); return r.width > 0 && r.left >= 0 && r.right <= innerWidth; })()`)) {
+            await ctx.tap('.rom-send[data-notes="2"]');
+            await ctx.sleep(500);
+            await ctx.tap('.roms-channel-step[data-step="1"]', 120);
+            await ctx.sleep(600);
+            await ctx.tap('.rom-send[data-notes="1"]');
+            await ctx.tap('.roms-channel-step[data-step="-1"]', 120);
+          }
+        },
+      });
+      await hear();
       await ctx.sleep(500);
     }),
   },

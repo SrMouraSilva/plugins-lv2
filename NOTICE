@@ -1,4 +1,4 @@
-SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver) and an LV2 port of terrarium-poly-octave
+SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver, Range Octaver MIDI) and an LV2 port of terrarium-poly-octave, with Mod Terrarium Poly Octave, which is based on it
 Copyright 2021-2026 Paulo Mateus
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -37,6 +37,16 @@ Range Octaver links no third-party code. Its octaves are made with the phase sca
 was written, and ideas come from it: the bank of complex filters, the phase scaling formulas and the rule that keeps the
 half phase continuous. They were reimplemented; no file was copied (plugins/src/octaver/octaver-dsp.md).
 
+Range Octaver MIDI links no third-party code either. Its note detector follows ideas of basic-pitch
+(https://github.com/spotify/basic-pitch, Apache License 2.0, Copyright 2022 Spotify AB; R. Bittner, J. J. Bosch,
+D. Rubinstein, G. Meseguer-Brocal and S. Ewert, "A lightweight instrument-agnostic model for polyphonic note
+transcription and multipitch estimation", ICASSP 2022): harmonic stacking over a spectrum of thirds of a semitone, a
+small convolutional network and separate outputs for sounding and starting notes. No code and no weights of basic-pitch
+are in this project; its measurements run it, downloaded by tools/midi-test/fetch_data.py, to compare.
+The weights of the detector (plugins/src/midi-octaver/weights.h) were trained for this project on recordings of
+GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription",
+ISMIR 2018; CC BY 4.0, https://zenodo.org/records/3371780).
+
 The plugin "Terrarium Poly Octave (port)" IS terrarium-poly-octave: its code is compiled from the git submodule
 plugins/external/terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis; see LICENSE there and
 LICENSE.txt in the bundle), with its submodules gcem (https://github.com/kthohr/gcem, Apache License 2.0) and Q
@@ -44,6 +54,12 @@ LICENSE.txt in the bundle), with its submodules gcem (https://github.com/kthohr/
 plugins/src/terrarium-poly-octave/compat/util/FastSqrt.h is a changed copy of a file of the project (MIT), and the
 shelf filters of its LV2 wrapper use the formulas of Q.
 
-The tests download, and do not include, recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780) and,
+Mod Terrarium Poly Octave is based on terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis; see
+LICENSE.txt in its bundle): its algorithm, filter bank layout and rate conversion filters, rewritten in C and, for two
+of its modes, tuned for a lower latency (plugins/src/mod-terrarium/mt-dsp.md). Its shelf filters use the formulas of the
+Q library (https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman).
+
+The tests download, and do not include, recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780), of
+IDMT-SMT-Guitar (Fraunhofer IDMT, CC BY-NC-ND 4.0, https://zenodo.org/records/7544110; used only to measure) and,
 for the listening comparison, the other octavers named in tools/octaver-test/third_party/build.sh, which keep their own
 licenses.

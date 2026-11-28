@@ -9,7 +9,9 @@ HEPT7_SWITCH = hept7-switch
 GOSSIPER = gossiper
 KILL_SWITCH = kill-switch
 RANGE_OCTAVER = range-octaver
+RANGE_OCTAVER_MIDI = range-octaver-midi
 TERRARIUM_POLY_OCTAVE = terrarium-poly-octave
+MOD_TERRARIUM = mod-terrarium-poly-octave
 
 # The project the Terrarium port is made of, as a git submodule: `make submodules` fetches what is built
 TERRARIUM_UPSTREAM = external/terrarium-poly-octave
@@ -46,7 +48,7 @@ INSTALL_PATH = /usr/local/lib/lv2
 all: build
 #build: build-gossiper
 #build: build-tetr4-switch
-build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch build-range-octaver build-terrarium-poly-octave
+build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch build-range-octaver build-range-octaver-midi build-terrarium-poly-octave build-mod-terrarium-poly-octave
 
 build-tetr4-switch:
 	$(CC) $(SWITCH_SOURCES) \
@@ -73,6 +75,22 @@ build-range-octaver:
 	$(CC) src/range-octaver.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
 		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(BINARY_EXT)
 
+# Range Octaver MIDI: the processing of Range Octaver, told by a note detector (src/midi-octaver) which notes play
+build-range-octaver-midi:
+	$(CC) src/range-octaver-midi.c src/midi-octaver/features.c src/midi-octaver/model.c src/midi-octaver/notes.c \
+		  src/midi-octaver/engine.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
+		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER_MIDI).lv2/$(RANGE_OCTAVER_MIDI)$(BINARY_EXT)
+
+# Mod Terrarium Poly Octave: the octaves of terrarium-poly-octave rewritten in C for the MOD units (src/mod-terrarium), with
+# its own copy of the project's filters, so it needs no submodule. It is built with -ffast-math, which is what lets the
+# compiler use NEON for its vectors on the Duo and the Duo X; the tests run on those binaries (tools/octaver-test).
+# Without reassociation (MOD_TERRARIUM_FLAGS, after the platform's flags): with it, the compiler of the Dwarf rounded
+# the iterations of a loop in different ways, and the sound depended on the size of the host's blocks
+MOD_TERRARIUM_FLAGS = -fno-associative-math
+build-mod-terrarium-poly-octave:
+	$(CC) src/mod-terrarium-poly-octave.c src/mod-terrarium/mt-dsp.c src/hmi/terrarium-poly-octave-widgets.c \
+		  $(BUILD_C_FLAGS) $(MOD_TERRARIUM_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(MOD_TERRARIUM).lv2/$(MOD_TERRARIUM)$(BINARY_EXT)
+
 # An LV2 port of terrarium-poly-octave (src/terrarium-poly-octave/README.md): the project's own processing, from the submodule,
 # with the wrapper of this repository. The compat headers give the compilers of the MOD units (GCC 7) the little of C++20 it
 # uses. Without -ffast-math, which made its filters blow up on a computer
@@ -92,22 +110,21 @@ ifeq ($(WIN32),true)
 TERRARIUM_LINK = -static
 endif
 
-# The project needs C++14 with variable templates and relaxed constexpr: GCC 5 or newer. The compiler of the MOD Duo is
-# GCC 4.9, so there the port is left out (the other plugins are built as usual)
-TERRARIUM_SUPPORTED = $(shell echo | $(CXX) -std=gnu++14 -dM -E -x c++ - 2>/dev/null | grep -c __cpp_variable_templates)
+# The project needs C++14 with variable templates and relaxed constexpr (GCC 5). The compiler of the MOD Duo is GCC 4.9:
+# for it, copies of three headers of the project with the same arithmetic are made at build time and looked at first
+# (src/terrarium-poly-octave/compat/old-compiler.sh; the submodule is not changed)
+TERRARIUM_OLD_COMPILER = $(shell echo | $(CXX) -std=gnu++14 -dM -E -x c++ - 2>/dev/null | grep -q __cpp_variable_templates || echo true)
+TERRARIUM_OLD_HEADERS = src/terrarium-poly-octave/old-compiler-headers
 
 build-terrarium-poly-octave:
-	@if [ "$(TERRARIUM_SUPPORTED)" = 0 ]; then \
-		echo "terrarium-poly-octave: left out, this compiler is too old for it ($(CXX))"; \
-	else \
-		test -f $(TERRARIUM_UPSTREAM)/util/OctaveGenerator.h -a -d $(TERRARIUM_UPSTREAM)/lib/gcem/include \
-			|| { echo "terrarium-poly-octave is not there: make -C plugins submodules"; exit 1; }; \
-		set -ex; \
-		$(CC) -c src/hmi/terrarium-poly-octave-widgets.c $(BUILD_C_FLAGS) -o $(TERRARIUM_WIDGETS_OBJECT); \
-		$(CXX) src/terrarium-poly-octave/lv2-terrarium-poly-octave.cpp $(TERRARIUM_WIDGETS_OBJECT) \
-			$(BUILD_CXX_FLAGS) $(TERRARIUM_FLAGS) $(LINK_FLAGS) $(TERRARIUM_LINK) -lm $(SHARED) -o resources/$(TERRARIUM_POLY_OCTAVE).lv2/$(TERRARIUM_POLY_OCTAVE)$(BINARY_EXT); \
-		rm -f $(TERRARIUM_WIDGETS_OBJECT); \
-	fi
+	@test -f $(TERRARIUM_UPSTREAM)/util/OctaveGenerator.h -a -d $(TERRARIUM_UPSTREAM)/lib/gcem/include \
+		|| { echo "terrarium-poly-octave is not there: make -C plugins submodules"; exit 1; }
+	rm -rf $(TERRARIUM_OLD_HEADERS)
+	$(if $(TERRARIUM_OLD_COMPILER),sh src/terrarium-poly-octave/compat/old-compiler.sh $(TERRARIUM_UPSTREAM) $(TERRARIUM_OLD_HEADERS))
+	$(CC) -c src/hmi/terrarium-poly-octave-widgets.c $(BUILD_C_FLAGS) -o $(TERRARIUM_WIDGETS_OBJECT)
+	$(CXX) src/terrarium-poly-octave/lv2-terrarium-poly-octave.cpp $(TERRARIUM_WIDGETS_OBJECT) \
+		$(BUILD_CXX_FLAGS) $(if $(TERRARIUM_OLD_COMPILER),-I$(TERRARIUM_OLD_HEADERS)) $(TERRARIUM_FLAGS) $(LINK_FLAGS) $(TERRARIUM_LINK) -lm $(SHARED) -o resources/$(TERRARIUM_POLY_OCTAVE).lv2/$(TERRARIUM_POLY_OCTAVE)$(BINARY_EXT)
+	rm -rf $(TERRARIUM_WIDGETS_OBJECT) $(TERRARIUM_OLD_HEADERS)
 
 # --------------------------------------------------------------
 
@@ -117,7 +134,9 @@ clean:
 	rm -f $(GOSSIPER).lv2/$(GOSSIPER)$(LIB_EXT)
 	rm -f $(KILL_SWITCH).lv2/$(KILL_SWITCH)$(LIB_EXT)
 	rm -f $(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(LIB_EXT)
+	rm -f $(RANGE_OCTAVER_MIDI).lv2/$(RANGE_OCTAVER_MIDI)$(LIB_EXT)
 	rm -f $(TERRARIUM_POLY_OCTAVE).lv2/$(TERRARIUM_POLY_OCTAVE)$(LIB_EXT)
+	rm -f $(MOD_TERRARIUM).lv2/$(MOD_TERRARIUM)$(LIB_EXT)
 
 # --------------------------------------------------------------
 
@@ -162,24 +181,36 @@ install-range-octaver:
 
 	cp -r resources/$(RANGE_OCTAVER).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER).lv2/
 
-# The license of the ported project goes with its bundle, as the MIT License asks. Nothing is installed where the port
-# was left out (see build-terrarium-poly-octave)
+install-range-octaver-midi:
+	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2
+
+	install -m 644 resources/$(RANGE_OCTAVER_MIDI).lv2/*.so  $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
+	install -m 644 resources/$(RANGE_OCTAVER_MIDI).lv2/*.ttl $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
+
+	cp -r resources/$(RANGE_OCTAVER_MIDI).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
+
+# The license of the ported project goes with its bundle, as the MIT License asks
 TERRARIUM_INSTALLED = $(DESTDIR)$(PREFIX)/lib/lv2/$(TERRARIUM_POLY_OCTAVE).lv2
 
 install-terrarium-poly-octave:
-	@if [ "$(TERRARIUM_SUPPORTED)" = 0 ]; then \
-		echo "terrarium-poly-octave: not installed, this compiler is too old for it"; \
-	else \
-		set -ex; \
-		install -d $(TERRARIUM_INSTALLED); \
-		install -m 644 resources/$(TERRARIUM_POLY_OCTAVE).lv2/*.so resources/$(TERRARIUM_POLY_OCTAVE).lv2/*.ttl \
-			resources/$(TERRARIUM_POLY_OCTAVE).lv2/LICENSE.txt $(TERRARIUM_INSTALLED)/; \
-		cp -r resources/$(TERRARIUM_POLY_OCTAVE).lv2/modgui $(TERRARIUM_INSTALLED)/; \
-	fi
+	install -d $(TERRARIUM_INSTALLED)
+
+	install -m 644 resources/$(TERRARIUM_POLY_OCTAVE).lv2/*.so resources/$(TERRARIUM_POLY_OCTAVE).lv2/*.ttl \
+		resources/$(TERRARIUM_POLY_OCTAVE).lv2/LICENSE.txt $(TERRARIUM_INSTALLED)/
+
+	cp -r resources/$(TERRARIUM_POLY_OCTAVE).lv2/modgui $(TERRARIUM_INSTALLED)/
+
+install-mod-terrarium-poly-octave:
+	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2
+
+	install -m 644 resources/$(MOD_TERRARIUM).lv2/*.so resources/$(MOD_TERRARIUM).lv2/*.ttl \
+		resources/$(MOD_TERRARIUM).lv2/LICENSE.txt $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2/
+
+	cp -r resources/$(MOD_TERRARIUM).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2/
 
 # (a sub-make, so that with -j nothing is installed before everything is built)
 install: build
-	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch install-range-octaver install-terrarium-poly-octave
+	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch install-range-octaver install-range-octaver-midi install-terrarium-poly-octave install-mod-terrarium-poly-octave
 
 install-user: build
 	install -d ~/.lv2/
@@ -188,7 +219,9 @@ install-user: build
 	cp -r resources/$(GOSSIPER).lv2/ ~/.lv2/$(GOSSIPER).lv2
 	cp -r resources/$(KILL_SWITCH).lv2/ ~/.lv2/$(KILL_SWITCH).lv2
 	cp -r resources/$(RANGE_OCTAVER).lv2/ ~/.lv2/$(RANGE_OCTAVER).lv2
+	cp -r resources/$(RANGE_OCTAVER_MIDI).lv2/ ~/.lv2/$(RANGE_OCTAVER_MIDI).lv2
 	cp -r resources/$(TERRARIUM_POLY_OCTAVE).lv2/ ~/.lv2/$(TERRARIUM_POLY_OCTAVE).lv2
+	cp -r resources/$(MOD_TERRARIUM).lv2/ ~/.lv2/$(MOD_TERRARIUM).lv2
 
 # --------------------------------------------------------------
 
@@ -198,6 +231,8 @@ uninstall-user:
 	rm -r ~/.lv2/$(GOSSIPER).lv2
 	rm -r ~/.lv2/$(KILL_SWITCH).lv2
 	rm -r ~/.lv2/$(RANGE_OCTAVER).lv2
+	rm -r ~/.lv2/$(RANGE_OCTAVER_MIDI).lv2
 	rm -r ~/.lv2/$(TERRARIUM_POLY_OCTAVE).lv2
+	rm -r ~/.lv2/$(MOD_TERRARIUM).lv2
 
 # --------------------------------------------------------------
