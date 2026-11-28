@@ -79,11 +79,11 @@ async function slideTo(ctx, selector, share) {
 }
 
 export const scenarios = {
-  'mod-terrarium-poly-octave': {
+  'light-terrarium-poly-octave': {
     // A voice two octaves down comes in with its knob, then each of the three modes, and back to the start
-    demo: pedalboard('mod-terrarium-poly-octave', '.mtpo', true, async (ctx) => {
-      const knob = (symbol) => `.mtpo-knob[data-symbol="${symbol}"]`;
-      const mode = (value) => `.mtpo-choice[data-mode="${value}"]`;
+    demo: pedalboard('light-terrarium-poly-octave', '.ltpo', true, async (ctx) => {
+      const knob = (symbol) => `.ltpo-knob[data-symbol="${symbol}"]`;
+      const mode = (value) => `.ltpo-choice[data-mode="${value}"]`;
       await ctx.sleep(600);
       await turnKnob(ctx, knob('down2'), 80);
       await ctx.sleep(600);
@@ -103,20 +103,20 @@ export const scenarios = {
     }),
 
     // The settings page: a voice set with its slider, the pages with the arrows, a mode chosen and assigned
-    settings: settings('mod-terrarium-poly-octave', async (ctx) => {
+    settings: settings('light-terrarium-poly-octave', async (ctx) => {
       await ctx.sleep(900);
-      await slideTo(ctx, '.mtpos-slider[data-symbol="down2"]', 0.5);
+      await slideTo(ctx, '.ltpos-slider[data-symbol="down2"]', 0.5);
       await ctx.sleep(700);
-      await ctx.tap('.mtpos-mode[data-mode="2"]', 120);
+      await ctx.tap('.ltpos-mode[data-mode="2"]', 120);
       await ctx.sleep(900);
       await ctx.tap('[mod-port-symbol="mode"]', 120);
       await ctx.eval(`document.querySelector('[mod-port-symbol="mode"]').classList.add('addressed')`);
       await ctx.sleep(800);
-      await ctx.tap('.mtpos-mode[data-mode="1"]', 120);
+      await ctx.tap('.ltpos-mode[data-mode="1"]', 120);
       await ctx.sleep(600);
-      await ctx.tap('.mtpos-next', 120);
+      await ctx.tap('.ltpos-next', 120);
       await ctx.sleep(900);
-      await ctx.tap('.mtpos-dot[data-page="0"]', 120);
+      await ctx.tap('.ltpos-dot[data-page="0"]', 120);
       await ctx.sleep(900);
     }),
   },

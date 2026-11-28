@@ -7,6 +7,6 @@ out/
 __pycache__/
 *.pyc
 _site/
-plugins/src/mod-terrarium/old-compiler-headers/
+plugins/src/light-terrarium/old-compiler-headers/
 tools/octaver-test/data/
 tools/midi-test/data/

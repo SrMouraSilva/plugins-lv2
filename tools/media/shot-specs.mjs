@@ -101,16 +101,16 @@ export const shots = {
     }),
   ],
 
-  'mod-terrarium-poly-octave': [
-    ...store('.mtpo', 'jacks=1'),
-    alone('panel.webp', '.mtpo', { margin: 0, scale: 2, query: 'jacks=1' }),
-    icon('step-voices.webp', '.mtpo', {
-      setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`], highlight: ['.mtpo-knobs'],
-      finger: '.mtpo-control:nth-child(2) .mtpo-knob',
+  'light-terrarium-poly-octave': [
+    ...store('.ltpo', 'jacks=1'),
+    alone('panel.webp', '.ltpo', { margin: 0, scale: 2, query: 'jacks=1' }),
+    icon('step-voices.webp', '.ltpo', {
+      setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`], highlight: ['.ltpo-knobs'],
+      finger: '.ltpo-control:nth-child(2) .ltpo-knob',
     }),
-    icon('step-mode.webp', '.mtpo', {
-      setup: [`send({ type: 'change', symbol: 'mode', value: 2 })`], highlight: ['.mtpo-mode'],
-      finger: '.mtpo-choice[data-mode="2"]',
+    icon('step-mode.webp', '.ltpo', {
+      setup: [`send({ type: 'change', symbol: 'mode', value: 2 })`], highlight: ['.ltpo-mode'],
+      finger: '.ltpo-choice[data-mode="2"]',
     }),
     // The settings page, on a laptop and on a phone
     window_('settings.webp', 1440, 800, { setup: [`send({ type: 'change', symbol: 'down2', value: 0.4 })`] }),

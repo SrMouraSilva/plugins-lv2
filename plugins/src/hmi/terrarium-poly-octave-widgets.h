@@ -5,7 +5,7 @@
  */
 
 /*
- * The display widget of Mod Terrarium Poly Octave (`voices`: its four knobs), for devices with the aLabs HMI widgets
+ * The display widget of Light Terrarium Poly Octave (`voices`: its four knobs), for devices with the aLabs HMI widgets
  * extension (see hmi/widget-host.h). It only shows the knobs; it has no part in the sound.
  *
  * The plugin fills `TerrariumView` on every cycle and calls the run function.

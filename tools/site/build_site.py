@@ -39,7 +39,7 @@ RESOURCES = ROOT / "plugins" / "resources"
 
 # The order of the Readme
 PLUGINS = ["gossiper", "tetr4-switch", "hept7-switch", "kill-switch", "range-octaver", "range-octaver-midi",
-           "mod-terrarium-poly-octave"]
+           "light-terrarium-poly-octave"]
 
 # (source, page, one line for the card)
 GUIDES = [

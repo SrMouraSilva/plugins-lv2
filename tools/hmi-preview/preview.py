@@ -188,7 +188,7 @@ SCENES = {
         ("range", "Range", "B0 to B2, lowest only, vintage, split, a G2 playing", {"lowest_only": 1, "mode": 1, "split": 1, "__tone__": 98.0}, None, 0.5),
         ("range", "Range", "bypassed", {"enabled": 0}, None, 0.3),
     ],
-    "mod-terrarium-poly-octave": [
+    "light-terrarium-poly-octave": [
         ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
     ],
     # The scenes have the effect on (`kill`: it is off by default, which the widget shows as OFF)
@@ -553,7 +553,7 @@ def knobs_script(s, record):
 MANUAL = {
     "range-octaver": dict(spec=0, script=octaver_script, override={}, dwarf=[("col1-2", "range"), ("col3", "voices")],
                           duox=[("enc-knobs", "neck")], dwarf_text="Range in two columns, voices in one", duox_text="Neck in the encoder band and knobs"),
-    "mod-terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
+    "light-terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
                                       duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
     "kill-switch": dict(spec=0, script=kill_script, override={"length": 8, "ending": 0}, dwarf=[("col1-2", "stereo"), ("col3", "stereo")],
                         duox=[("enc-knobs", "stereo")], dwarf_text="Two columns and one column", duox_text="Encoder band and knobs"),
@@ -648,7 +648,7 @@ ROWS = [
 # (plugin, widget): the scene (an index of SCENES) the areas are drawn with
 AREA_SCENE = {
     ("range-octaver", "range"): 0, ("range-octaver", "neck"): 1, ("range-octaver", "voices"): 2,
-    ("mod-terrarium-poly-octave", "voices"): 0,
+    ("light-terrarium-poly-octave", "voices"): 0,
     ("kill-switch", "stereo"): 0, ("tetr4-switch", "preset"): 0, ("hept7-switch", "preset"): 0,
     ("gossiper", "footswitches"): 1, ("gossiper", "potentiometers"): 2,
 }
@@ -674,7 +674,7 @@ STATES = {
         ("A column", ("voices", "", "", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3), (40, 37)),
         ("Bypassed", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
     ],
-    ("mod-terrarium-poly-octave", "voices"): [
+    ("light-terrarium-poly-octave", "voices"): [
         ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
         ("All four", ("voices", "", "", {"down2": 0.35, "up1": 0.7}, None, 0.3), (82, 37)),
         ("Off", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),

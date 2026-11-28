@@ -1,0 +1,138 @@
+# Light Terrarium Poly Octave. Port indices: 0 in, 1 out, 2 enabled, 3 dry, 4 down2, 5 down1, 6 up1, 7 mode (as PortIndex in
+# src/light-terrarium-poly-octave.c)
+@prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
+@prefix doap:   <http://usefulinc.com/ns/doap#> .
+@prefix foaf:   <http://xmlns.com/foaf/0.1/> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mod:    <http://moddevices.com/ns/mod#> .
+@prefix ahw:    <https://github.com/sejerpz/alabs-hmi-widgets#> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave>
+    a lv2:Plugin , lv2:PitchPlugin ;
+
+    doap:name "Light Terrarium Poly Octave" ;
+    # what MOD UI shows in its list of plugins
+    mod:brand "Steven Schulteis + SrMouraSilva" ;
+    mod:label "Light Poly Octave" ;
+    doap:license <http://opensource.org/licenses/MIT> ;
+    # the author of the effect and of the algorithm
+    doap:developer [
+        foaf:name "Steven Schulteis" ;
+        foaf:homepage <https://github.com/schult/terrarium-poly-octave> ;
+    ] ;
+    # who made it for the MOD units and maintains it
+    doap:maintainer [
+        foaf:name "Paulo Mateus" ;
+        foaf:homepage <https://github.com/SrMouraSilva/plugins-lv2> ;
+    ] ;
+
+    lv2:optionalFeature lv2:hardRTCapable , ahw:WidgetDraw ;
+    lv2:extensionData ahw:WidgetNotification ;
+
+    # A widget for the display of devices with the aLabs HMI widgets extension: optional, a host without it never shows
+    # it. Keep the symbol in step with WIDGET_SYMBOLS in src/hmi/terrarium-poly-octave-widgets.c
+    ahw:widget
+    [
+        a ahw:Widget ;
+        lv2:symbol "voices" ;
+        lv2:name "Knobs" ;
+        rdfs:comment "The four knobs of the effect: Dry, Down 2, Down 1 and Up 1. Placing it offers to assign the four knobs." ;
+        ahw:minWidth 40 ;
+        ahw:minHeight 20 ;
+        ahw:naturalWidth 82 ;
+        ahw:naturalHeight 37 ;
+        ahw:pixelFormat ahw:Mono1 ;
+        ahw:suggestedPorts ( "dry" "down2" "down1" "up1" ) ;
+    ] ;
+
+    # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
+    lv2:minorVersion 0 ;
+    lv2:microVersion 9 ;
+
+    rdfs:comment """
+Polyphonic octaves, chords included: one and two octaves down and one octave up, for MOD units. It is the effect of terrarium-poly-octave, the polyphonic octave pedal firmware written by Steven Schulteis (MIT License, https://github.com/schult/terrarium-poly-octave), with a Mode: Original runs that project's own code, unchanged; Optimized sounds like it and uses a fraction of the processor; Fast and Fastest also answer sooner. Dry, Down 2, Down 1 and Up 1 are silent at the minimum and about unity in the middle. Report problems to the maintainer of this plugin, not to the author of the original project.
+""" ;
+
+    lv2:port
+    [
+        a lv2:InputPort , lv2:AudioPort ;
+        lv2:index 0 ;
+        lv2:symbol "in" ;
+        lv2:name "In"
+    ] ,
+    [
+        a lv2:OutputPort , lv2:AudioPort ;
+        lv2:index 1 ;
+        lv2:symbol "out" ;
+        lv2:name "Out"
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 2 ;
+        lv2:symbol "enabled" ;
+        lv2:name "Enabled" ;
+        rdfs:comment "The bypass of the plugin: off, the input passes unchanged. Except in the Original mode, nothing is computed then." ;
+        lv2:default 1 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        lv2:designation lv2:enabled
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 3 ;
+        lv2:symbol "dry" ;
+        lv2:name "Dry" ;
+        rdfs:comment "The level of the direct sound: silent at the minimum, about unity in the middle, +26 dB at the maximum, as the knob of the original pedal." ;
+        lv2:default 0.5 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 4 ;
+        lv2:symbol "down2" ;
+        lv2:name "Down 2" ;
+        rdfs:comment "The level of the voice two octaves down, on the same scale as Dry." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 5 ;
+        lv2:symbol "down1" ;
+        lv2:name "Down 1" ;
+        rdfs:comment "The level of the voice one octave down, on the same scale as Dry." ;
+        lv2:default 0.5 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 6 ;
+        lv2:symbol "up1" ;
+        lv2:name "Up 1" ;
+        rdfs:comment "The level of the voice one octave up, on the same scale as Dry." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 7 ;
+        lv2:symbol "mode" ;
+        lv2:name "Mode" ;
+        rdfs:comment "Original: the code of terrarium-poly-octave, unchanged; it uses much more processor than the others. Optimized: sounds like the original, at a fraction of the processor. Fast: the octaves answer sooner, with fewer, wider filter bands. Fastest: the soonest answer and the lightest; close notes of a chord are separated less cleanly. Changing it while playing fades the octaves for a moment." ;
+        lv2:default 1 ;
+        lv2:minimum 0 ;
+        lv2:maximum 3 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint
+            [ rdfs:label "Original" ; rdf:value 0 ] ,
+            [ rdfs:label "Optimized" ; rdf:value 1 ] ,
+            [ rdfs:label "Fast" ; rdf:value 2 ] ,
+            [ rdfs:label "Fastest" ; rdf:value 3 ]
+    ] .
+

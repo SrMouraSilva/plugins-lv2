@@ -27,6 +27,6 @@ $CXX -std=c++14 $flags -I"$src/oc2" "$here/gxoc2.cpp" -o "$out/oc2.so"
 lv2=$(pkg-config --cflags lv2 2>/dev/null || echo -I/opt/homebrew/include)
 $CXX -std=c++17 $flags $lv2 -I"$src/mda/lvz" -I"$src/mda/src" "$here/subsynth.cpp" "$src/mda/src/mdaSubSynth.cpp" -o "$out/subsynth.so"
 # terrarium-poly-octave: the submodule of this repository, built as its authors wrote it (C++20 and the Q library). It is
-# the reference the LV2 port is compared with (test_mod_terrarium.py)
+# the reference the LV2 port is compared with (test_light_terrarium.py)
 sh "$here/terrarium.sh"
 echo "built: $(ls "$out"/*.so)"

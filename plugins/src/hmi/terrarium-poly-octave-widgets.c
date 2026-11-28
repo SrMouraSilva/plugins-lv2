@@ -5,7 +5,7 @@
  */
 
 /*
- * The display widget of Mod Terrarium Poly Octave: see terrarium-poly-octave-widgets.h.
+ * The display widget of Light Terrarium Poly Octave: see terrarium-poly-octave-widgets.h.
  */
 
 #include <string.h>

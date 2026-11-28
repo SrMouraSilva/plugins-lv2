@@ -100,7 +100,7 @@ unconnected (so processing silence), to a pedalboard that already used 36.5 %; 9
 | Range Octaver, B0–B2 (default) | 1.0 |
 | Range Octaver, B0–E6 with the three voices | 1.8 |
 | Range Octaver, B0–E6, Vintage | 1.6 |
-| The port of terrarium-poly-octave (now the mode Original of Mod Terrarium Poly Octave), as it starts | 1.1 |
+| The port of terrarium-poly-octave (now the mode Original of Light Terrarium Poly Octave), as it starts | 1.1 |
 | The same, all voices | 1.4 |
 
 (Measured before the display widgets were added.) Both loaded and were removed without trouble. The sound and the delay have **not** been judged on the unit: nobody
@@ -109,12 +109,12 @@ played through them there.
 ### On the binaries of the units
 
 ```bash
-sh tools/octaver-test/test_dwarf_binaries.sh DIRECTORY   # range-octaver.lv2 and mod-terrarium-poly-octave.lv2 from the plugin builder
+sh tools/octaver-test/test_dwarf_binaries.sh DIRECTORY   # range-octaver.lv2 and light-terrarium-poly-octave.lv2 from the plugin builder
 ```
 
 It runs these tests in an arm64 Linux container on the Dwarf builds. Run it before a release: an output of "not a number"
-once appeared on those builds only. `test_mod_terrarium.py` tests Mod Terrarium Poly Octave (see
-`plugins/src/mod-terrarium/README.md`).
+once appeared on those builds only. `test_light_terrarium.py` tests Light Terrarium Poly Octave (see
+`plugins/src/light-terrarium/README.md`).
 
 ## Listening
 

@@ -1,0 +1,19 @@
+{
+  "title": "Light Terrarium Poly Octave",
+  "eyebrow": "Steven Schulteis + SrMouraSilva · Plugin manual",
+  "tagline": "Polyphonic octaves for MOD units.",
+  "subtitle": "One and two octaves down and one up, chords included: the original effect of terrarium-poly-octave by Steven Schulteis (MIT), and three lighter and faster modes.",
+  "badges": ["Polyphonic", "Down 2, Down 1, Up 1", "Four modes"],
+  "edition": "User manual · November 2026 edition",
+  "version": "v0.0.9",
+  "hero": "../modgui/screenshot.png",
+  "brand": "#123a52",
+  "brand2": "#071a29",
+  "accent": "#1f6e99",
+  "accentDark": "#ffc67d",
+  "colors": ["#ffb454", "#2f759f"],
+  "links": [
+    {"label": "The original project", "url": "https://github.com/schult/terrarium-poly-octave"},
+    {"label": "Source code", "url": "https://github.com/SrMouraSilva/plugins-lv2"}
+  ]
+}

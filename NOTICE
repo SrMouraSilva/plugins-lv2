@@ -1,4 +1,4 @@
-SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver, Range Octaver MIDI) and Mod Terrarium Poly Octave, which is terrarium-poly-octave by Steven Schulteis in an LV2 plugin
+SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver, Range Octaver MIDI) and Light Terrarium Poly Octave, which is terrarium-poly-octave by Steven Schulteis in an LV2 plugin
 Copyright 2021-2026 Paulo Mateus
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -47,12 +47,12 @@ The weights of the detector (plugins/src/midi-octaver/weights.h) were trained fo
 GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription",
 ISMIR 2018; CC BY 4.0, https://zenodo.org/records/3371780).
 
-Mod Terrarium Poly Octave IS terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis): its mode
+Light Terrarium Poly Octave IS terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis): its mode
 "Original" is compiled from the git submodule plugins/external/terrarium-poly-octave, unchanged (see LICENSE there and
 LICENSE.txt in the bundle), with its submodules gcem (https://github.com/kthohr/gcem, Apache License 2.0) and Q
 (https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman), and its other modes are the same
 algorithm, filter bank layout and rate conversion filters rewritten in C, two of them tuned for a lower latency
-(plugins/src/mod-terrarium/mt-dsp.md). plugins/src/mod-terrarium/compat/util/FastSqrt.h is a changed copy of a file of
+(plugins/src/light-terrarium/lt-dsp.md). plugins/src/light-terrarium/compat/util/FastSqrt.h is a changed copy of a file of
 the project (MIT), and the shelf filters of the plugin use the formulas of Q.
 
 The tests download, and do not include, recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780), of

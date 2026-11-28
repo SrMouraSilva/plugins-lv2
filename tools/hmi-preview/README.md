@@ -40,7 +40,7 @@ The pictures go to `tools/hmi-preview/out/` (git-ignored), except the ones of th
 | Range Octaver, Range Octaver MIDI | `range` | the two ends of the range, a map of the notes with the range lit and the lowest note playing; `LOW`, `VIN` (not in the MIDI one), `SPLIT` or the voices |
 | Range Octaver, Range Octaver MIDI | `neck` | the range on the neck of a guitar, thin e on top; falls back to `range` where the area is too small |
 | Range Octaver, Range Octaver MIDI | `voices` | the four levels as bars |
-| Mod Terrarium Poly Octave | `voices` | the four knobs as bars |
+| Light Terrarium Poly Octave | `voices` | the four knobs as bars |
 
 Each widget draws what fits in the area it is given (it never assumes a size): the footers show the bare essentials,
 the full screen shows everything. `ahw:minWidth` / `ahw:minHeight` in each TTL say how small it may go.
@@ -48,7 +48,7 @@ the full screen shows everything. `ahw:minWidth` / `ahw:minHeight` in each TTL s
 ## For whoever changes a widget
 
 * The code is in `plugins/src/hmi/` (the canvas, the fonts, the bookkeeping of what is on screen and when to draw, and the
-  widgets of Kill Switch, Range Octaver and Mod Terrarium Poly Octave) and in `plugins/src/lv2/*/lv2-*-widgets.c` (the switches and Gossiper); the plugin's
+  widgets of Kill Switch, Range Octaver and Light Terrarium Poly Octave) and in `plugins/src/lv2/*/lv2-*-widgets.c` (the switches and Gossiper); the plugin's
   own file only fills in what the widget shows. A widget gives `widgets_run` a *signature* of what it draws; it is redrawn only when
   that changes, at most 20 times a second. Keep `run()` cheap: no allocation, no logging.
 * `widget_shown` / `widget_hidden` come from another thread than `run()`: `hmi/widget-host.h` explains how the two meet.

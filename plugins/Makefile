@@ -10,9 +10,9 @@ GOSSIPER = gossiper
 KILL_SWITCH = kill-switch
 RANGE_OCTAVER = range-octaver
 RANGE_OCTAVER_MIDI = range-octaver-midi
-MOD_TERRARIUM = mod-terrarium-poly-octave
+LIGHT_TERRARIUM = light-terrarium-poly-octave
 
-# The project Mod Terrarium Poly Octave is made of, as a git submodule
+# The project Light Terrarium Poly Octave is made of, as a git submodule
 TERRARIUM_UPSTREAM = external/terrarium-poly-octave
 
 # Tetr4 Switch and Hept7 Switch are the same code base, sized by -DHEPT7_SWITCH (see src/config.h)
@@ -47,7 +47,7 @@ INSTALL_PATH = /usr/local/lib/lv2
 all: build
 #build: build-gossiper
 #build: build-tetr4-switch
-build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch build-range-octaver build-range-octaver-midi build-mod-terrarium-poly-octave
+build: build-gossiper build-tetr4-switch build-hept7-switch build-kill-switch build-range-octaver build-range-octaver-midi build-light-terrarium-poly-octave
 
 build-tetr4-switch:
 	$(CC) $(SWITCH_SOURCES) \
@@ -80,48 +80,48 @@ build-range-octaver-midi:
 		  src/midi-octaver/engine.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
 		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER_MIDI).lv2/$(RANGE_OCTAVER_MIDI)$(BINARY_EXT)
 
-# Mod Terrarium Poly Octave (src/mod-terrarium/README.md): the effect of terrarium-poly-octave, from the submodule.
+# Light Terrarium Poly Octave (src/light-terrarium/README.md): the effect of terrarium-poly-octave, from the submodule.
 # `make submodules` fetches what is built
 submodules:
 	git submodule update --init $(TERRARIUM_UPSTREAM)
 	git -C $(TERRARIUM_UPSTREAM) submodule update --init lib/q lib/gcem
 
-# The modes "Optimized", "Fast" and "Fastest" are rewritten in C (mt-dsp.c). Built with -ffast-math, which is what lets the
-# compiler use NEON for its vectors on the Duo and the Duo X, but without reassociation (MT_DSP_FLAGS, after the
+# The modes "Optimized", "Fast" and "Fastest" are rewritten in C (lt-dsp.c). Built with -ffast-math, which is what lets the
+# compiler use NEON for its vectors on the Duo and the Duo X, but without reassociation (LT_DSP_FLAGS, after the
 # platform's flags): with it, the compiler of the Dwarf rounded the iterations of a loop in different ways, and the sound
 # depended on the size of the host's blocks
-MT_DSP_FLAGS = -fno-associative-math
+LT_DSP_FLAGS = -fno-associative-math
 
-# The mode "Original" is the project's own processing (mt-original.cpp). The compat headers give the compilers of the MOD
+# The mode "Original" is the project's own processing (lt-original.cpp). The compat headers give the compilers of the MOD
 # units the little of C++20 it uses. Without -ffast-math, which made its filters blow up on a computer
-MT_ORIGINAL_FLAGS = -std=gnu++14 -fno-fast-math -include src/mod-terrarium/compat/cpp20.hpp \
-		  -Isrc/mod-terrarium/compat -I$(TERRARIUM_UPSTREAM) \
+LT_ORIGINAL_FLAGS = -std=gnu++14 -fno-fast-math -include src/light-terrarium/compat/cpp20.hpp \
+		  -Isrc/light-terrarium/compat -I$(TERRARIUM_UPSTREAM) \
 		  -I$(TERRARIUM_UPSTREAM)/lib/gcem/include -I$(TERRARIUM_UPSTREAM)/lib/q/q_lib/include
 
 # On Windows the C++ runtime goes inside the binary: no DLL of ours to ship
 ifeq ($(WIN32),true)
-MT_LINK = -static
+LT_LINK = -static
 endif
 
 # The project needs C++14 with variable templates and relaxed constexpr (GCC 5). The compiler of the MOD Duo is GCC 4.9:
 # for it, copies of three headers of the project with the same arithmetic are made at build time and looked at first
-# (src/mod-terrarium/compat/old-compiler.sh; the submodule is not changed)
-MT_OLD_COMPILER = $(shell echo | $(CXX) -std=gnu++14 -dM -E -x c++ - 2>/dev/null | grep -q __cpp_variable_templates || echo true)
-MT_OLD_HEADERS = src/mod-terrarium/old-compiler-headers
-MT_OBJECTS = src/mod-terrarium/plugin.o src/mod-terrarium/mt-dsp.o src/mod-terrarium/widgets.o src/mod-terrarium/mt-original.o
+# (src/light-terrarium/compat/old-compiler.sh; the submodule is not changed)
+LT_OLD_COMPILER = $(shell echo | $(CXX) -std=gnu++14 -dM -E -x c++ - 2>/dev/null | grep -q __cpp_variable_templates || echo true)
+LT_OLD_HEADERS = src/light-terrarium/old-compiler-headers
+LT_OBJECTS = src/light-terrarium/plugin.o src/light-terrarium/lt-dsp.o src/light-terrarium/widgets.o src/light-terrarium/lt-original.o
 
-build-mod-terrarium-poly-octave:
+build-light-terrarium-poly-octave:
 	@test -f $(TERRARIUM_UPSTREAM)/util/OctaveGenerator.h -a -d $(TERRARIUM_UPSTREAM)/lib/gcem/include \
 		|| { echo "terrarium-poly-octave is not there: make -C plugins submodules"; exit 1; }
-	rm -rf $(MT_OLD_HEADERS)
-	$(if $(MT_OLD_COMPILER),sh src/mod-terrarium/compat/old-compiler.sh $(TERRARIUM_UPSTREAM) $(MT_OLD_HEADERS))
-	$(CC) -c src/mod-terrarium-poly-octave.c $(BUILD_C_FLAGS) -o src/mod-terrarium/plugin.o
-	$(CC) -c src/mod-terrarium/mt-dsp.c $(BUILD_C_FLAGS) $(MT_DSP_FLAGS) -o src/mod-terrarium/mt-dsp.o
-	$(CC) -c src/hmi/terrarium-poly-octave-widgets.c $(BUILD_C_FLAGS) -o src/mod-terrarium/widgets.o
-	$(CXX) -c src/mod-terrarium/mt-original.cpp $(BUILD_CXX_FLAGS) $(if $(MT_OLD_COMPILER),-I$(MT_OLD_HEADERS)) \
-		$(MT_ORIGINAL_FLAGS) -o src/mod-terrarium/mt-original.o
-	$(CXX) $(MT_OBJECTS) $(LINK_FLAGS) -fno-fast-math $(MT_LINK) -lm $(SHARED) -o resources/$(MOD_TERRARIUM).lv2/$(MOD_TERRARIUM)$(BINARY_EXT)
-	rm -rf $(MT_OBJECTS) $(MT_OLD_HEADERS)
+	rm -rf $(LT_OLD_HEADERS)
+	$(if $(LT_OLD_COMPILER),sh src/light-terrarium/compat/old-compiler.sh $(TERRARIUM_UPSTREAM) $(LT_OLD_HEADERS))
+	$(CC) -c src/light-terrarium-poly-octave.c $(BUILD_C_FLAGS) -o src/light-terrarium/plugin.o
+	$(CC) -c src/light-terrarium/lt-dsp.c $(BUILD_C_FLAGS) $(LT_DSP_FLAGS) -o src/light-terrarium/lt-dsp.o
+	$(CC) -c src/hmi/terrarium-poly-octave-widgets.c $(BUILD_C_FLAGS) -o src/light-terrarium/widgets.o
+	$(CXX) -c src/light-terrarium/lt-original.cpp $(BUILD_CXX_FLAGS) $(if $(LT_OLD_COMPILER),-I$(LT_OLD_HEADERS)) \
+		$(LT_ORIGINAL_FLAGS) -o src/light-terrarium/lt-original.o
+	$(CXX) $(LT_OBJECTS) $(LINK_FLAGS) -fno-fast-math $(LT_LINK) -lm $(SHARED) -o resources/$(LIGHT_TERRARIUM).lv2/$(LIGHT_TERRARIUM)$(BINARY_EXT)
+	rm -rf $(LT_OBJECTS) $(LT_OLD_HEADERS)
 
 # --------------------------------------------------------------
 
@@ -132,7 +132,7 @@ clean:
 	rm -f $(KILL_SWITCH).lv2/$(KILL_SWITCH)$(LIB_EXT)
 	rm -f $(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(LIB_EXT)
 	rm -f $(RANGE_OCTAVER_MIDI).lv2/$(RANGE_OCTAVER_MIDI)$(LIB_EXT)
-	rm -f $(MOD_TERRARIUM).lv2/$(MOD_TERRARIUM)$(LIB_EXT)
+	rm -f $(LIGHT_TERRARIUM).lv2/$(LIGHT_TERRARIUM)$(LIB_EXT)
 
 # --------------------------------------------------------------
 
@@ -186,17 +186,17 @@ install-range-octaver-midi:
 	cp -r resources/$(RANGE_OCTAVER_MIDI).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(RANGE_OCTAVER_MIDI).lv2/
 
 # The license of the project the plugin is made of goes with its bundle, as the MIT License asks
-install-mod-terrarium-poly-octave:
-	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2
+install-light-terrarium-poly-octave:
+	install -d $(DESTDIR)$(PREFIX)/lib/lv2/$(LIGHT_TERRARIUM).lv2
 
-	install -m 644 resources/$(MOD_TERRARIUM).lv2/*.so resources/$(MOD_TERRARIUM).lv2/*.ttl \
-		resources/$(MOD_TERRARIUM).lv2/LICENSE.txt $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2/
+	install -m 644 resources/$(LIGHT_TERRARIUM).lv2/*.so resources/$(LIGHT_TERRARIUM).lv2/*.ttl \
+		resources/$(LIGHT_TERRARIUM).lv2/LICENSE.txt $(DESTDIR)$(PREFIX)/lib/lv2/$(LIGHT_TERRARIUM).lv2/
 
-	cp -r resources/$(MOD_TERRARIUM).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(MOD_TERRARIUM).lv2/
+	cp -r resources/$(LIGHT_TERRARIUM).lv2/modgui $(DESTDIR)$(PREFIX)/lib/lv2/$(LIGHT_TERRARIUM).lv2/
 
 # (a sub-make, so that with -j nothing is installed before everything is built)
 install: build
-	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch install-range-octaver install-range-octaver-midi install-mod-terrarium-poly-octave
+	$(MAKE) install-tetr4-switch install-hept7-switch install-gossiper install-kill-switch install-range-octaver install-range-octaver-midi install-light-terrarium-poly-octave
 
 install-user: build
 	install -d ~/.lv2/
@@ -206,7 +206,7 @@ install-user: build
 	cp -r resources/$(KILL_SWITCH).lv2/ ~/.lv2/$(KILL_SWITCH).lv2
 	cp -r resources/$(RANGE_OCTAVER).lv2/ ~/.lv2/$(RANGE_OCTAVER).lv2
 	cp -r resources/$(RANGE_OCTAVER_MIDI).lv2/ ~/.lv2/$(RANGE_OCTAVER_MIDI).lv2
-	cp -r resources/$(MOD_TERRARIUM).lv2/ ~/.lv2/$(MOD_TERRARIUM).lv2
+	cp -r resources/$(LIGHT_TERRARIUM).lv2/ ~/.lv2/$(LIGHT_TERRARIUM).lv2
 
 # --------------------------------------------------------------
 
@@ -217,6 +217,6 @@ uninstall-user:
 	rm -r ~/.lv2/$(KILL_SWITCH).lv2
 	rm -r ~/.lv2/$(RANGE_OCTAVER).lv2
 	rm -r ~/.lv2/$(RANGE_OCTAVER_MIDI).lv2
-	rm -r ~/.lv2/$(MOD_TERRARIUM).lv2
+	rm -r ~/.lv2/$(LIGHT_TERRARIUM).lv2
 
 # --------------------------------------------------------------
