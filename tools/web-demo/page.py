@@ -134,7 +134,7 @@ def build(out: Path, plugin: dict, wasm: Path, head: str = "", install: str = ""
 {head}</head>
 <body class="try">
 <header class="try-head">
-  <a class="try-back" href="../../index.html#plugins"><span aria-hidden="true">←</span> All the plugins</a>
+  <a class="try-back" href="../../index.html#{name}"><span aria-hidden="true">←</span> All the plugins</a>
   <h1>{esc(plugin["title"])}</h1>
   <div class="try-links"><a class="btn on-dark" href="manual.html">User manual</a>{install_button}</div>
 </header>

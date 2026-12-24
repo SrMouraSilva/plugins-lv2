@@ -458,8 +458,9 @@ so they look like the manuals of the device (the pictures of a manual are files 
 * **Store links are checked, not trusted**: each build of the site asks the MOD store which plugins it has (`tools/store/published.py`) and only those get a *Store page*
   link, on the card and in the site's copy of the manual, whatever `manual.json` says. If the store does not answer, the link is left out with a warning. A plugin that
   enters the store gets its link at the next build of the site. The manuals on the units and the Readme are not checked: their links are written by hand.
-* **The landing page has two sections**, *Effects* and *Utilities* (`UTILITIES` in `build_site.py`). The text of a card is `card` of `manual.json` (else its
-  `subtitle`), one sentence; the cover shows the three effects of `COVER`; only the utilities say "for MOD devices". No badges on the cards, and one filled button in each, in the colour of
+* **The landing page has two sections**, *Utilities* first (the plugins that were officially released) and then *Effects* (`UTILITIES` in `build_site.py`). The text of a card is `card` of `manual.json` (else its
+  `subtitle`), one sentence; the cover shows the three utilities of `COVER`, real pedals in use, whole and
+  legible, never the abstract thumbnails; only the utilities say "for MOD devices". No badges on the cards, and one filled button in each, in the colour of
   the plugin; the strip of colours is only on the cover. A card shows the first frame of `<name>-demo.webp` and plays it one card at a time, with a pause button
   (`cards.js`). The site has its own font (Figtree, `tools/site/fonts/`); the manuals on a unit do not, to stay small.
 * **A new plugin** appears on the site by being added to `PLUGINS` in `tools/site/build_site.py` and having `docs/manual.md`,

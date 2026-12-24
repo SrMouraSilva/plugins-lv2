@@ -59,8 +59,9 @@ RESOURCES = ROOT / "plugins" / "resources"
 PLUGINS = ["gossiper", "tetr4-switch", "hept7-switch", "kill-switch", "range-octaver", "range-octaver-midi",
            "light-terrarium-poly-octave"]
 
-# On the cover of the landing page, from left to right (site.css places three): effects, which is what its button offers
-COVER = ["kill-switch", "range-octaver", "light-terrarium-poly-octave"]
+# On the cover of the landing page, as on a pedalboard: the first one wide, the others under it (site.css places three). The plugins that were
+# released, in use: (plugin, a picture of docs/images/ with nothing behind it, its width in pixels)
+COVER = [("hept7-switch", "panel.webp", 1200), ("tetr4-switch", "panel.webp", 640), ("gossiper", "gossiper-overview.webp", 640)]
 
 # "Listen" on the cards of the effects (listen.js). Off: a few seconds of sound did not make clear what each effect does
 LISTEN = False
@@ -270,7 +271,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
     print(f"in the MOD store: {', '.join(in_store) or 'none'}")
     installs = installs or {}
     bar_css = f'<style>{(HERE / "bar.css").read_text()}</style>\n'
-    tries = [plugin_data(name) for name in sorted(PLUGINS, key=lambda n: (COVER + PLUGINS).index(n))
+    tries = [plugin_data(name) for name in PLUGINS
              if wasm is not None and not web_demo.DEMOS[name].get("hidden", False) and (wasm / f"{name}.wasm").is_file()]
     for name in PLUGINS:
         data = plugin_data(name)
@@ -285,7 +286,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         page = store_link(pictures.reserve((target / "manual.html").read_text(encoding="utf-8")), store.store_page(name), name in in_store)
         data["try"] = any(p["name"] == name for p in tries)
         actions = ([("try.html", "Try it")] if data["try"] else []) + ([(installs[name], "Install on MOD")] if name in installs else [])
-        page = put(page, "<body>", site_bar("../../index.html#plugins", "All the plugins", actions))
+        page = put(page, "<body>", site_bar(f"../../index.html#{name}", "All the plugins", actions))
         (target / "manual.html").write_text(point_to_markdown(
             page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, head=head + bar_css), encoding="utf-8")
         docs = data["bundle"] / "docs"
@@ -322,7 +323,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         (out / "guides" / f"{page}.html").write_text(document, encoding="utf-8")
         print(f"guides/{page}.html: {len(document) // 1024} KB")
 
-    (out / "index.html").write_text(index(plugins, repo, ref, installs), encoding="utf-8")
+    (out / "index.html").write_text(index(plugins, repo, ref, installs, cover_pictures(out)), encoding="utf-8")
     (out / "build-your-own.html").write_text(build_your_own(repo, ref), encoding="utf-8")
     (out / "llms.txt").write_text(llms(repo, ref), encoding="utf-8")
     print("index.html, build-your-own.html, llms.txt")
@@ -414,7 +415,20 @@ def llms(repo: str, ref: str) -> str:
 """
 
 
-def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
+def cover_pictures(out: Path) -> list:
+    """Writes the pictures of the cover; [(plugin, width, height)]"""
+    sizes = []
+    for name, file, width in COVER:
+        with Image.open(RESOURCES / f"{name}.lv2" / "docs" / "images" / file) as picture:
+            picture = picture.convert("RGBA")
+            picture = picture.crop(picture.getbbox())
+            picture = picture.resize((width, round(picture.height * width / picture.width)), Image.LANCZOS)
+            picture.save(out / f"cover-{name}.webp", "WEBP", quality=88, method=6)
+            sizes.append((name, *picture.size))
+    return sizes
+
+
+def index(plugins: list, repo: str, ref: str, installs: dict, cover: list) -> str:
     def card(p: dict) -> str:
         name = p["name"]
         accent = p["colors"][0]
@@ -431,7 +445,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
                   '<button type="button" class="effect" hidden>Effect on</button></div>') if LISTEN and p["try"] and "listen" in web_demo.DEMOS[name] else ""
         # The colours of its manual, for its button and its links
         colours = f'--accent: {p["accent"]}; --accent-dark: {p["accentDark"]}'
-        return (f'<article class="plugin" style="{colours}">'
+        return (f'<article class="plugin" id="{name}" style="{colours}">'
                 f'<div class="plugin-media" data-name="{esc(p["title"])}" data-animation="plugins/{name}/demo.webp">'
                 f'<img src="plugins/{name}/still.webp" alt="{esc(p["title"])} on a pedalboard" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy">'
                 f'<button type="button" class="move" hidden>{PLAY_PAUSE}</button>{listen}</div>'
@@ -439,7 +453,8 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
                 f'<p>{esc(p.get("card") or p.get("subtitle", ""))}</p>'
                 f'{actions}<p class="more">{links}</p></article>')
 
-    trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for name in COVER for p in plugins if p["name"] == name)
+    title = {p["name"]: p["title"] for p in plugins}
+    board = "".join(f'<a href="#{name}"><img src="cover-{name}.webp" alt="{esc(title[name])}" width="{width}" height="{height}"></a>' for name, width, height in cover)
     install_help = ('<br><b>Install on MOD</b> needs no download: plug the unit into the computer with the USB cable, then press it.' if installs else "")
     demos = any(p["try"] for p in plugins)
     lead = "Play a guitar through them here, in your browser." if demos else "Each one has a user manual, written for someone who has never used it."
@@ -449,25 +464,25 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
   <div class="cover-inner">
     <div class="cover-text">
       <h1>Plugins for MOD devices</h1>
-      <p class="cover-tagline">Effects and switches for your pedalboard.</p>
+      <p class="cover-tagline">Switches and effects for your pedalboard.</p>
       <p class="cover-sub">LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo, and everything we learned making their touch-friendly interfaces.</p>
-      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#effects">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="#download">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
+      <p class="actions hero-actions"><a class="btn primary on-dark" href="#download">Download</a>{'<a class="btn on-dark" href="#effects">Try the effects</a>' if demos else ""}<a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
     </div>
-    <div class="trio" aria-hidden="true">{trio}</div>
+    <div class="board">{board}</div>
   </div>
   <div class="cover-strip"></div>
 </header>
 <main class="site">
   <span id="plugins"></span>
-  <section class="block" id="effects">
-    <h2>Effects</h2>
-    <p class="lead">{lead}{install_help}</p>
-    <div class="plugins pairs">{cards(False)}</div>
-  </section>
   <section class="block" id="utilities">
     <h2>Utilities</h2>
-    <p class="lead">They make no sound of their own: they switch your other plugins, or show what your controller did.</p>
+    <p class="lead">They make no sound of their own: they switch your other plugins, or show what your controller did.{install_help}</p>
     <div class="plugins">{cards(True)}</div>
+  </section>
+  <section class="block" id="effects">
+    <h2>Effects</h2>
+    <p class="lead">{lead}</p>
+    <div class="plugins pairs">{cards(False)}</div>
   </section>
   <section class="block" id="download">
     <h2>Download</h2>
