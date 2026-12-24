@@ -31,6 +31,11 @@ original license:
   * tools/manual/interactive/host.css (the gear icon)
     The "settings" icon of Material Design Icons, Copyright Google LLC. Apache License 2.0.
 
+  * tools/web-demo/audio/*.mp3
+    Three excerpts of GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, ISMIR 2018), CC BY 4.0,
+    https://zenodo.org/records/3371780: shortened, with the level changed and encoded as MP3 (the takes are named in
+    tools/web-demo/demos.json). Played by the demos of the documentation site; not installed.
+
   * plugins/src/hmi/widget-font.h (FONT_BIG)
     The classic 5 x 7 column font that many LCD libraries carry. TODO before a release: confirm which
     source it should be credited to; the 3 x 5 font in the same file was drawn for this project.
@@ -59,7 +64,7 @@ algorithm, filter bank layout and rate conversion filters rewritten in C, two of
 (plugins/src/light-terrarium/lt-dsp.md). plugins/src/light-terrarium/compat/util/FastSqrt.h is a changed copy of a file of
 the project (MIT), and the shelf filters of the plugin use the formulas of Q.
 
-The tests download, and do not include, recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780), of
+The tests download, and do not include, other recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780), of
 IDMT-SMT-Guitar (Fraunhofer IDMT, CC BY-NC-ND 4.0, https://zenodo.org/records/7544110; used only to measure) and,
 for the listening comparison, the other octavers named in tools/octaver-test/third_party/build.sh, which keep their own
 licenses.
