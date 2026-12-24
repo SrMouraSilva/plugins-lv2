@@ -9,6 +9,16 @@
 .trio img:nth-child(3) { left: calc(var(--s) * 1.26); top: calc(var(--s) * .53); transform: rotate(9deg); }
 .cover h1, .block h2 { text-wrap: balance; }
 .hero-actions { margin-top: 28px; }
+@media (max-width: 700px) {      /* the first pedal has to show on a phone without scrolling */
+  .cover-inner { padding: 32px 16px 36px; gap: 24px; }
+  .cover h1 { font-size: 40px; }
+  .cover-tagline { margin-top: 12px; }
+  .cover-sub { margin-top: 12px; }
+  .hero-actions { margin-top: 20px; }
+  .hero-actions .btn { padding: 0 15px; }
+  .cover-text { flex: none; }        /* its 380 px are a width, and here the column would make them a height */
+  .trio { display: none; }           /* the cards are right below */
+}
 
 .site { max-width: 1240px; margin: 0 auto; padding: 56px 40px 24px; }
 @media (max-width: 700px) { .site { padding: 36px 16px 8px; } }
@@ -40,8 +50,7 @@
 .plugin-media button:hover, .plugin-media button:focus-visible { opacity: 1; }
 .plugin-media button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .plugin-media:not(.is-playing) .pause, .plugin-media.is-playing .play { display: none; }
-.plugin h3 { margin: 0; font-size: 24px; }
-.plugin .tag { margin: 4px 0 14px; color: var(--muted); font-size: 15px; }
+.plugin h3 { margin: 0 0 8px; font-size: 24px; }
 .plugin > p { margin: 0 0 12px; }
 .plugin .actions { margin-top: auto; padding-top: 12px; }
 .btn.outline { color: var(--link); background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--link) 45%, transparent); }

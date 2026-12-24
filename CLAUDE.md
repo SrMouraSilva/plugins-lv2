@@ -455,7 +455,7 @@ so they look like the manuals of the device (but each page is one file, with its
   link, on the card and in the site's copy of the manual, whatever `manual.json` says. If the store does not answer, the link is left out with a warning. A plugin that
   enters the store gets its link at the next build of the site. The manuals on the units and the Readme are not checked: their links are written by hand.
 * **The landing page has two sections**, *Effects* and *Utilities* (`UTILITIES` in `build_site.py`). The text of a card is `card` of `manual.json` (else its
-  `subtitle`); only the utilities say "for MOD devices". No badges on the cards, and one filled button in each, in the colour of
+  `subtitle`), one sentence; the cover shows the three effects of `COVER`; only the utilities say "for MOD devices". No badges on the cards, and one filled button in each, in the colour of
   the plugin; the strip of colours is only on the cover. A card shows the first frame of `<name>-demo.webp` and plays it one card at a time, with a pause button
   (`cards.js`). The site has its own font (Figtree, `tools/site/fonts/`); the manuals on a unit do not, to stay small.
 * **A new plugin** appears on the site by being added to `PLUGINS` in `tools/site/build_site.py` and having `docs/manual.md`,

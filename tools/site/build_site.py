@@ -57,6 +57,9 @@ RESOURCES = ROOT / "plugins" / "resources"
 PLUGINS = ["gossiper", "tetr4-switch", "hept7-switch", "kill-switch", "range-octaver", "range-octaver-midi",
            "light-terrarium-poly-octave"]
 
+# On the cover of the landing page, from left to right (site.css places three): effects, which is what its button offers
+COVER = ["kill-switch", "range-octaver", "light-terrarium-poly-octave"]
+
 # The ones that are not effects: they have a section of their own on the landing page
 UTILITIES = {"gossiper", "tetr4-switch", "hept7-switch"}
 
@@ -144,9 +147,17 @@ def link_fixer(source: Path, guides: dict, repo: str, ref: str):
     return fix
 
 
-def font(folder: str) -> str:
-    """The font of the site (the manuals of the device use the one of the system: they have to be small)"""
-    return (f'<link rel="preload" href="{folder}fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>\n'
+def site_head(folder: str, repo: str, title: str, description: str) -> str:
+    """What the <head> of every page of the site has, and a manual on a unit has not: its icon, the picture a shared link shows and the
+    font (the manuals of the units use the one of the system: they have to be small). `folder`: where the site starts, seen from the page"""
+    owner, project = repo.split("/")
+    picture = f"https://{owner.lower()}.github.io/{project}/social-preview.png"      # has to be a full address
+    return (f'<link rel="icon" type="image/svg+xml" href="{folder}icon.svg">\n'
+            f'<meta property="og:type" content="website">\n<meta property="og:title" content="{esc(title)}">\n'
+            f'<meta property="og:description" content="{esc(description)}">\n<meta property="og:image" content="{picture}">\n'
+            '<meta property="og:image:width" content="1280">\n<meta property="og:image:height" content="640">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            f'<link rel="preload" href="{folder}fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>\n'
             f'<style>@font-face {{ font-family: Figtree; src: url({folder}fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }} '
             ':root { --font: Figtree, "Avenir Next", "Segoe UI", system-ui, sans-serif; }</style>\n')
 
@@ -162,9 +173,9 @@ def file_name(path: str) -> str:
     return "/".join(parts[-2:]) if parts[-1] == "README.md" else parts[-1]
 
 
-def point_to_markdown(page: str, address: str, note: str, top: bool, root: str) -> str:
-    """Adds to a page the font of the site (`root`: where the site starts, seen from the page) and the link to the Markdown it is made from: in its head, for programs, and at its top or its end"""
-    page = page.replace("</head>", f'<link rel="alternate" type="text/markdown" href="{esc(address)}">\n{font(root)}</head>', 1)
+def point_to_markdown(page: str, address: str, note: str, top: bool, head: str) -> str:
+    """Adds to a page what the site has in its `head`, and the link to the Markdown it is made from: in its head, for programs, and at its top or its end"""
+    page = page.replace("</head>", f'<link rel="alternate" type="text/markdown" href="{esc(address)}">\n{head}</head>', 1)
     note = f'<p class="as-markdown">{note.format(link=f"""<a href="{esc(address)}">{esc(file_name(address))}</a>""")}</p>'
     style = "<style>.as-markdown { margin: 0; color: var(--muted); font-size: 15px; }</style>"
     mark = '<main class="pages">' if top else '<footer class="footer">'
@@ -202,6 +213,8 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
     (out / "guides").mkdir()
     (out / ".nojekyll").write_text("")
     shutil.copytree(HERE / "fonts", out / "fonts")
+    shutil.copy(HERE / "icon.svg", out)
+    shutil.copy(ROOT / "docs/social-preview/social-preview.png", out)
 
     # --- the manuals and the pictures of the landing page
     plugins = []
@@ -215,9 +228,10 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         target = out / "plugins" / name
         target.mkdir()
         manual.build(name, target / "manual.html")
+        head = site_head("../../", repo, f'{data["title"]}: user manual', data["tagline"])
         page = store_link((target / "manual.html").read_text(encoding="utf-8"), store.store_page(name), name in in_store)
         (target / "manual.html").write_text(point_to_markdown(
-            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, root="../../"), encoding="utf-8")
+            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, head=head), encoding="utf-8")
         docs = data["bundle"] / "docs"
         shutil.copy(docs / "alternative-thumbnail.webp", target / "thumbnail.webp")
         shutil.copy(docs / "images" / f"{name}-demo.webp", target / "demo.webp")
@@ -227,21 +241,22 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         hidden = web_demo.DEMOS[name].get("hidden", False)
         data["try"] = wasm is not None and not hidden and (wasm / f"{name}.wasm").is_file()
         if data["try"]:
-            web_demo.build(out, data, wasm, font("../../"))
+            web_demo.build(out, data, wasm, site_head("../../", repo, f'Try {data["title"]} in your browser', data["tagline"]))
         elif wasm is not None and not hidden:
             print(f"warning: no {name}.wasm in {wasm}: the site has no demo of it", file=sys.stderr)
         plugins.append(data)
 
     # --- the guides
     guides = {Path(source): page for source, page, _ in GUIDES}
-    for source, page, _ in GUIDES:
+    for source, page, text in GUIDES:
         path = ROOT / source
         config = {**GUIDE_THEME, "tagline": GUIDE_TAGLINES[page], **({"title": GUIDE_TITLES[page]} if page in GUIDE_TITLES else {}),
                   "links": [{"label": "All the guides", "url": "../build-your-own.html"},
                             {"label": "Source on GitHub", "url": f"https://github.com/{repo}/blob/{ref}/{source}"}]}
         document = manual.render(path.read_text(encoding="utf-8"), path.parent, config, page,
                                  fix_links=link_fixer(path, guides, repo, ref))
-        document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True, root="../")
+        document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True,
+                                     head=site_head("../", repo, guide_title(source, page), text))
         (out / "guides" / f"{page}.html").write_text(document, encoding="utf-8")
         print(f"guides/{page}.html: {len(document) // 1024} KB")
 
@@ -269,7 +284,7 @@ def shell(title: str, description: str, body: str, repo: str, ref: str, head: st
 :root {{ --brand: #1d2358; --brand-2: #0b0e2b; --accent: #3342c4; --accent-dark: #a9b6ff; --strip: linear-gradient(90deg, {strip}); }}
 {css}
 </style>
-{font("")}</head>
+{site_head("", repo, title, description)}</head>
 <body>
 {body}<footer class="site-footer">
  <p><a href="https://github.com/{repo}">{esc(repo)}</a> · Apache-2.0 · built from {esc(ref)} @ {esc(sha)} {esc(date)}</p>
@@ -356,13 +371,12 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
                 f'<div class="plugin-media" data-name="{esc(p["title"])}" data-animation="plugins/{name}/demo.webp">'
                 f'<img src="plugins/{name}/still.webp" alt="{esc(p["title"])} on a pedalboard" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy">'
                 f'<button type="button" hidden>{PLAY_PAUSE}</button></div>'
-                f'<h3>{esc(p["title"])}</h3><p class="tag">{esc(p.get("tagline", ""))}</p>'
+                f'<h3>{esc(p["title"])}</h3>'
                 f'<p>{esc(p.get("card") or p.get("subtitle", ""))}</p>'
                 f'{actions}<p class="more">{links}</p></article>')
 
-    trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for p in plugins[:3])      # site.css places three
-    install_help = ('<p class="lead"><b>Install on MOD</b>, on each plugin, needs no download: plug the unit into the computer with the USB cable and '
-                    'open the link.</p>' if installs else "")
+    trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for name in COVER for p in plugins if p["name"] == name)
+    install_help = ('<br><b>Install on MOD</b> needs no download: plug the unit into the computer with the USB cable, then press it.' if installs else "")
     demos = any(p["try"] for p in plugins)
     lead = "Play a guitar through them here, in your browser." if demos else "Each one has a user manual, written for someone who has never used it."
     cards = lambda utilities: "".join(card(p) for p in plugins if (p["name"] in UTILITIES) == utilities)
@@ -373,7 +387,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
       <h1>Plugins for MOD devices</h1>
       <p class="cover-tagline">Effects and switches for your pedalboard.</p>
       <p class="cover-sub">LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo, and everything we learned making their touch-friendly interfaces.</p>
-      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#effects">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="https://github.com/{repo}/releases">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
+      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#effects">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="#download">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
     </div>
     <div class="trio" aria-hidden="true">{trio}</div>
   </div>
@@ -383,7 +397,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
   <span id="plugins"></span>
   <section class="block" id="effects">
     <h2>Effects</h2>
-    <p class="lead">{lead}</p>
+    <p class="lead">{lead}{install_help}</p>
     <div class="plugins pairs">{cards(False)}</div>
   </section>
   <section class="block" id="utilities">
@@ -393,9 +407,8 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
   </section>
   <section class="block" id="download">
     <h2>Download</h2>
-    <p class="lead">Builds for <b>MOD Duo</b>, <b>MOD Duo X</b> and <b>MOD Dwarf</b> are published on the
-    <a href="https://github.com/{repo}/releases">Releases</a> page for every commit; the one marked <b>Latest</b> is the most recent build of the main branch.
-    Each archive holds the <code>.lv2</code> bundle folder.</p>{install_help}
+    <p class="lead">Every plugin, ready for <b>MOD Dwarf</b>, <b>MOD Duo X</b> and <b>MOD Duo</b>, and for <b>MOD Desktop</b> on macOS, Windows and Linux.</p>
+    <p class="actions"><a class="btn primary" href="https://github.com/{repo}/releases/latest">Get the latest release</a></p>
   </section>
   <section class="block" id="guides">
     <h2>Build your own</h2>

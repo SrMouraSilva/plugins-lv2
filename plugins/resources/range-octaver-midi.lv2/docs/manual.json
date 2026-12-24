@@ -3,7 +3,7 @@
   "eyebrow": "SrMouraSilva · Plugin manual",
   "tagline": "The notes you choose, on a jack of their own and as MIDI.",
   "subtitle": "A note range separated from the rest, with octaves and MIDI notes, for MOD Dwarf and MOD Duo X",
-  "card": "A note range separated from the rest, with octaves and MIDI notes.",
+  "card": "Separates the notes you choose from the rest, on a jack of their own, with octaves and as MIDI.",
   "badges": [
     "Note range",
     "Separate range output",

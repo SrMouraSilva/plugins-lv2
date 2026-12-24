@@ -3,6 +3,7 @@
   "eyebrow": "Steven Schulteis + SrMouraSilva · Plugin manual",
   "tagline": "Polyphonic octaves for MOD units.",
   "subtitle": "One and two octaves down and one up, chords included: the original effect of terrarium-poly-octave by Steven Schulteis (MIT), and three lighter and faster modes.",
+  "card": "One and two octaves down and one up, chords included: the original effect by Steven Schulteis, and three lighter and faster modes.",
   "badges": ["Polyphonic", "Down 2, Down 1, Up 1", "Four modes"],
   "edition": "User manual · November 2026 edition",
   "version": "v0.0.11",
