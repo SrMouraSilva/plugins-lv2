@@ -7,13 +7,13 @@
 .trio img:nth-child(1) { left: 0; top: calc(var(--s) * .37); transform: rotate(-8deg); }
 .trio img:nth-child(2) { left: calc(var(--s) * .63); top: 0; transform: rotate(3deg); z-index: 2; }
 .trio img:nth-child(3) { left: calc(var(--s) * 1.26); top: calc(var(--s) * .53); transform: rotate(9deg); }
+.cover h1, .block h2 { text-wrap: balance; }
 .hero-actions { margin-top: 28px; }
 
 .site { max-width: 1240px; margin: 0 auto; padding: 56px 40px 24px; }
 @media (max-width: 700px) { .site { padding: 36px 16px 8px; } }
 .block { margin: 0 0 64px; }
 .block h2 { margin: 0 0 8px; }
-.block h2::after { content: ""; display: block; width: 64px; height: 5px; margin-top: 14px; border-radius: 3px; background: var(--strip); }
 .lead { max-width: 46em; margin: 18px 0 30px; color: var(--muted); font-size: 18px; }
 
 /* buttons */
@@ -30,11 +30,18 @@
 .plugins { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px; }
 @media (min-width: 800px) { .plugins.pairs { grid-template-columns: 1fr 1fr; } }
 .plugin { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 28px 28px 24px; border-radius: var(--radius); background: var(--sheet); box-shadow: var(--shadow); }
-.plugin::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--strip); }
-.plugin-head { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
-.plugin-thumb { flex: none; border-radius: 26px; box-shadow: 0 10px 22px -10px rgba(10, 14, 40, .6); }
+.plugin { --link: var(--accent); }
+@media (prefers-color-scheme: dark) { .plugin { --link: var(--accent-dark); } }
+.plugin .btn.primary { background: var(--accent); }
+.plugin-media { position: relative; margin: -28px -28px 24px; background: #14161d; }
+.plugin-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 20px 48px; object-fit: contain; }
+.plugin-media button { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; background: rgba(8, 10, 18, .72); cursor: pointer; opacity: .75; transition: opacity .15s; touch-action: manipulation; }
+.plugin-media button[hidden] { display: none; }
+.plugin-media button:hover, .plugin-media button:focus-visible { opacity: 1; }
+.plugin-media button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+.plugin-media:not(.is-playing) .pause, .plugin-media.is-playing .play { display: none; }
 .plugin h3 { margin: 0; font-size: 24px; }
-.plugin .tag { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.plugin .tag { margin: 4px 0 14px; color: var(--muted); font-size: 15px; }
 .plugin > p { margin: 0 0 12px; }
 .plugin .actions { margin-top: auto; padding-top: 12px; }
 .btn.outline { color: var(--link); background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--link) 45%, transparent); }
@@ -45,11 +52,6 @@
 .plugin .more a:first-child { color: var(--head); }
 .plugin .more a:hover { text-decoration: underline; }
 .plugin .more { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 4px 0 0; }
-.demo { margin: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
-.demo[open] { box-shadow: none; }
-.demo summary::after { right: 0; color: var(--link); background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
-.demo img { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 12px; background: #14161d; }
-.demo summary { padding: 12px 44px 0 0; min-height: 44px; font-size: 14px; color: var(--muted); }
 
 /* the guides */
 .guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
@@ -64,4 +66,3 @@
 .cover-eyebrow a { color: inherit; }
 
 .site-footer { padding: 24px 16px 56px; text-align: center; color: var(--muted); font-size: 13px; }
-.site-footer .footer-strip { height: 4px; max-width: 200px; margin: 0 auto 14px; border-radius: 2px; background: var(--strip); }

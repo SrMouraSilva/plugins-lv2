@@ -452,7 +452,9 @@ so they look like the manuals of the device (but each page is one file, with its
   The job `cloud` keeps the links in a cache keyed by the hash of `plugins/` (without `docs/`), `store/` and `cloud_build.py`: when none changed (a push of only documentation)
   it reuses them and builds nothing; only a build that succeeded is cached.
 * **The landing page has two sections**, *Effects* and *Utilities* (`UTILITIES` in `build_site.py`). The text of a card is `card` of `manual.json` (else its
-  `subtitle`); only the utilities say "for MOD devices". No badges on the cards, and one filled button in each.
+  `subtitle`); only the utilities say "for MOD devices". No badges on the cards, and one filled button in each, in the colour of
+  the plugin; the strip of colours is only on the cover. A card shows the first frame of `<name>-demo.webp` and plays it one card at a time, with a pause button
+  (`cards.js`). The site has its own font (Figtree, `tools/site/fonts/`); the manuals on a unit do not, to stay small.
 * **A new plugin** appears on the site by being added to `PLUGINS` in `tools/site/build_site.py` and having `docs/manual.md`,
   `docs/manual.json` (title, tagline, badges, colours, links), `docs/alternative-thumbnail.webp` and the two animations (.webp). **A new guide**
   is added to `GUIDES` (and `GUIDE_TAGLINES`) in the same file.

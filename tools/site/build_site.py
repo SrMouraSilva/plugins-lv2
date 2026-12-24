@@ -12,7 +12,7 @@ Builds the documentation site (static HTML, for GitHub Pages) into a folder:
     _site/build-your-own.html           the guides for developers, each one as a page and as Markdown
     _site/llms.txt                      the same guides as a list of Markdown files, for an LLM
     _site/plugins/<plugin>/manual.html  the user manual of each plugin (built from its docs/manual.md)
-    _site/plugins/<plugin>/*.webp|gif   the picture and the GIFs shown on the landing page
+    _site/plugins/<plugin>/*.webp       the pictures and the animation of the landing page
     _site/plugins/<plugin>/try.html     the plugin running in the page (only with --wasm: tools/web-demo/README.md)
     _site/guides/<guide>.html           the guides for developers (docs/*.md and the preview's README)
 
@@ -42,6 +42,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "manual"))
 sys.path.insert(0, str(ROOT / "tools" / "web-demo"))
+from PIL import Image  # noqa: E402
 import build_manual_html as manual  # noqa: E402
 import page as web_demo  # noqa: E402
 
@@ -57,6 +58,9 @@ UTILITIES = {"gossiper", "tetr4-switch", "hept7-switch"}
 # The mark of a link that opens another site
 ARROW = ('<svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" '
          'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+PLAY_PAUSE = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="play" d="M4.5 2.6v10.8L13 8z"/>'
+              '<path class="pause" d="M3.5 3h3v10h-3zM9.5 3h3v10h-3z"/></svg>')
 
 # (source, page, one line for the card)
 GUIDES = [
@@ -135,6 +139,13 @@ def link_fixer(source: Path, guides: dict, repo: str, ref: str):
     return fix
 
 
+def font(folder: str) -> str:
+    """The font of the site (the manuals of the device use the one of the system: they have to be small)"""
+    return (f'<link rel="preload" href="{folder}fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>\n'
+            f'<style>@font-face {{ font-family: Figtree; src: url({folder}fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }} '
+            ':root { --font: Figtree, "Avenir Next", "Segoe UI", system-ui, sans-serif; }</style>\n')
+
+
 def raw(path: str, repo: str, ref: str) -> str:
     """The address of a file of the repository as plain text"""
     return f"https://raw.githubusercontent.com/{repo}/{ref}/{path}"
@@ -146,9 +157,9 @@ def file_name(path: str) -> str:
     return "/".join(parts[-2:]) if parts[-1] == "README.md" else parts[-1]
 
 
-def point_to_markdown(page: str, address: str, note: str, top: bool) -> str:
-    """Adds to a page the link to the Markdown it is made from: in its head, for programs, and at its top or its end"""
-    page = page.replace("</head>", f'<link rel="alternate" type="text/markdown" href="{esc(address)}">\n</head>', 1)
+def point_to_markdown(page: str, address: str, note: str, top: bool, root: str) -> str:
+    """Adds to a page the font of the site (`root`: where the site starts, seen from the page) and the link to the Markdown it is made from: in its head, for programs, and at its top or its end"""
+    page = page.replace("</head>", f'<link rel="alternate" type="text/markdown" href="{esc(address)}">\n{font(root)}</head>', 1)
     note = f'<p class="as-markdown">{note.format(link=f"""<a href="{esc(address)}">{esc(file_name(address))}</a>""")}</p>'
     style = "<style>.as-markdown { margin: 0; color: var(--muted); font-size: 15px; }</style>"
     mark = '<main class="pages">' if top else '<footer class="footer">'
@@ -173,6 +184,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
     (out / "plugins").mkdir(parents=True)
     (out / "guides").mkdir()
     (out / ".nojekyll").write_text("")
+    shutil.copytree(HERE / "fonts", out / "fonts")
 
     # --- the manuals and the pictures of the landing page
     plugins = []
@@ -183,17 +195,17 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         manual.build(name, target / "manual.html")
         page = (target / "manual.html").read_text(encoding="utf-8")
         (target / "manual.html").write_text(point_to_markdown(
-            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False), encoding="utf-8")
+            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, root="../../"), encoding="utf-8")
         docs = data["bundle"] / "docs"
-        for source, dest in [(docs / "alternative-thumbnail.webp", "thumbnail.webp"),
-                             (docs / "images" / f"{name}-demo.webp", "demo.webp"),
-                             (docs / "images" / f"{name}-settings.webp", "settings.webp")]:
-            if source.exists():
-                shutil.copy(source, target / dest)
+        shutil.copy(docs / "alternative-thumbnail.webp", target / "thumbnail.webp")
+        shutil.copy(docs / "images" / f"{name}-demo.webp", target / "demo.webp")
+        with Image.open(target / "demo.webp") as animation:     # its first frame, for when it does not play
+            data["size"] = animation.size
+            animation.convert("RGB").save(target / "still.webp", "WEBP", quality=88, method=6)
         hidden = web_demo.DEMOS[name].get("hidden", False)
         data["try"] = wasm is not None and not hidden and (wasm / f"{name}.wasm").is_file()
         if data["try"]:
-            web_demo.build(out, data, wasm)
+            web_demo.build(out, data, wasm, font("../../"))
         elif wasm is not None and not hidden:
             print(f"warning: no {name}.wasm in {wasm}: the site has no demo of it", file=sys.stderr)
         plugins.append(data)
@@ -207,7 +219,7 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
                             {"label": "Source on GitHub", "url": f"https://github.com/{repo}/blob/{ref}/{source}"}]}
         document = manual.render(path.read_text(encoding="utf-8"), path.parent, config, page,
                                  fix_links=link_fixer(path, guides, repo, ref))
-        document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True)
+        document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True, root="../")
         (out / "guides" / f"{page}.html").write_text(document, encoding="utf-8")
         print(f"guides/{page}.html: {len(document) // 1024} KB")
 
@@ -235,11 +247,10 @@ def shell(title: str, description: str, body: str, repo: str, ref: str, head: st
 :root {{ --brand: #1d2358; --brand-2: #0b0e2b; --accent: #3342c4; --accent-dark: #a9b6ff; --strip: linear-gradient(90deg, {strip}); }}
 {css}
 </style>
-</head>
+{font("")}</head>
 <body>
 {body}<footer class="site-footer">
-  <div class="footer-strip"></div>
-  <p><a href="https://github.com/{repo}">{esc(repo)}</a> · Apache-2.0 · built from {esc(ref)} @ {esc(sha)} {esc(date)}</p>
+ <p><a href="https://github.com/{repo}">{esc(repo)}</a> · Apache-2.0 · built from {esc(ref)} @ {esc(sha)} {esc(date)}</p>
 </footer>
 </body>
 </html>
@@ -317,19 +328,15 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
         links = f'<a href="plugins/{name}/manual.html">User manual</a>' + "".join(f'<a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", [])
                         if l["label"] != "Source code")
         actions = f'<p class="actions">{actions}</p>' if actions else ""
-        strip = ", ".join(f"{c} {i * 100 // len(p['colors'])}% {(i + 1) * 100 // len(p['colors'])}%" for i, c in enumerate(p["colors"]))
-        demo = ""
-        if (ROOT / "plugins/resources" / f"{name}.lv2/docs/images/{name}-demo.webp").exists():
-            demo = (f'<details class="demo"><summary>See it in action</summary>'
-                    + "".join(
-                        f'<img src="plugins/{name}/{kind}.webp" alt="{esc(alt)}" loading="lazy">'
-                        for kind, alt in (("demo", f'{p["title"]} on a pedalboard'), ("settings", f'The settings page of {p["title"]}')))
-                    + '</details>')
-        return (f'<article class="plugin" style="--a:{accent}; --strip: linear-gradient(90deg, {strip})">'
-                f'<div class="plugin-head"><img class="plugin-thumb" src="plugins/{name}/thumbnail.webp" alt="" width="104" height="104">'
-                f'<div><h3>{esc(p["title"])}</h3><p class="tag">{esc(p.get("tagline", ""))}</p></div></div>'
+        # The colours of its manual, for its button and its links
+        colours = f'--accent: {p["accent"]}; --accent-dark: {p["accentDark"]}'
+        return (f'<article class="plugin" style="{colours}">'
+                f'<div class="plugin-media" data-name="{esc(p["title"])}" data-animation="plugins/{name}/demo.webp">'
+                f'<img src="plugins/{name}/still.webp" alt="{esc(p["title"])} on a pedalboard" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy">'
+                f'<button type="button" hidden>{PLAY_PAUSE}</button></div>'
+                f'<h3>{esc(p["title"])}</h3><p class="tag">{esc(p.get("tagline", ""))}</p>'
                 f'<p>{esc(p.get("card") or p.get("subtitle", ""))}</p>'
-                f'{actions}<p class="more">{links}</p>{demo}</article>')
+                f'{actions}<p class="more">{links}</p></article>')
 
     trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for p in plugins[:3])      # site.css places three
     install_help = ('<p class="lead"><b>Install on MOD</b>, on each plugin, needs no download: plug the unit into the computer with the USB cable and '
@@ -374,6 +381,8 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
     <p class="actions"><a class="btn primary" href="build-your-own.html">Read the guides</a></p>
   </section>
 </main>
+<script>
+{(HERE / "cards.js").read_text()}</script>
 """
     return shell("SrMouraSilva plugins for MOD devices",
                  "LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo: try them in your browser, read their manuals and download them.", body, repo, ref)

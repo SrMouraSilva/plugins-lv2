@@ -31,6 +31,10 @@ original license:
   * tools/manual/interactive/host.css (the gear icon)
     The "settings" icon of Material Design Icons, Copyright Google LLC. Apache License 2.0.
 
+  * tools/site/fonts/figtree.woff2
+    Figtree, Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree). SIL Open Font License 1.1
+    (tools/site/fonts/LICENSE.figtree). Used by the documentation site; not installed.
+
   * tools/web-demo/audio/*.mp3
     Three excerpts of GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, ISMIR 2018), CC BY 4.0,
     https://zenodo.org/records/3371780: shortened, with the level changed and encoded as MP3 (the takes are named in

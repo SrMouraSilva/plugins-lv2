@@ -68,8 +68,8 @@ def frame(bundle: Path) -> str:
     return f"{document[:at]}<script>\n{interactive.script_safe(script)}\n</script>\n{document[at:]}"
 
 
-def build(out: Path, plugin: dict, wasm: Path) -> None:
-    """Writes plugins/<name>/try.html and what it loads. `plugin`: docs/manual.json, with its `name`"""
+def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
+    """Writes plugins/<name>/try.html and what it loads. `plugin`: docs/manual.json, with its `name`. `head`: more for its <head>"""
     import interactive
     import markdown
     name = plugin["name"]
@@ -110,7 +110,7 @@ def build(out: Path, plugin: dict, wasm: Path) -> None:
 :root {{ --brand: {plugin["brand"]}; --brand-2: {plugin["brand2"]}; --accent: {plugin["accent"]}; --accent-dark: {plugin["accentDark"]}; --strip: linear-gradient(90deg, {strip}); }}
 {css}
 </style>
-</head>
+{head}</head>
 <body class="try">
 <header class="try-head">
   <a class="try-back" href="../../index.html#plugins"><span aria-hidden="true">←</span> All the plugins</a>
