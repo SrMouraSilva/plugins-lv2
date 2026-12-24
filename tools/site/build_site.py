@@ -51,6 +51,13 @@ RESOURCES = ROOT / "plugins" / "resources"
 PLUGINS = ["gossiper", "tetr4-switch", "hept7-switch", "kill-switch", "range-octaver", "range-octaver-midi",
            "light-terrarium-poly-octave"]
 
+# The ones that are not effects: they have a section of their own on the landing page
+UTILITIES = {"gossiper", "tetr4-switch", "hept7-switch"}
+
+# The mark of a link that opens another site
+ARROW = ('<svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" '
+         'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
 # (source, page, one line for the card)
 GUIDES = [
     ("docs/custom-settings-pages.md", "custom-settings-pages",
@@ -301,18 +308,15 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
     def card(p: dict) -> str:
         name = p["name"]
         accent = p["colors"][0]
-        chips = "".join(f"<span>{esc(b)}</span>" for b in p.get("badges", []))
-        # What to do with it first (the first one stands out), then where else it is
-        buttons = [("User manual", f"plugins/{name}/manual.html")]
+        # One button that stands out, installing next to it, and the rest as plain links
+        actions = f'<a class="btn primary" href="plugins/{name}/try.html">Try it</a>' if p["try"] else ""
         if name in installs:
-            buttons.insert(0, ("Install on MOD", installs[name]))
-        if p["try"]:
-            buttons.insert(0, ("Try it", f"plugins/{name}/try.html"))
-        actions = "".join(
-            f'<a class="btn{" primary" if i == 0 else " install" if url == installs.get(name) else ""}" href="{esc(url)}"'
-            + (f' target="_blank" rel="noopener">{label} <span aria-hidden="true">↗</span></a>' if url == installs.get(name) else f">{label}</a>")
-            for i, (label, url) in enumerate(buttons))
-        links = "".join(f'<a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", []))
+            actions += (f'<a class="btn {"outline" if p["try"] else "primary"}" href="{esc(installs[name])}" target="_blank" rel="noopener">'
+                        f'Install on MOD{ARROW}</a>')
+        # (the source code is the same address for all of them, and the page has it at the top)
+        links = f'<a href="plugins/{name}/manual.html">User manual</a>' + "".join(f'<a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", [])
+                        if l["label"] != "Source code")
+        actions = f'<p class="actions">{actions}</p>' if actions else ""
         strip = ", ".join(f"{c} {i * 100 // len(p['colors'])}% {(i + 1) * 100 // len(p['colors'])}%" for i, c in enumerate(p["colors"]))
         demo = ""
         if (ROOT / "plugins/resources" / f"{name}.lv2/docs/images/{name}-demo.webp").exists():
@@ -324,36 +328,39 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
         return (f'<article class="plugin" style="--a:{accent}; --strip: linear-gradient(90deg, {strip})">'
                 f'<div class="plugin-head"><img class="plugin-thumb" src="plugins/{name}/thumbnail.webp" alt="" width="104" height="104">'
                 f'<div><h3>{esc(p["title"])}</h3><p class="tag">{esc(p.get("tagline", ""))}</p></div></div>'
-                f'<p>{esc(p.get("subtitle", ""))}</p><p class="chips">{chips}</p>'
-                f'<p class="actions">{actions}</p><p class="more">{links}</p>{demo}</article>')
+                f'<p>{esc(p.get("card") or p.get("subtitle", ""))}</p>'
+                f'{actions}<p class="more">{links}</p>{demo}</article>')
 
     trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for p in plugins[:3])      # site.css places three
-    badges = "".join(f"<span>{esc(p['title'])}</span>" for p in plugins)
     install_help = ('<p class="lead"><b>Install on MOD</b>, on each plugin, needs no download: plug the unit into the computer with the USB cable and '
                     'open the link.</p>' if installs else "")
     demos = any(p["try"] for p in plugins)
-    lead = ("Try the audio effects here, in your browser. Every plugin has a user manual, written for someone who has never used it." if demos
-            else "Each one has a user manual, written for someone who has never used it.")
+    lead = "Play a guitar through them here, in your browser." if demos else "Each one has a user manual, written for someone who has never used it."
+    cards = lambda utilities: "".join(card(p) for p in plugins if (p["name"] in UTILITIES) == utilities)
 
     body = f"""<header class="cover">
   <div class="cover-inner">
     <div class="cover-text">
-      <p class="cover-eyebrow">SrMouraSilva · Documentation</p>
       <h1>Plugins for MOD devices</h1>
       <p class="cover-tagline">Effects and switches for your pedalboard.</p>
-      <p class="cover-sub">LV2 utility plugins for MOD Dwarf, MOD Duo X and MOD Duo, and everything we learned making their touch-friendly interfaces.</p>
-      <p class="cover-badges">{badges}</p>
-      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#plugins">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="https://github.com/{repo}/releases">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
+      <p class="cover-sub">LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo, and everything we learned making their touch-friendly interfaces.</p>
+      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#effects">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="https://github.com/{repo}/releases">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
     </div>
     <div class="trio" aria-hidden="true">{trio}</div>
   </div>
   <div class="cover-strip"></div>
 </header>
 <main class="site">
-  <section class="block" id="plugins">
-    <h2>The plugins</h2>
+  <span id="plugins"></span>
+  <section class="block" id="effects">
+    <h2>Effects</h2>
     <p class="lead">{lead}</p>
-    <div class="plugins">{"".join(card(p) for p in plugins)}</div>
+    <div class="plugins pairs">{cards(False)}</div>
+  </section>
+  <section class="block" id="utilities">
+    <h2>Utilities</h2>
+    <p class="lead">They make no sound of their own: they switch your other plugins, or show what your controller did.</p>
+    <div class="plugins">{cards(True)}</div>
   </section>
   <section class="block" id="download">
     <h2>Download</h2>

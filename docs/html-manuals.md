@@ -92,6 +92,7 @@ Rebuild in the commit that changes the manual **or the interface** (screenshots)
 
 | Field | Use |
 |---|---|
+| `card` | the description on the card of the documentation site, when `subtitle` does not suit it (the manual does not show it) |
 | `title`, `tagline`, `subtitle`, `badges`, `eyebrow`, `edition` | the cover (all optional; the title falls back to the first `# ` of `manual.md`) |
 | `version` | the version of the **plugin** the manual was written or updated for (`v1.2.5`: its TTL's major.minor.micro at that moment), not of the manual. Repeat it in `manual.md` (the Specifications table, or a last line). `build_manual_html.py` warns when it differs from the TTL |
 | `hero` | the picture on the cover, relative to `docs/` (a 2x screenshot of the plugin; default `../modgui/screenshot.png`) |
