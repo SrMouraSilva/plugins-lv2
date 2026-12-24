@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-11-20T12:59:02.143Z",
         "reason": "own decision: the tight text inside borders is the magnified 128x64 screen of the Dwarf (tabs, footers and cells hug their borders on the real display, see the photos); the manual text and the buttons around it have normal padding; user did not confirm"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "plugins/resources/range-octaver.lv2/modgui/range-octaver.css"
+        ],
+        "createdAt": "2026-11-27T12:33:37.053Z",
+        "reason": "Project convention in CLAUDE.md (modgui rules): read-only information is shown flat, with a rule at its side in the colour of the state, so it does not look like a control"
       }
     ]
   }

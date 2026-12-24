@@ -12,7 +12,6 @@ behind the interface. What the reader sees and what they read comes from docs/in
 
 Needs `pip install markdown`. The TTL reader is the one of the modgui preview (tools/modgui-preview/ttl.py).
 """
-import base64
 import html
 import json
 import re
@@ -24,6 +23,8 @@ import markdown
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE / "interactive"
 sys.path.insert(0, str(HERE.parent / "modgui-preview"))
+sys.path.insert(0, str(HERE.parent.parent / "plugins" / "tools" / "minify"))
+import minify  # noqa: E402
 import ttl  # noqa: E402
 
 # What the page says around the plugin (a plugin can change any of it in the "text" of its interactive.json)
@@ -132,15 +133,18 @@ def json_safe(value) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
-def host_css() -> str:
-    """host.css, with `url(@name)` replaced by the picture vendor/mod-ui/name.png (MOD UI's own images) as a data: URI"""
-    def inline_picture(match):
-        raw = (ASSETS / "vendor" / "mod-ui" / f"{match.group(1)}.png").read_bytes()
-        return f'url("data:image/png;base64,{base64.b64encode(raw).decode("ascii")}")'
-    return re.sub(r"url\(@([\w-]+)\)", inline_picture, (ASSETS / "host.css").read_text(encoding="utf-8"))
+def host_css(pictures) -> str:
+    """
+    host.css, with `url(@name)` replaced by the address of the picture vendor/mod-ui/name.png (MOD UI's own images), as
+    `pictures(path, name)` of build_manual_html gives it: a file of the bundle, or the picture itself
+    """
+    def address(match):
+        path = ASSETS / "vendor" / "mod-ui" / f"{match.group(1)}.png"
+        return f'url("{pictures(path, "mod-ui-" + path.name)}")'
+    return re.sub(r"url\(@([\w-]+)\)", address, (ASSETS / "host.css").read_text(encoding="utf-8"))
 
 
-def frame_document(bundle: Path, platform: str = "dwarf") -> tuple:
+def frame_document(bundle: Path, pictures, platform: str = "dwarf") -> tuple:
     """The page of the frame: MOD UI's part (host.css, host.js, jQuery) and the files of the plugin. Returns (document, model)"""
     model = ttl.load_bundle(bundle)
     gui = model["gui"]
@@ -151,12 +155,12 @@ def frame_document(bundle: Path, platform: str = "dwarf") -> tuple:
               "ports": model["ports"], "parameters": model["parameters"]}
     data = {"effect": effect, "brand": model["brand"], "label": model["label"], "color": model["color"], "ns": "", "cns": "_x"}
 
-    css = mustache(read(gui["stylesheet"]), data)
-    icon = mustache(read(gui["iconTemplate"]), data)
+    css = minify.css(mustache(read(gui["stylesheet"]), data))
+    icon = minify.html(mustache(read(gui["iconTemplate"]), data))
     settings = ""
     if gui.get("settingsTemplate"):
         presets = {"factory": [{"uri": f"preset{i}", "label": p["label"]} for i, p in enumerate(model["presets"])], "user": []}
-        settings = mustache(read(gui["settingsTemplate"]), {**data, "presets": presets})
+        settings = minify.html(mustache(read(gui["settingsTemplate"]), {**data, "presets": presets}))
 
     controls = model["ports"]["control"]["input"] + model["ports"]["control"]["output"]
     config = {
@@ -171,7 +175,7 @@ def frame_document(bundle: Path, platform: str = "dwarf") -> tuple:
     document = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-{host_css()}
+{minify.css(host_css(pictures))}
 </style>
 <style>
 {css}
@@ -179,15 +183,15 @@ def frame_document(bundle: Path, platform: str = "dwarf") -> tuple:
 <body>
 <div class="ix-board"><div class="ix-stage"><div class="mod-pedal" mod-instance="/graph/plugin">{icon}</div></div></div>
 <div class="ix-window" hidden><div class="mod-settings" mod-instance="/graph/plugin">{settings}</div></div>
-<script>window.__IX__ = {script_safe(json.dumps(config, ensure_ascii=False))};</script>
+<script>window.__IX__ = {script_safe(json.dumps(config, ensure_ascii=False, separators=(",", ":")))};</script>
 <script>
 {script_safe((ASSETS / "vendor" / "jquery-1.9.1.min.js").read_text(encoding="utf-8"))}
 </script>
 <script>window.__IX_METHOD__ = (
-{script_safe(read(gui["javascript"]))}
+{script_safe(minify.js(read(gui["javascript"])))}
 );</script>
 <script>
-{script_safe((ASSETS / "host.js").read_text(encoding="utf-8"))}
+{script_safe(minify.js((ASSETS / "host.js").read_text(encoding="utf-8")))}
 </script>
 </body></html>
 """
@@ -216,9 +220,9 @@ def load_config(docs: Path, model: dict) -> dict:
             "frameTitle": raw.get("frameTitle", f'{model["title"]}: the plugin, to try')}
 
 
-def component(bundle: Path, docs: Path) -> str:
+def component(bundle: Path, docs: Path, pictures) -> str:
     """The HTML that replaces the ```interactive block"""
-    document, model = frame_document(bundle)
+    document, model = frame_document(bundle, pictures)
     config = load_config(docs, model)
     return (f'<div class="ix" data-ix data-ix-loading>'
             f'<script type="application/json" data-ix-config>{json_safe(config)}</script>'

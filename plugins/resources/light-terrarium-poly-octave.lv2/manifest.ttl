@@ -1,0 +1,8 @@
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave>
+    a lv2:Plugin , lv2:PitchPlugin ;
+    lv2:binary <light-terrarium-poly-octave.so> ;
+    rdfs:seeAlso <light-terrarium-poly-octave.ttl> ,
+                 <modgui.ttl> .

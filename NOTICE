@@ -1,4 +1,4 @@
-SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch)
+SrMouraSilva Plugins (Gossiper, Tetr4 Switch, Hept7 Switch, Kill Switch, Range Octaver, Range Octaver MIDI) and Light Terrarium Poly Octave, which is terrarium-poly-octave by Steven Schulteis in an LV2 plugin
 Copyright 2021-2026 Paulo Mateus
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
@@ -15,6 +15,10 @@ original license:
     Copyright 2026 Andrea Del Signore (https://github.com/sejerpz/alabs-hmi-widgets)
     ISC License (see the notice at the top of the file).
 
+  * plugins/tools/minify/rcssmin.py
+    rCSSmin 1.3.0, Copyright 2011 - 2026 André Malo or his licensors. Apache License 2.0
+    (plugins/tools/minify/LICENSE.rcssmin). Used while a bundle is installed or a manual is built; not installed.
+
   * tools/manual/interactive/vendor/jquery-1.9.1.min.js
     jQuery v1.9.1, (c) 2005, 2012 jQuery Foundation, Inc. MIT License (see the notice at the top of the file).
     The interactive manuals run the scripts of the plugins with the version MOD UI itself uses.
@@ -27,6 +31,44 @@ original license:
   * tools/manual/interactive/host.css (the gear icon)
     The "settings" icon of Material Design Icons, Copyright Google LLC. Apache License 2.0.
 
+  * tools/site/fonts/figtree.woff2
+    Figtree, Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree). SIL Open Font License 1.1
+    (tools/site/fonts/LICENSE.figtree). Used by the documentation site; not installed.
+
+  * tools/web-demo/audio/*.mp3
+    Three excerpts of GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, ISMIR 2018), CC BY 4.0,
+    https://zenodo.org/records/3371780: shortened, with the level changed and encoded as MP3 (the takes are named in
+    tools/web-demo/demos.json). Played by the demos of the documentation site; not installed.
+
   * plugins/src/hmi/widget-font.h (FONT_BIG)
     The classic 5 x 7 column font that many LCD libraries carry. TODO before a release: confirm which
     source it should be credited to; the 3 x 5 font in the same file was drawn for this project.
+
+Range Octaver links no third-party code. Its octaves are made with the phase scaling technique of E. Thuillier,
+"Real-time polyphonic octave doubling for the guitar" (Aalto University, 2016). The source of terrarium-poly-octave
+(https://github.com/schult/terrarium-poly-octave, MIT License, Copyright (c) 2024 Steven Schulteis) was read before it
+was written, and ideas come from it: the bank of complex filters, the phase scaling formulas and the rule that keeps the
+half phase continuous. They were reimplemented; no file was copied (plugins/src/octaver/octaver-dsp.md).
+
+Range Octaver MIDI links no third-party code either. Its note detector follows ideas of basic-pitch
+(https://github.com/spotify/basic-pitch, Apache License 2.0, Copyright 2022 Spotify AB; R. Bittner, J. J. Bosch,
+D. Rubinstein, G. Meseguer-Brocal and S. Ewert, "A lightweight instrument-agnostic model for polyphonic note
+transcription and multipitch estimation", ICASSP 2022): harmonic stacking over a spectrum of thirds of a semitone, a
+small convolutional network and separate outputs for sounding and starting notes. No code and no weights of basic-pitch
+are in this project; its measurements run it, downloaded by tools/midi-test/fetch_data.py, to compare.
+The weights of the detector (plugins/src/midi-octaver/weights.h) were trained for this project on recordings of
+GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello, "GuitarSet: A Dataset for Guitar Transcription",
+ISMIR 2018; CC BY 4.0, https://zenodo.org/records/3371780).
+
+Light Terrarium Poly Octave IS terrarium-poly-octave (MIT License, Copyright (c) 2024 Steven Schulteis): its mode
+"Original" is compiled from the git submodule plugins/external/terrarium-poly-octave, unchanged (see LICENSE there and
+LICENSE.txt in the bundle), with its submodules gcem (https://github.com/kthohr/gcem, Apache License 2.0) and Q
+(https://github.com/cycfi/q, MIT License, Copyright (c) 2014-2023 Joel de Guzman), and its other modes are the same
+algorithm, filter bank layout and rate conversion filters rewritten in C, two of them tuned for a lower latency
+(plugins/src/light-terrarium/lt-dsp.md). plugins/src/light-terrarium/compat/util/FastSqrt.h is a changed copy of a file of
+the project (MIT), and the shelf filters of the plugin use the formulas of Q.
+
+The tests download, and do not include, other recordings of GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780), of
+IDMT-SMT-Guitar (Fraunhofer IDMT, CC BY-NC-ND 4.0, https://zenodo.org/records/7544110; used only to measure) and,
+for the listening comparison, the other octavers named in tools/octaver-test/third_party/build.sh, which keep their own
+licenses.

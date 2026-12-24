@@ -13,6 +13,10 @@ python3 tools/modgui-preview/serve.py        # or: --mod-ui PATH/mod-ui/html, or
 Open <http://localhost:8000/> (`?plugin=gossiper` picks the plugin). The files of the plugin are read from disk on
 every request, so edit `plugins/resources/<plugin>.lv2/modgui/*` and reload. Only the Python standard library is used.
 
+The server also answers MOD UI's addresses of a built manual, `/effect/file/documentation?uri=<uri>` (it prints one for
+each plugin when it starts) and `/resources/<file>?uri=<uri>`, which is where the manual asks for its pictures: opened
+from the disk, a manual shows none.
+
 * **Plugin**: any bundle. Ports, parameters, the default state and the factory presets are read from its TTL files
   (`<plugin>.ttl`, `presets.ttl`, `modgui.ttl`), so a new plugin needs no change here
 * **View**: the plugin on the pedalboard, or its settings page, if it has its own (`modgui:settingsTemplate`).

@@ -1,0 +1,19 @@
+// Copyright 2021-2026 Paulo Mateus
+// SPDX-License-Identifier: Apache-2.0
+//
+// Part of the LV2 port of terrarium-poly-octave: the little of C++20's <span> that util/Multirate.h uses, for the
+// compilers of the MOD units (GCC 7).
+#pragma once
+#include <cstddef>
+
+namespace std {
+template <class T, size_t N>
+class span {
+public:
+    span(T *data, size_t) : _data(data) {}
+    T &operator[](size_t i) const { return _data[i]; }
+
+private:
+    T *_data;
+};
+}

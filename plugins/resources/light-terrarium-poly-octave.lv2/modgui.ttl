@@ -1,0 +1,18 @@
+@prefix modgui: <http://moddevices.com/ns/modgui#> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave>
+    modgui:gui [
+        modgui:resourcesDirectory <modgui> ;
+        modgui:iconTemplate <modgui/light-terrarium-poly-octave.html> ;
+        modgui:settingsTemplate <modgui/light-terrarium-poly-octave-settings.html> ;
+        modgui:stylesheet <modgui/light-terrarium-poly-octave.css> ;
+        modgui:javascript <modgui/light-terrarium-poly-octave.js> ;
+        modgui:screenshot <modgui/screenshot.png> ;
+        modgui:thumbnail <modgui/thumbnail.png> ;
+        modgui:documentation <modgui/manual.html> ;
+        modgui:brand "Steven Schulteis + SrMouraSilva" ;
+        modgui:label "Light Poly Octave" ;
+        modgui:model "boxy-small" ;
+        modgui:panel "1-footswitch" ;
+        modgui:color "#123a52" ;
+    ] .

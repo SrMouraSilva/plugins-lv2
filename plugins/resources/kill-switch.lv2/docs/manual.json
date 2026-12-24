@@ -3,6 +3,7 @@
   "eyebrow": "SrMouraSilva · Plugin manual",
   "tagline": "Chop your signal in rhythm, a different one in each ear.",
   "subtitle": "A stereo rhythmic kill-switch effect with 20 patterns and endings for the end of a song, for MOD Dwarf, MOD Duo X and MOD Duo",
+  "card": "Chops your signal in rhythm, a different one in each ear, with 20 patterns and endings for the end of a song.",
   "badges": [
     "20 patterns + your own",
     "Stereo rows",
@@ -10,7 +11,7 @@
     "Momentary footswitch"
   ],
   "edition": "User manual · November 2026 edition",
-  "version": "v1.0.27",
+  "version": "v1.0.29",
   "hero": "../modgui/screenshot.png",
   "brand": "#272a31",
   "brand2": "#0d0e11",

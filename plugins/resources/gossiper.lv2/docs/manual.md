@@ -444,7 +444,7 @@ plugin's own addressing.
 | Field | Value |
 |---|---|
 | Plugin name | Gossiper |
-| Version | 1.1.21 (the version of the plugin this manual is for) |
+| Version | 1.1.23 (the version of the plugin this manual is for) |
 | Category | Control Voltage · Utility |
 | Format | LV2 · URI `http://srmourasilva.github.io/plugins/gossiper` |
 | Audio I/O | None |

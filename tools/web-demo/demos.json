@@ -1,0 +1,101 @@
+{
+  "clips": [
+    {"id": "fingerpicked", "label": "Fingerpicked guitar", "take": "05_SS3-98-C_comp", "seconds": 19.592},
+    {"id": "funk", "label": "Funk rhythm guitar", "take": "03_Funk2-119-G_comp", "seconds": 16.134},
+    {"id": "solo", "label": "Blues solo", "take": "00_Rock1-130-A_solo", "seconds": 22.154}
+  ],
+  "notes": "What needs the device is not here: its display, its LEDs, and assigning a control to a footswitch or a knob.",
+
+  "gossiper": {
+    "hidden": true,
+    "lead": "Gossiper makes no sound: it shows what a controller did and passes it on as control voltage. Press the controller under the plugin and hear the effects its outputs switch.",
+    "clip": "fingerpicked",
+    "controller": true,
+    "rig": [
+      {"port": "Cv_output_1", "effect": "drive"}, {"port": "Cv_output_2", "effect": "phaser"}, {"port": "Cv_output_3", "effect": "chorus"},
+      {"port": "Cv_output_4", "effect": "tremolo"}, {"port": "Cv_output_5", "effect": "phone"}, {"port": "Cv_output_6", "effect": "delay"},
+      {"port": "Cv_output_7", "effect": "reverb"},
+      {"port": "Cv_pot_output_1", "param": "treble"}, {"port": "Cv_pot_output_2", "param": "speed"},
+      {"port": "Cv_pot_output_3", "param": "repeats"}, {"port": "Cv_pot_output_4", "param": "volume"}
+    ],
+    "try": [
+      "Press **Play**, then the footswitches of the drawn controller: the plugin lights up and its output goes to 10 V, which switches an effect.",
+      "Turn the knob **P1**: its output goes from 0 V to 10 V and closes the treble.",
+      "Switch on the tremolo (footswitch 4) and change its speed with **P2**."
+    ]
+  },
+  "tetr4-switch": {
+    "hidden": true,
+    "lead": "Tetr4 Switch makes no sound: its four outputs switch other plugins. Here they switch four effects on a guitar, so you can hear each scene.",
+    "clip": "fingerpicked",
+    "rig": [
+      {"port": "Cv_output_1", "effect": "drive"}, {"port": "Cv_output_2", "effect": "chorus"},
+      {"port": "Cv_output_3", "effect": "delay"}, {"port": "Cv_output_4", "effect": "reverb"}
+    ],
+    "try": [
+      "Press **Play** and then each of the four preset buttons: every one switches a different effect on.",
+      "Move the DIP switches of the active preset: a preset can switch on several outputs at once.",
+      "Open the settings page and load a factory preset, such as **Four-scene guitar rig**."
+    ]
+  },
+  "hept7-switch": {
+    "hidden": true,
+    "lead": "Hept7 Switch makes no sound: its eight outputs switch other plugins. Here they switch eight effects on a guitar, so you can hear each scene.",
+    "clip": "fingerpicked",
+    "rig": [
+      {"port": "Cv_output_1", "effect": "drive"}, {"port": "Cv_output_2", "effect": "phaser"}, {"port": "Cv_output_3", "effect": "chorus"},
+      {"port": "Cv_output_4", "effect": "tremolo"}, {"port": "Cv_output_5", "effect": "phone"}, {"port": "Cv_output_6", "effect": "delay"},
+      {"port": "Cv_output_7", "effect": "reverb"}, {"port": "Cv_output_8", "effect": "boost"}
+    ],
+    "try": [
+      "Press **Play** and then the preset buttons: each one switches a different effect on.",
+      "Open the settings page and choose which outputs each preset switches on.",
+      "Load the factory preset **Layer builder** and go through the presets in order."
+    ]
+  },
+  "kill-switch": {
+    "listen": {"clip": "funk", "set": {"bpm": 119, "kill": 1}},
+    "lead": "Play a guitar through Kill Switch and stomp on it.",
+    "clip": "fingerpicked",
+    "jacks": [{"port": "out_l", "pan": -1}, {"port": "out_r", "pan": 1}],
+    "try": [
+      "Press **Play**, then the footswitch of the pedal: the pattern starts from its first step. Press it again for the clean signal.",
+      "Use headphones and load the factory preset **Ping-pong 8ths**: each side has its own rhythm.",
+      "Load **Bouncing ball** or **Helicopter landing** and press the footswitch: an ending plays once and finishes in silence."
+    ]
+  },
+  "range-octaver": {
+    "listen": {"clip": "fingerpicked"},
+    "lead": "Play a guitar through Range Octaver: only the notes of the range you choose get an octave.",
+    "clip": "fingerpicked",
+    "jacks": [{"port": "out", "label": "Out", "on": true}, {"port": "octave_out", "label": "Octave Out"}],
+    "try": [
+      "Press **Play**: the bass notes have an octave below them and the high strings do not. Compare with **Dry**.",
+      "Move the ends of the range and hear which notes the octave follows.",
+      "Under **Jacks you hear**, leave only **Octave Out**: it is the octaves alone, for an amplifier of their own."
+    ]
+  },
+  "range-octaver-midi": {
+    "listen": {"clip": "fingerpicked", "set": {"down2_level": 0}},
+    "lead": "Play a guitar through Range Octaver MIDI: a range of notes gets octaves, a jack of its own and MIDI notes.",
+    "clip": "fingerpicked",
+    "synth": true,
+    "jacks": [{"port": "out", "label": "Out", "on": true}, {"port": "octave_out", "label": "Octave Out"}, {"port": "range_out", "label": "Range Out"}],
+    "try": [
+      "Press **Play** and watch the MIDI out: the notes of the range arrive as the guitar plays them.",
+      "Switch on **Synth on the MIDI out** to hear those notes on a simple synthesizer (it belongs to this page, not to the plugin).",
+      "Under **Jacks you hear**, leave only **Range Out**: the low strings, separated from the rest."
+    ]
+  },
+  "light-terrarium-poly-octave": {
+    "listen": {"clip": "fingerpicked", "set": {"up1": 0.4}},
+    "lead": "Play a guitar through Light Terrarium Poly Octave: octaves of whole chords, down and up.",
+    "clip": "fingerpicked",
+    "jacks": [{"port": "out", "on": true}],
+    "try": [
+      "Press **Play** and turn up **Down 2** and **Up 1**. Compare with **Dry**.",
+      "Turn the dry signal all the way down to hear the octaves alone.",
+      "Open the settings page and change the mode: **Original** is the effect as its author wrote it, and the others are lighter versions of it."
+    ]
+  }
+}

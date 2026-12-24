@@ -13,7 +13,7 @@ drew on a model of the display (128 x 64, one bit a pixel; the Duo X has two of 
     python3 tools/hmi-preview/preview.py gallery          # every widget on every area, one picture for each plugin
     python3 tools/hmi-preview/preview.py devices          # a Dwarf and a Duo X with several plugins at once
     python3 tools/hmi-preview/preview.py animations       # animated WebP of a few of them in use
-    python3 tools/hmi-preview/preview.py manual [plugin]  # the animation of each manual: docs/images/<plugin>-display.webp/.gif
+    python3 tools/hmi-preview/preview.py manual [plugin]  # the animation of each manual: docs/images/<plugin>-display.webp
     python3 tools/hmi-preview/preview.py all
 
 The pictures go to tools/hmi-preview/out/ (git-ignored). Needs Pillow. The sizes and positions of the areas are those the
@@ -177,7 +177,20 @@ def factory_state(plugin, preset_label):
     return dict(preset["ports"]), labels
 
 
+# Range Octaver listens to the tone of the host: the note it shows as playing
+RO_BASS = {"range_low": 40, "range_high": 55, "lowest_only": 0, "__tone__": 110.0}
+
 SCENES = {
+    "range-octaver": [
+        ("range", "Range", "E2 to G3, an A2 playing", RO_BASS, None, 0.5),
+        ("neck", "Neck", "E2 to G3, an A2 playing", RO_BASS, None, 0.5),
+        ("voices", "Voices", "direct, one and two octaves down", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3),
+        ("range", "Range", "B0 to B2, lowest only, vintage, split, a G2 playing", {"lowest_only": 1, "mode": 1, "split": 1, "__tone__": 98.0}, None, 0.5),
+        ("range", "Range", "bypassed", {"enabled": 0}, None, 0.3),
+    ],
+    "light-terrarium-poly-octave": [
+        ("voices", "Knobs", "Dry and Down 1 in the middle, Down 2 low", {"down2": 0.25}, None, 0.3),
+    ],
     # The scenes have the effect on (`kill`: it is off by default, which the widget shows as OFF)
     "kill-switch": [
         ("stereo", "Stereo pattern", "Seesaw, 110 BPM", {"mode": 0, "pattern": 17, "bpm": 110, "kill": 1}, None, 0.43),
@@ -227,6 +240,9 @@ def load_scene(plugin, spec):
             values[f"Potentiometer_{n + 1}"] = v
 
     values = dict(values)
+    tone = values.pop("__tone__", None)
+    if tone:
+        values["__tone__"] = tone
     if addressed:
         values["__addressed__"] = addressed
     if press:
@@ -234,13 +250,16 @@ def load_scene(plugin, spec):
     return symbol, name, subtitle, values, labels, seconds
 
 
-SCENE_ONLY = ("__addressed__", "__press__")
+SCENE_ONLY = ("__addressed__", "__press__", "__tone__")
 
 
 def run_scene(session, values, seconds):
     """Run the scene; a footswitch pressed (`__press__`: (number, value)) is pressed after the plugin has settled (it ignores the
     changes of its first second: the pedalboard loading), so the picture is taken while its pop-up is up."""
     press = values.get("__press__")
+
+    if "__tone__" in values:
+        session.tone(values["__tone__"])
 
     if press:
         session.run(1.2)
@@ -332,7 +351,7 @@ def frames_of(plugin_name, spec_index, area_size, script, override=None):
     """The frames of a widget of `area_size` while `script(session, record)` drives the plugin; `record(seconds)` runs and takes frames."""
     plugin = Plugin(plugin_name)
     symbol, _, _, values, labels, _ = scene_values(plugin, spec_index)
-    session = Session(plugin, {**values, **(override or {})})
+    session = Session(plugin, {**{k: v for k, v in values.items() if k not in SCENE_ONLY}, **(override or {})})
 
     for n, text in labels.items():
         session.label(n, text)
@@ -447,16 +466,14 @@ def still_subtitle(name):
 
 
 def animate(frames, target):
-    """An endless animation as WebP and GIF (the GIF for what cannot play WebP)."""
+    """An endless animation as WebP."""
     duration = int(1000 / FPS)
     frames[0].save(f"{target}.webp", save_all=True, append_images=frames[1:], duration=duration, loop=0, lossless=True, method=4)
-    palette = [f.convert("P", palette=Image.ADAPTIVE, colors=64) for f in frames]
-    palette[0].save(f"{target}.gif", save_all=True, append_images=palette[1:], duration=duration, loop=0, optimize=True)
-    print(f"{target}.webp", (pathlib.Path(f"{target}.webp").stat().st_size) // 1024, "KB;", f"{target}.gif", (pathlib.Path(f"{target}.gif").stat().st_size) // 1024, "KB")
+    print(f"{target}.webp", (pathlib.Path(f"{target}.webp").stat().st_size) // 1024, "KB")
 
 
 # --- The manuals ------------------------------------------------------------------------------------------------------------
-# One animation for each plugin, the Dwarf and the Duo X side by side: plugins/resources/<name>.lv2/docs/images/<name>-display.webp/.gif
+# One animation for each plugin, the Dwarf and the Duo X side by side: plugins/resources/<name>.lv2/docs/images/<name>-display.webp
 
 BUNDLES = pathlib.Path(__file__).resolve().parents[2] / "plugins" / "resources"
 
@@ -466,7 +483,7 @@ def frames_multi(plugin_name, spec_index, placements, script, override=None):
     plugin = Plugin(plugin_name)
     symbol, _, _, values, labels, _ = scene_values(plugin, spec_index)
     addressed = values.pop("__addressed__", [])
-    session = Session(plugin, {**values, **(override or {})})
+    session = Session(plugin, {**{k: v for k, v in values.items() if k not in SCENE_ONLY}, **(override or {})})
     ids = [p[0] for p in placements]
 
     for n, text in labels.items():
@@ -515,7 +532,27 @@ def gossiper_both_script(s, record):
 
 
 # plugin: (scene, script, ports to start with, widgets, Dwarf areas, Duo X areas, captions)
+def octaver_script(s, record):
+    # a bass line inside the range, then the range moves up
+    for hz in (82.41, 110.0, 146.83, 98.0):
+        s.tone(hz)
+        record(0.8)
+    s.set("range_low", 48)
+    record(1.0)
+
+
+def knobs_script(s, record):
+    for step in range(30):
+        s.set("down2", step / 40.0)
+        record(1.0 / FPS)
+    record(0.8)
+
+
 MANUAL = {
+    "range-octaver": dict(spec=0, script=octaver_script, override={}, dwarf=[("col1-2", "range"), ("col3", "voices")],
+                          duox=[("enc-knobs", "neck")], dwarf_text="Range in two columns, voices in one", duox_text="Neck in the encoder band and knobs"),
+    "light-terrarium-poly-octave": dict(spec=0, script=knobs_script, override={}, dwarf=[("col1-2", "voices")],
+                                      duox=[("knobs", "voices")], dwarf_text="Two columns", duox_text="The four knobs"),
     "kill-switch": dict(spec=0, script=kill_script, override={"length": 8, "ending": 0}, dwarf=[("col1-2", "stereo"), ("col3", "stereo")],
                         duox=[("enc-knobs", "stereo")], dwarf_text="Two columns and one column", duox_text="Encoder band and knobs"),
     "tetr4-switch": dict(spec=0, script=switch_script((2, 3, 4, 1)), override=TETR4_FIRST, dwarf=[("col1", "preset"), ("footB-C", "preset")],
@@ -608,12 +645,38 @@ ROWS = [
 
 # (plugin, widget): the scene (an index of SCENES) the areas are drawn with
 AREA_SCENE = {
+    ("range-octaver", "range"): 0, ("range-octaver", "neck"): 1, ("range-octaver", "voices"): 2,
+    ("light-terrarium-poly-octave", "voices"): 0,
     ("kill-switch", "stereo"): 0, ("tetr4-switch", "preset"): 0, ("hept7-switch", "preset"): 0,
     ("gossiper", "footswitches"): 1, ("gossiper", "potentiometers"): 2,
 }
 
 # The states: (caption, scene, (width, height)); the scene is a tuple like those of SCENES
 STATES = {
+    ("range-octaver", "range"): [
+        ("E2 to G3, an A2 playing", ("range", "", "", RO_BASS, None, 0.5), (82, 37)),
+        ("Lowest only, vintage, split", ("range", "", "", {"lowest_only": 1, "mode": 1, "split": 1, "__tone__": 98.0}, None, 0.5), (124, 37)),
+        ("A column", ("range", "", "", RO_BASS, None, 0.5), (40, 37)),
+        ("A footer", ("range", "", "", RO_BASS, None, 0.5), (51, 10)),
+        ("Bypassed: grey, OFF", ("range", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
+        ("The whole screen", ("range", "", "", RO_BASS, None, 0.5), (128, 64)),
+    ],
+    ("range-octaver", "neck"): [
+        ("E2 to G3, an A2 playing", ("neck", "", "", RO_BASS, None, 0.5), (124, 37)),
+        ("Two columns: fewer frets", ("neck", "", "", RO_BASS, None, 0.5), (82, 37)),
+        ("The whole screen, with the range written", ("neck", "", "", RO_BASS, None, 0.5), (128, 64)),
+        ("Bypassed", ("neck", "", "", {"enabled": 0, "range_low": 40, "range_high": 55}, None, 0.3), (124, 37)),
+    ],
+    ("range-octaver", "voices"): [
+        ("Direct, one and two octaves down", ("voices", "", "", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3), (82, 37)),
+        ("A column", ("voices", "", "", {"direct_level": -3, "down1_level": 0, "down2_level": -12}, None, 0.3), (40, 37)),
+        ("Bypassed", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
+    ],
+    ("light-terrarium-poly-octave", "voices"): [
+        ("As it starts", ("voices", "", "", {}, None, 0.3), (82, 37)),
+        ("All four", ("voices", "", "", {"down2": 0.35, "up1": 0.7}, None, 0.3), (82, 37)),
+        ("Off", ("voices", "", "", {"enabled": 0}, None, 0.3), (82, 37)),
+    ],
     ("kill-switch", "stereo"): [
         ("A pattern with a row for each side", ("stereo", "", "", {"mode": 0, "pattern": 17, "bpm": 110, "kill": 1}, None, 0.43), (82, 37)),
         ("The same row on both sides", ("stereo", "", "", {"mode": 0, "pattern": 6, "bpm": 100, "kill": 1}, None, 0.37), (82, 37)),
@@ -645,6 +708,21 @@ STATES = {
         ("A column", ("potentiometers", "", "", {"__pots__": [0.82, 0.35, 0.0, 1.0]}, None, 0.2), (40, 37)),
     ],
 }
+
+
+# Range Octaver MIDI draws the widgets of Range Octaver: the same pictures, but it has no Vintage mode
+def _without_vintage(scene):
+    symbol, name, subtitle, values, preset, seconds = scene
+    values = None if values is None else {k: v for k, v in values.items() if k != "mode"}
+    return symbol, name, subtitle.replace(" vintage,", ""), values, preset, seconds
+
+
+SCENES["range-octaver-midi"] = [_without_vintage(s) for s in SCENES["range-octaver"]]
+MANUAL["range-octaver-midi"] = MANUAL["range-octaver"]
+for _symbol in ("range", "neck", "voices"):
+    AREA_SCENE[("range-octaver-midi", _symbol)] = AREA_SCENE[("range-octaver", _symbol)]
+    STATES[("range-octaver-midi", _symbol)] = [(caption.replace(", vintage", ""), _without_vintage(s), size)
+                                               for caption, s, size in STATES[("range-octaver", _symbol)]]
 
 
 def snapshot(plugin, spec, size):

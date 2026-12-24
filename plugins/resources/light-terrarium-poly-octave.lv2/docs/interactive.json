@@ -1,0 +1,40 @@
+{
+  "areas": [
+    {"id": "head", "view": "pedalboard", "select": ".ltpo-head", "title": "Name and authors", "chip": "Name", "kicker": "On the pedalboard",
+     "text": "The effect of **terrarium-poly-octave** by Steven Schulteis, made for MOD units by SrMouraSilva."},
+    {"id": "knob", "view": "pedalboard", "select": ".ltpo-control", "title": "A level knob", "chip": "Knobs", "kicker": "On the pedalboard",
+     "text": "**Dry**, **Down 2**, **Down 1** and **Up 1**: silent at the bottom, about unity in the middle, +26 dB at the top. Drag up or down; tap twice to go back."},
+    {"id": "mode", "view": "pedalboard", "select": ".ltpo-mode", "title": "Mode", "kicker": "On the pedalboard",
+     "text": "**Original**: the author's code. **Optimized**: the same sound, much lighter. **Fast** and **Fastest**: the octaves answer sooner."},
+    {"id": "foot", "view": "pedalboard", "select": ".ltpo-stomp", "title": "On", "kicker": "On the pedalboard",
+     "text": "Lit, the effect plays. Off, the input passes unchanged."},
+    {"id": "page-voices", "view": "settings", "select": ".ltpos-panel[data-panel=\"voices\"]", "title": "Voices", "kicker": "Settings page",
+     "text": "The four levels as sliders, each with the button that assigns it to a control of your device."},
+    {"id": "page-mode", "view": "settings", "select": ".ltpos-panel[data-panel=\"mode\"]", "title": "Mode", "chip": "Modes", "kicker": "Settings page",
+     "text": "The four modes with what each one does and how long its octaves take. The button beside the title assigns **Mode**."},
+    {"id": "page-presets", "view": "settings", "select": ".ltpos-presets-panel", "title": "Saved presets", "chip": "Presets", "kicker": "Settings page",
+     "text": "The presets you save, as in every plugin."}
+  ],
+  "tours": [
+    {"id": "knobs", "title": "The four voices", "summary": "What each knob adds.",
+     "steps": [
+       {"view": "pedalboard", "title": "As it starts", "ring": ".ltpo-knobs", "text": "**Dry** and **Down 1** are in the middle: your sound and the octave below."},
+       {"title": "Two octaves down", "ring": ".ltpo-control:nth-child(2)", "text": "Drag **Down 2** up for a deeper voice."},
+       {"title": "The octave up", "ring": ".ltpo-control:nth-child(4)", "text": "Drag **Up 1** up for the voice above."},
+       {"title": "On and off", "ring": ".ltpo-stomp", "text": "The footswitch turns the effect off and on."}
+     ]},
+    {"id": "modes", "title": "The four modes", "summary": "The original, a lighter one and two faster ones.",
+     "steps": [
+       {"view": "pedalboard", "title": "Optimized", "ring": ".ltpo-mode", "text": "It starts here: the original sound, using much less of the processor."},
+       {"title": "Fast", "ring": ".ltpo-choice[data-mode=\"2\"]", "do": [{"tap": ".ltpo-choice[data-mode=\"2\"]"}], "text": "Tap **Fast**: the octaves answer sooner."},
+       {"title": "Fastest", "ring": ".ltpo-choice[data-mode=\"3\"]", "do": [{"tap": ".ltpo-choice[data-mode=\"3\"]"}], "text": "Tap **Fastest** for the soonest answer."},
+       {"title": "Original", "ring": ".ltpo-choice[data-mode=\"0\"]", "do": [{"tap": ".ltpo-choice[data-mode=\"0\"]"}], "text": "**Original** runs the author's own code."}
+     ]},
+    {"id": "settings", "title": "The settings page", "summary": "Everything on a bigger page, and the assignments.",
+     "steps": [
+       {"view": "settings", "title": "The voices", "ring": ".ltpos-slider[data-symbol=\"down2\"]", "do": [{"set": ".ltpos-slider[data-symbol=\"down2\"]", "value": 500}], "text": "Drag a slider to set a voice: here **−2 octaves**."},
+       {"title": "Choose a mode", "ring": ".ltpos-mode[data-mode=\"2\"]", "do": [{"tap": ".ltpos-mode[data-mode=\"2\"]", "or": [{"tap": ".ltpos-next"}, {"wait": 600}, {"tap": ".ltpos-mode[data-mode=\"2\"]"}]}], "text": "Each mode says what it does. Tap **Fast**."},
+       {"title": "Assign it", "ring": "[mod-port-symbol=\"mode\"]", "do": [{"tap": "[mod-port-symbol=\"mode\"]"}], "text": "This button opens MOD UI's dialog to put **Mode** on a footswitch or a knob."}
+     ]}
+  ]
+}

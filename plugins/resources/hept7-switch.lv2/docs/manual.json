@@ -3,6 +3,7 @@
   "eyebrow": "SrMouraSilva · Plugin manual",
   "tagline": "Seven scenes. Eight outputs. One stomp.",
   "subtitle": "A CV loop switcher with a display on the pedal and a full-screen, touch-friendly settings page, for MOD Dwarf, MOD Duo X and MOD Duo",
+  "card": "Switches eight CV loops at once: seven scenes, each one stomp away, with a display on the pedal, for MOD devices.",
   "badges": [
     "7 presets",
     "8 CV outputs",
@@ -10,7 +11,7 @@
     "Touch settings page"
   ],
   "edition": "User manual · November 2026 edition",
-  "version": "v1.0.37",
+  "version": "v1.0.41",
   "hero": "../modgui/screenshot.png",
   "brand": "#0c4550",
   "brand2": "#052a31",
@@ -26,6 +27,10 @@
     "#c9d6d8"
   ],
   "links": [
+    {
+      "label": "Forum thread",
+      "url": "https://forum.mod.audio/t/hept7-switch-plugin-in-mod-cloud-builder/13716"
+    },
     {
       "label": "Store page",
       "url": "https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy9oZXB0Ny1zd2l0Y2g="

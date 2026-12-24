@@ -169,6 +169,7 @@ static const SmallGlyph FONT_SMALL[] = {
     { '>', 0x4454 },
     { '<', 0x1511 },
     { '!', 0x2482 },
+    { '#', 0x5F7D },
     { ' ', 0x0000 },
 };
 

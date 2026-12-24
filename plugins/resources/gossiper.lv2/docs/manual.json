@@ -3,13 +3,14 @@
   "eyebrow": "SrMouraSilva · Plugin manual",
   "tagline": "Know what your controller just did.",
   "subtitle": "Screen and CV feedback for controls that have none of their own, for MOD Dwarf, MOD Duo X and MOD Duo",
+  "card": "Shows what your controller just did: screen and CV feedback for controls that have none of their own, for MOD devices.",
   "badges": [
     "7 footswitches",
     "4 potentiometers",
     "11 CV outputs"
   ],
   "edition": "User manual · November 2026 edition",
-  "version": "v1.1.21",
+  "version": "v1.1.23",
   "hero": "../modgui/screenshot.png",
   "brand": "#1c2028",
   "brand2": "#0b0e13",

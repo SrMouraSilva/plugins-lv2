@@ -24,6 +24,7 @@
  *   run <seconds>
  *   dump <id> <file.pbm>        the framebuffer of the area, a P4 bitmap (a lit pixel is black, as in PBM)
  *   record <prefix> <seconds> <fps> <id>...   run, and every 1/fps s write <prefix><id>_<n>.pbm of each id
+ *   tone <hz>                   the sine that feeds the audio inputs (220 Hz at the start): the note a plugin hears
  *   hash                        a checksum of everything the audio and CV outputs wrote so far, on the standard output
  *   draws                       how many calls of draw_bitmap since the last time (and the bytes), on the standard error
  *
@@ -158,6 +159,7 @@ static float* output_buffers[MAX_PORTS];
 static int    output_count;
 static uint64_t output_hash = 1469598103934665603ull;
 static unsigned long frame_count;
+static double tone_hz = 220.0;
 
 static void reset_atoms(void) {
     for (int i = 0; i < MAX_PORTS; ++i) {
@@ -178,7 +180,7 @@ static void run_blocks(double seconds) {
 
     for (unsigned long b = 0; b < blocks; ++b) {
         for (int i = 0; i < BLOCK; ++i) {
-            block_in[i] = 0.5f * (float) __builtin_sin(2.0 * 3.14159265358979 * 220.0 * (double) (frame_count + (unsigned long) i) / RATE);
+            block_in[i] = 0.5f * (float) __builtin_sin(2.0 * 3.14159265358979 * tone_hz * (double) (frame_count + (unsigned long) i) / RATE);
         }
         reset_atoms();
         descriptor->run(instance, BLOCK);
@@ -384,6 +386,8 @@ int main(int argc, char** argv) {
                     write_pbm(area, path);
                 }
             }
+        } else if (strcmp(command, "tone") == 0 && sscanf(line, "%*s %lf", &seconds) == 1) {
+            tone_hz = seconds;
         } else if (strcmp(command, "hash") == 0) {
             printf("hash %016llx\n", (unsigned long long) output_hash);
         } else if (strcmp(command, "draws") == 0) {

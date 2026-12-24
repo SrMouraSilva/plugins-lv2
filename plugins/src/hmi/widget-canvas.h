@@ -47,7 +47,8 @@ static inline void canvas_init(Canvas* canvas, unsigned int width, unsigned int 
 }
 
 static inline void canvas_pixel(Canvas* canvas, int x, int y, bool on) {
-    if (x < 0 || y < 0 || x >= canvas->width || y >= canvas->height) {
+    // outside, negative included (as unsigned it is huge): one comparison each, with no signed overflow to reason about
+    if ((unsigned int) x >= canvas->width || (unsigned int) y >= canvas->height) {
         return;
     }
 

@@ -4,11 +4,13 @@ Lv2 Utilitary plugins focused on [Mod Dwarf](https://mod.audio/dwarf/) devices.
 
 ## Documentation
 
-**[srmourasilva.github.io/plugins-lv2](https://srmourasilva.github.io/plugins-lv2/)**: the user manual of each plugin, the guides for plugin developers (custom settings pages, GIFs, alternative thumbnails, HTML manuals, the preview) and the downloads, in one site. It is built from this repository by [a workflow](./.github/workflows/docs.yml) and published on GitHub Pages; to build it here:
+**[srmourasilva.github.io/plugins-lv2](https://srmourasilva.github.io/plugins-lv2/)**: the user manual of each plugin, the guides for plugin developers (custom settings pages, animations, alternative thumbnails, HTML manuals, the preview) and the downloads, in one site. It is built from this repository by [a workflow](./.github/workflows/docs.yml) and published on GitHub Pages; to build it here:
 
 ```bash
 pip install markdown pillow
 python3 tools/site/build_site.py --out _site      # then open _site/index.html
+# with the plugins running in the page (tools/web-demo/README.md):
+python3 tools/web-demo/build_wasm.py --out _wasm && python3 tools/site/build_site.py --out _site --wasm _wasm
 ```
 
 ## Gossiper
@@ -27,15 +29,9 @@ Shows a lv2-hmi notification when a button is turned on or turned off. Useful if
 
 The pedal, with the controls moved from outside as a MIDI controller would, and its settings page:
 
-<picture>
-  <source srcset="./plugins/resources/gossiper.lv2/docs/images/gossiper-demo.webp" type="image/webp">
-  <img src="./plugins/resources/gossiper.lv2/docs/images/gossiper-demo.gif" alt="Gossiper on a pedalboard">
-</picture>
+<img src="./plugins/resources/gossiper.lv2/docs/images/gossiper-demo.webp" alt="Gossiper on a pedalboard">
 
-<picture>
-  <source srcset="./plugins/resources/gossiper.lv2/docs/images/gossiper-settings.webp" type="image/webp">
-  <img src="./plugins/resources/gossiper.lv2/docs/images/gossiper-settings.gif" alt="The settings page of Gossiper">
-</picture>
+<img src="./plugins/resources/gossiper.lv2/docs/images/gossiper-settings.webp" alt="The settings page of Gossiper">
 
 [User manual](./plugins/resources/gossiper.lv2/docs/manual.md) · [Store page](https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy9nb3NzaXBlcg==) · [Forum thread](https://forum.mod.audio/t/gossiper-plugin-to-say-what-is-happening-when-you-are-looking-it/9660)
 
@@ -47,15 +43,9 @@ LV2 audio plugin inspired on loop/preset switchers for guitar rigs, but focused 
 
 With it, is possible to define four presets of active CV and change between them with a footswitch.
 
-<picture>
-  <source srcset="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-demo.webp" type="image/webp">
-  <img src="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-demo.gif" alt="Tetr4 Switch on a pedalboard">
-</picture>
+<img src="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-demo.webp" alt="Tetr4 Switch on a pedalboard">
 
-<picture>
-  <source srcset="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-settings.webp" type="image/webp">
-  <img src="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-settings.gif" alt="The settings page of Tetr4 Switch">
-</picture>
+<img src="./plugins/resources/tetr4-switch.lv2/docs/images/tetr4-switch-settings.webp" alt="The settings page of Tetr4 Switch">
 
 * 4 CV outputs, with a dip switch per output in each of the 4 presets, and a footswitch-assignable selector per preset
 * **MIDI out**: when the preset changes, a MIDI control change per CV output (127 when the output is on in the new preset, 0 when off). The channel, the CC number of each output and "changes only" are set on the settings page. Started from the work of stiv bennett in [PR #4](https://github.com/SrMouraSilva/plugins-lv2/pull/4). The ports are new (31 to 37), so saved pedalboards keep working
@@ -66,21 +56,6 @@ With it, is possible to define four presets of active CV and change between them
 * Ports organised in groups (preset selection, MIDI, one group per preset)
 * 4 factory presets: *Four-scene guitar rig*, *One-of-four selector*, *Arrangement builder* and *Rhythm / Lead / Ambient / Kill*
 * [User manual](./plugins/resources/tetr4-switch.lv2/docs/manual.md) (an HTML page with the same text is what the device opens: [manual.html](./plugins/resources/tetr4-switch.lv2/modgui/manual.html)) · [Store page](https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy90ZXRyNC1zd2l0Y2g=) · [Forum thread](https://forum.mod.audio/t/tetr4-switch-plugin-in-beta-store/8998)
-
-### TODO
-
-#### v1.0.0
-
-* [ ] Publish
-
-#### v1.1.0
-
-* [x] Custom preset names - https://pedalboards.moddevices.com/plugins/aHR0cDovL29wZW4tbXVzaWMta29udHJvbGxlcnMuY2gvbHYyL25vdGVzI25vdGVz
-* [x] Custom HMI - https://github.com/moddevices/plugin-examples/tree/main/hmi-widgets-individual-tests
-   * [x] Led colour
-   * [x] Custom label
-     * Atom sample 1: https://github.com/moddevices/mod-cv-plugins/blob/master/source/mod-cv-clock/mod-cv-clock.c
-     * Atom sample 2: https://lv2plug.in/book/#_state_map_h
 
 ## Hept7 Switch
 
@@ -97,17 +72,11 @@ The big sibling of Tetr4 Switch, in turquoise: **7 presets** (one footswitch eac
 * **Custom preset labels**, **custom HMI** (LED colours, active preset pop-up) and the optional HMI `WidgetControl` feature work as in Tetr4 Switch
 * The eight CV jacks sit on a back plate that is part of the plugin, in two columns (1-4 and 5-8), instead of floating next to it; the MIDI out jack is under the second column
 * 3 factory presets: *One-to-one selector*, *Seven-scene guitar rig* and *Layer builder*
-* [User manual](./plugins/resources/hept7-switch.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/hept7-switch.lv2/modgui/manual.html) · [Store page](https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy9oZXB0Ny1zd2l0Y2g=)
+* [User manual](./plugins/resources/hept7-switch.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/hept7-switch.lv2/modgui/manual.html) · [Store page](https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy9oZXB0Ny1zd2l0Y2g=) · [Forum thread](https://forum.mod.audio/t/hept7-switch-plugin-in-mod-cloud-builder/13716)
 
-<picture>
-  <source srcset="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-demo.webp" type="image/webp">
-  <img src="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-demo.gif" alt="Hept7 Switch on a pedalboard">
-</picture>
+<img src="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-demo.webp" alt="Hept7 Switch on a pedalboard">
 
-<picture>
-  <source srcset="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-settings.webp" type="image/webp">
-  <img src="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-settings.gif" alt="The settings page of Hept7 Switch">
-</picture>
+<img src="./plugins/resources/hept7-switch.lv2/docs/images/hept7-switch-settings.webp" alt="The settings page of Hept7 Switch">
 
 ## Kill Switch
 
@@ -124,15 +93,66 @@ A rhythmic signal-cut effect, like the momentary kill switch some guitars have: 
 * 22 factory presets (they do not touch the custom pattern)
 * [User manual](./plugins/resources/kill-switch.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/kill-switch.lv2/modgui/manual.html) · [Store page](https://pedalboards.mod.audio/plugins/aHR0cDovL3NybW91cmFzaWx2YS5naXRodWIuaW8vcGx1Z2lucy9raWxsLXN3aXRjaA==) (coming soon)
 
-<picture>
-  <source srcset="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-demo.webp" type="image/webp">
-  <img src="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-demo.gif" alt="Kill Switch on a pedalboard">
-</picture>
+<img src="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-demo.webp" alt="Kill Switch on a pedalboard">
 
-<picture>
-  <source srcset="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-settings.webp" type="image/webp">
-  <img src="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-settings.gif" alt="The settings page of Kill Switch">
-</picture>
+<img src="./plugins/resources/kill-switch.lv2/docs/images/kill-switch-settings.webp" alt="The settings page of Kill Switch">
+
+## Range Octaver
+
+<img src="./plugins/resources/range-octaver.lv2/docs/alternative-thumbnail.webp" alt="Range Octaver" width="120" align="right">
+
+A **polyphonic octaver that only octaves the notes you choose**, inspired by the *Range* of the Boss OC-3 and OC-5 ([the request on the MOD forum](https://forum.mod.audio/t/alternative-for-boss-oc5-oc3-select-range-to-octave/6821)). Set the lowest and the highest note: in a chord, the notes inside the range get an octave and the others sound as played. Mono in, two outputs.
+
+* **A range in notes, both ends**, from B0 to E6, on a map of the notes on the pedal (tap or drag) or with the − and + buttons
+* **Polyphonic**: a bank of narrow complex filters, each band octaved by scaling its phase and heard only when what it carries is a note of the range. The octave follows the note by about 7 to 25 ms; the direct sound is not delayed
+* **Lowest note only**, for a single bass note under any chord
+* **−2, −1 and +1 octave** with their own levels, a **tone** control on the octaves, and a **Vintage** mode (frequency division, monophonic, like the old pedals)
+* **Octave Out**, an output with the octaves alone, for a chain of their own (a bass amp and cabinet); **Split outputs** takes them out of `Out`
+* A **settings page** with every control; 6 factory presets
+* **Display widgets** (Dwarf and Duo X with the aLabs HMI widgets): the range on a map of the notes, on a guitar neck, and the voice levels
+* Tested on real guitar recordings against their note by note annotation, with a page to compare by ear: [tools/octaver-test](./tools/octaver-test/README.md) (design, measurements and limits). Loaded on a MOD Dwarf, where it takes 1 to 2 points of DSP load; **not yet played there**
+* [User manual](./plugins/resources/range-octaver.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/range-octaver.lv2/modgui/manual.html)
+
+<img src="./plugins/resources/range-octaver.lv2/docs/images/range-octaver-demo.webp" alt="Range Octaver on a pedalboard">
+
+<img src="./plugins/resources/range-octaver.lv2/docs/images/range-octaver-settings.webp" alt="The settings page of Range Octaver">
+
+## Range Octaver MIDI
+
+<img src="./plugins/resources/range-octaver-midi.lv2/docs/alternative-thumbnail.webp" alt="Range Octaver MIDI" width="120" align="right">
+
+Range Octaver that **separates the notes of a range** and **sends them as MIDI**. It listens for which notes are playing with a small neural network, after the ideas of Spotify's [basic-pitch](https://github.com/spotify/basic-pitch) (no code or weights of it), causal and made to run on a MOD unit. The sound never waits for it.
+
+* **Range Out**: the notes of the range alone, as played, with their harmonics, about 5 to 14 ms later
+* **MIDI Out**: the notes of the range or all of them, some 45 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
+* The **octaves** of the range (−2, −1, +1) on Octave Out, **Lowest note only**, **Split outputs**, as in Range Octaver
+* The detector runs in the LV2 worker, away from the audio thread
+* **Settings page** with every control; 6 factory presets; the display widgets of Range Octaver
+* **Compared with basic-pitch**, on real recordings: [tools/midi-test](./tools/midi-test/README.md) (design, training, measurements, cost and limits). The detector was trained on guitar only ([GuitarSet](https://zenodo.org/records/3371780)), and it makes mistakes
+* Builds for the MOD Dwarf without warnings and passes its tests on those binaries; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
+* [User manual](./plugins/resources/range-octaver-midi.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/range-octaver-midi.lv2/modgui/manual.html)
+
+<img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-demo.webp" alt="Range Octaver MIDI on a pedalboard">
+
+<img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-settings.webp" alt="The settings page of Range Octaver MIDI">
+
+## Light Terrarium Poly Octave
+
+<img src="./plugins/resources/light-terrarium-poly-octave.lv2/docs/alternative-thumbnail.webp" alt="Light Terrarium Poly Octave" width="120" align="right">
+
+Polyphonic octaves for MOD units: the effect of [terrarium-poly-octave](https://github.com/schult/terrarium-poly-octave), a polyphonic octave pedal firmware by **Steven Schulteis** (MIT License) for the Daisy Seed, whose credit it is. Plugin URI: `http://srmourasilva.github.io/plugins/light-terrarium-poly-octave`.
+
+* **−2, −1 and +1 octave** and the direct sound, chords included
+* **Mode**: *Original* (the author's code, unchanged), *Optimized* (the default: sounds the same, rewritten in C), *Fast* (the octave down answers in about 14 ms instead of 22) and *Fastest* (about 11 ms; close notes blur a little more)
+* On a **MOD Dwarf**, with all voices up, one core spends about 17 % in Original, 6 % in Optimized, 4.5 % in Fast and 3.6 % in Fastest (2 to 4 % with the default knobs, but Original). Measured there; **not yet played with an instrument**
+* A **settings page** made for touch, with the voices, the modes, the assignments and the saved presets
+* **MOD Duo, Duo X and Dwarf** (and MOD Desktop); the knobs as a display widget where the device has the aLabs HMI widgets
+* [How it is built](./plugins/src/light-terrarium/README.md) and [how the rewritten modes were made and measured](./plugins/src/light-terrarium/lt-dsp.md)
+* [User manual](./plugins/resources/light-terrarium-poly-octave.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/light-terrarium-poly-octave.lv2/modgui/manual.html)
+
+<img src="./plugins/resources/light-terrarium-poly-octave.lv2/docs/images/light-terrarium-poly-octave-demo.webp" alt="Light Terrarium Poly Octave on a pedalboard">
+
+<img src="./plugins/resources/light-terrarium-poly-octave.lv2/docs/images/light-terrarium-poly-octave-settings.webp" alt="The settings page of Light Terrarium Poly Octave">
 
 ## Download
 
@@ -154,7 +174,7 @@ MOD UI has an endpoint that installs a plugin archive, the same one the plugin S
 ```bash
 DEVICE=192.168.51.1
 TAG=20261114-1642-feature-hept7-switch-ffb748d    # the release to install, from the Releases page
-for plugin in gossiper tetr4-switch hept7-switch kill-switch; do
+for plugin in gossiper tetr4-switch hept7-switch kill-switch range-octaver range-octaver-midi light-terrarium-poly-octave; do
   curl -sL -o $plugin.tar.gz "https://github.com/SrMouraSilva/plugins-lv2/releases/download/$TAG/$plugin-dwarf.lv2.tar.gz"
   base64 -i $plugin.tar.gz | curl -s -F "package=@-;filename=$plugin.tar.gz" http://$DEVICE/sdk/install
   echo
@@ -197,6 +217,11 @@ Requirements
 sudo apt install lv2-dev
 ```
 
+Light Terrarium Poly Octave is built from a git submodule; fetch it once (`make build` needs it):
+```bash
+make -C plugins submodules
+```
+
 Compile
 ```bash
 cd plugins
@@ -229,12 +254,12 @@ python3 tools/modgui-preview/serve.py        # http://localhost:8000/?plugin=hep
 [tools/modgui-preview](./tools/modgui-preview/README.md) shows the interface of any plugin in a browser: the pedalboard icon, the settings page at several screen sizes (including a phone or a tablet *as MOD UI shows itself on it*), factory presets, and a simulated host that answers late, as the real one does. It does not replace a test on a device.
 
 * [docs/custom-settings-pages.md](./docs/custom-settings-pages.md): how to build a custom settings page (what MOD UI expects, fitting any screen with pages instead of scrolling, touch and accessibility, the cache)
-* [docs/making-animations.md](./docs/making-animations.md), [docs/alternative-thumbnails.md](./docs/alternative-thumbnails.md), [docs/html-manuals.md](./docs/html-manuals.md), [docs/interactive-manuals.md](./docs/interactive-manuals.md): animations (animated WebP with a GIF fallback), alternative thumbnails, HTML manuals and the interactive section of a manual for your own plugin
+* [docs/making-animations.md](./docs/making-animations.md), [docs/alternative-thumbnails.md](./docs/alternative-thumbnails.md), [docs/html-manuals.md](./docs/html-manuals.md), [docs/interactive-manuals.md](./docs/interactive-manuals.md): animations (animated WebP), alternative thumbnails, HTML manuals and the interactive section of a manual for your own plugin
 * [CLAUDE.md](./CLAUDE.md): the practices of this repository (C and LV2, TTL, modgui, documentation, git)
 
 ### Display widgets (MOD Dwarf and Duo X)
 
-Every plugin can draw on the display of a device that implements the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets) extension (the Starless images for the Dwarf and the Duo X; stock firmware does not, and the plugins simply draw nothing there): the two sides of Kill Switch, the active preset of Tetr4 and Hept7 Switch, the footswitches and knobs of Gossiper. Each widget adapts to the area it is given, from a footer to the full screen.
+Every plugin can draw on the display of a device that implements the [aLabs HMI widgets](https://github.com/sejerpz/alabs-hmi-widgets) extension (the Starless images for the Dwarf and the Duo X; stock firmware does not, and the plugins simply draw nothing there): the two sides of Kill Switch, the active preset of Tetr4 and Hept7 Switch, the footswitches and knobs of Gossiper, the range, neck and voices of both Range Octavers and the knobs of Light Terrarium Poly Octave. Each widget adapts to the area it is given, from a footer to the full screen.
 
 ```bash
 python3 tools/hmi-preview/preview.py all   # sheets of every widget on every area, and a Dwarf and a Duo X (needs pillow and the .so files)
@@ -245,12 +270,12 @@ See [tools/hmi-preview](./tools/hmi-preview/README.md).
 ### Animations and alternative thumbnails
 
 ```bash
-node tools/media/record.mjs all          # the animations: docs/images/<plugin>-demo and -settings, each as .webp (animated) and .gif (fallback)
+node tools/media/record.mjs all          # the animations: docs/images/<plugin>-demo and -settings, animated WebP
 node tools/media/shots.mjs all           # the pictures of the manuals, modgui/screenshot.png and thumbnail.png
 node tools/media/thumbnails.mjs          # plugins/resources/<plugin>.lv2/docs/alternative-thumbnail.webp
 ```
 
-The animations (an animated WebP, with a GIF of the same name as its fallback) are recorded from the preview (a script taps the interface; the circle is the finger), so re-record them whenever the interface changes. `alternative-thumbnail.webp` is a simpler, more abstract picture of each plugin (400x400), drawn by `docs/alternative-thumbnail.html`; it is for internal use and is not read by MOD UI. Needs Node 22+, Google Chrome and `pip install pillow`. Guides for doing the same in another plugin: [making animations](./docs/making-animations.md) and [alternative thumbnails](./docs/alternative-thumbnails.md).
+The animations (animated WebP) are recorded from the preview (a script taps the interface; the circle is the finger), so re-record them whenever the interface changes. `alternative-thumbnail.webp` is a simpler, more abstract picture of each plugin (400x400), drawn by `docs/alternative-thumbnail.html`; it is for internal use and is not read by MOD UI. Needs Node 22+, Google Chrome and `pip install pillow`. Guides for doing the same in another plugin: [making animations](./docs/making-animations.md) and [alternative thumbnails](./docs/alternative-thumbnails.md).
 
 ### HTML manuals
 
@@ -258,7 +283,7 @@ The animations (an animated WebP, with a GIF of the same name as its fallback) a
 python3 tools/manual/build_manual_html.py all     # plugins/resources/<plugin>.lv2/modgui/manual.html, from docs/manual.md
 ```
 
-Each manual is written once in Markdown and built into one self-contained page (cover, navigation, steps, callouts, video cards, dark theme, print style) that MOD UI can serve as `modgui:documentation`. See [docs/html-manuals.md](./docs/html-manuals.md). Needs `pip install markdown pillow`.
+Each manual is written once in Markdown and built into a page (cover, navigation, steps, callouts, video cards, dark theme, print style) that MOD UI can serve as `modgui:documentation`, with its pictures as files of `modgui/manual/`. To keep the plugins small on the units, there are no GIFs, and what is installed (the manual, the modgui, the TTLs) is minified ([plugins/tools/minify](./plugins/tools/minify/minify.py)). See [docs/html-manuals.md](./docs/html-manuals.md). Needs `pip install markdown pillow`.
 
 A manual can also hold an **interactive section** (every plugin has one): the real plugin loaded in a frame of the page, with its pedalboard and settings views, parts to tap to read what they do, and guided tours (played, or one step at a time) in which a finger shows where to tap. It is drawn by JavaScript from the real files of the plugin, so it follows the interface when the manual is rebuilt. See [docs/interactive-manuals.md](./docs/interactive-manuals.md).
 
@@ -288,19 +313,22 @@ docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/tetr4-switch.l
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/hept7-switch.lv2/ binaries/dwarf
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/gossiper.lv2/ binaries/dwarf
 docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/kill-switch.lv2/ binaries/dwarf
+docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/range-octaver.lv2/ binaries/dwarf
+docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/range-octaver-midi.lv2/ binaries/dwarf
+docker cp mpb:/root/mod-workdir/moddwarf/target/usr/local/lib/lv2/light-terrarium-poly-octave.lv2/ binaries/dwarf
 ```
 
 ### One package per plugin, for the MOD store
 
-`plugins/srmourasilva-plugins.mk` builds the four plugins together, which is what the CI and a local `./build` use. The
+`plugins/srmourasilva-plugins.mk` builds the seven plugins together, which is what the CI and a local `./build` use. The
 store (and [builder.mod.audio](https://builder.mod.audio/buildroot)) takes **one bundle per package**, so that a person
 installs only the plugin they want: each plugin has its own recipe in [store/](./store), `gossiper.mk`, `tetr4-switch.mk`,
-`hept7-switch.mk` and `kill-switch.mk`. A recipe clones this repository at a commit, builds `build-<plugin>` and installs
+`hept7-switch.mk`, `kill-switch.mk`, `range-octaver.mk`, `range-octaver-midi.mk` and `light-terrarium-poly-octave.mk`. A recipe clones this repository at a commit, builds `build-<plugin>` and installs
 `install-<plugin>` (see [plugins/Makefile](./plugins/Makefile)). The commit has to exist on GitHub:
 
 ```bash
 git push
-python3 tools/store/pin.py        # writes the checked out commit in the four recipes (or: pin.py <commit>)
+python3 tools/store/pin.py        # writes the checked out commit in the seven recipes (or: pin.py <commit>)
 ```
 
 then upload the recipe of the plugin at <https://builder.mod.audio/buildroot>. After a change of any plugin, pin again.

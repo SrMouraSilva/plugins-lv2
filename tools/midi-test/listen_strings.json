@@ -1,0 +1,45 @@
+{
+  "lead": "Real guitar through each version, played by someone the note detector never heard. They all play in step: pick another one at any moment and hear the same bar.",
+  "modeMix": "Guitar + version",
+  "modeOctave": "Version only",
+  "modeStereo": "Guitar left, version right",
+  "level": "Version level",
+  "inRange": "this version is about it",
+  "outRange": "should not be in this version",
+  "spectrum": "What came out",
+  "expected": "where the sound should be",
+  "credit": "Recordings: GuitarSet (Xi, Bittner, Pauwels, Ye, Bello, ISMIR 2018), CC BY 4.0, excerpts, levels normalised and processed. basic-pitch: Spotify, Apache 2.0.",
+  "midiTitle": "The notes as MIDI, on recordings no system learnt from",
+  "midiNote": "IDMT-SMT-Guitar, polyphonic takes, judged against their annotation. Found: notes of the recording sent within one second. Wrong: notes sent that were not played. Score: F1 within one second, and counting only notes within 100 ms. basic-pitch offline hears the whole recording first, so it has no delay to show.",
+  "midiFound": "Notes found",
+  "midiWrong": "Wrong notes",
+  "midiAny": "Score",
+  "midiInTime": "Score in time",
+  "midiDelay": "Delay (median)",
+  "groups": {
+    "midi": "Range Octaver MIDI, range E2 to B2",
+    "notes": "MIDI notes, played by a plain synth"
+  },
+  "names": {
+    "rom-range": "Range Out, with note detection",
+    "rom-deaf": "Range Out, detection off",
+    "rom-oct": "Octave Out",
+    "midi-ref": "The notes that were played (annotation)",
+    "midi-ours": "Range Octaver MIDI",
+    "midi-dsp": "Harmonic sum, no neural network",
+    "midi-bp46": "basic-pitch live, 46 ms of lookahead",
+    "midi-bp372": "basic-pitch live, 372 ms of lookahead",
+    "midi-bpoff": "basic-pitch offline (not real time)"
+  },
+  "about": {
+    "rom-range": "The notes from E2 to B2 alone, at their own pitch, with their harmonics. Everything else should be gone.",
+    "rom-deaf": "The same without listening for notes: only the fundamental of each note of the range, round and dull.",
+    "rom-oct": "The octave below of the notes of the range, helped by the detector.",
+    "midi-ref": "What a perfect transcription with no delay would send.",
+    "midi-ours": "The MIDI notes of the plugin, each at the moment it is sent.",
+    "midi-dsp": "A classical estimator on the same spectrum, with the same note rules.",
+    "midi-bp46": "basic-pitch asked every 23 ms about the moment 46 ms before, with only the audio heard so far. Too costly for a MOD unit.",
+    "midi-bp372": "The same, waiting 372 ms: closer to what the model needs, too late to play with.",
+    "midi-bpoff": "basic-pitch as it is meant to be used, with the whole recording."
+  }
+}

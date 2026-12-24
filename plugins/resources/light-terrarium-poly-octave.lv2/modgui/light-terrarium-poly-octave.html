@@ -1,0 +1,50 @@
+<div class="mod-pedal light-terrarium-poly-octave-base mod-no-shadow">
+    <div mod-role="drag-handle" class="mod-drag-handle"></div>
+
+    <div class="ltpo">
+        <div class="ltpo-head">
+            <span class="ltpo-title">Light Terrarium Poly Octave</span>
+            <span class="ltpo-vendor">{{brand}}</span>
+        </div>
+
+        <div class="ltpo-knobs">
+            <div class="ltpo-control"><div class="ltpo-knob" role="slider" tabindex="0" data-symbol="dry" aria-label="Dry"><span class="ltpo-dial" aria-hidden="true"></span></div><span class="ltpo-label">Dry</span><output></output></div>
+            <div class="ltpo-control"><div class="ltpo-knob" role="slider" tabindex="0" data-symbol="down2" aria-label="Down 2"><span class="ltpo-dial" aria-hidden="true"></span></div><span class="ltpo-label">Down 2</span><output></output></div>
+            <div class="ltpo-control"><div class="ltpo-knob" role="slider" tabindex="0" data-symbol="down1" aria-label="Down 1"><span class="ltpo-dial" aria-hidden="true"></span></div><span class="ltpo-label">Down 1</span><output></output></div>
+            <div class="ltpo-control"><div class="ltpo-knob" role="slider" tabindex="0" data-symbol="up1" aria-label="Up 1"><span class="ltpo-dial" aria-hidden="true"></span></div><span class="ltpo-label">Up 1</span><output></output></div>
+        </div>
+
+        <!-- the port `mode` -->
+        <div class="ltpo-mode" role="radiogroup" aria-label="Mode">
+            <span class="ltpo-label" aria-hidden="true">Mode</span>
+            <div class="ltpo-choices">
+                <button type="button" class="ltpo-choice" role="radio" aria-checked="false" data-mode="0" title="Original: the code of the project, unchanged">Original</button>
+                <button type="button" class="ltpo-choice on" role="radio" aria-checked="true" data-mode="1" title="Optimized: sounds like the original, much lighter">Optimized</button>
+                <button type="button" class="ltpo-choice" role="radio" aria-checked="false" data-mode="2" title="Fast: the octaves answer sooner">Fast</button>
+                <button type="button" class="ltpo-choice" role="radio" aria-checked="false" data-mode="3" title="Fastest: the soonest answer and the lightest">Fastest</button>
+            </div>
+        </div>
+
+        <div class="ltpo-stomp">
+            <div class="ltpo-led on" mod-role="bypass-light"></div>
+            <div class="ltpo-foot" mod-role="bypass" title="Turn the octaves on or off"><span class="ltpo-cap" aria-hidden="true"></span></div>
+            <span class="ltpo-label">On</span>
+        </div>
+    </div>
+
+    <div class="mod-pedal-input">
+        {{#effect.ports.audio.input}}
+        <div class="mod-input mod-input-disconnected" title="{{name}}" mod-role="input-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-input-image"></div>
+        </div>
+        {{/effect.ports.audio.input}}
+    </div>
+
+    <div class="mod-pedal-output">
+        {{#effect.ports.audio.output}}
+        <div class="mod-output mod-output-disconnected" title="{{name}}" mod-role="output-audio-port" mod-port-symbol="{{symbol}}">
+            <div class="mod-pedal-output-image"></div>
+        </div>
+        {{/effect.ports.audio.output}}
+    </div>
+</div>

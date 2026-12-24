@@ -1,0 +1,32 @@
+// Copyright 2021-2026 Paulo Mateus
+// SPDX-License-Identifier: Apache-2.0
+//
+// The note detector of Range Octaver MIDI as a whole: audio in, the starts and ends of notes out. It chains the spectrum
+// (features.h), the network (model.h) and the note states (notes.h). No LV2 here.
+#ifndef MIDI_OCTAVER_ENGINE_H
+#define MIDI_OCTAVER_ENGINE_H
+
+#include <stdint.h>
+
+typedef struct {
+    uint8_t note;       // MIDI
+    uint8_t on;
+    uint8_t velocity;   // of a start: from the level of the note, 1 to 127
+} MoEvent;
+
+typedef void (*MoEmit)(void *context, const MoEvent *events, int count);
+
+typedef struct MoEngine MoEngine;
+
+MoEngine *mo_engine_new(double sample_rate);
+void mo_engine_free(MoEngine *self);
+void mo_engine_reset(MoEngine *self);
+
+// How easily a note is believed: 0 to 1, 0.5 is what was found best on the validation recordings
+void mo_engine_sensitivity(MoEngine *self, float sensitivity);
+
+// Takes the audio, any number of samples, and calls `emit` for every frame of 10 ms that starts or ends notes. Real-time
+// safe; the cost comes in lumps, once a frame (see tools/midi-test/README.md).
+void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit emit, void *context);
+
+#endif

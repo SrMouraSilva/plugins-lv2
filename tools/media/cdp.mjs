@@ -42,7 +42,8 @@ export async function launch({ width, height, scale = 1 }) {
     send,
     async open(url) {
       await send('Page.navigate', { url });
-      for (let i = 0; i < 50; i++) { if (await page.eval('window.ready === true')) break; await sleep(200); }
+      // up to 45 s: on a busy machine the preview takes long to load, and a picture taken before is wrong
+      for (let i = 0; i < 225; i++) { if (await page.eval('window.ready === true')) break; await sleep(200); }
       await sleep(400);
     },
     async eval(expression) {

@@ -1,0 +1,143 @@
+# Copyright 2021-2026 Paulo Mateus
+# SPDX-License-Identifier: Apache-2.0
+"""The recordings, their notes, and the features the plugin computes from them.
+
+GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780): 360 takes by six players. Players 00-03 train the model,
+player 04 chooses its settings and thresholds, player 05 is kept for the final measurements.
+IDMT-SMT-Guitar (CC BY-NC-ND 4.0, https://zenodo.org/records/7544110), its polyphonic subsets 2 and 3: never used to
+train or tune anything, only to measure. Downloaded to be measured on, never redistributed.
+"""
+import ctypes
+import json
+import os
+import subprocess
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+from scipy import signal as sp
+from scipy.io import wavfile
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+SOURCES = ROOT / "plugins" / "src" / "midi-octaver"
+
+RATE = 48000
+BINS = 300
+PLANES = 2
+FRAME_RATE = 100
+LOW_NOTE, HIGH_NOTE = 28, 88          # the notes the model tells: E1 to E6
+NOTES = HIGH_NOTE - LOW_NOTE + 1
+TRAIN_PLAYERS, VALIDATION_PLAYER, TEST_PLAYER = ("00", "01", "02", "03"), "04", "05"
+
+
+@dataclass
+class Take:
+    name: str
+    path: Path
+    notes: list     # (onset s, offset s, MIDI note as a float)
+
+    def audio(self):
+        rate, audio = wavfile.read(self.path)
+        audio = audio.astype(np.float32) / (np.iinfo(audio.dtype).max if audio.dtype.kind == "i" else 1.0)
+        if audio.ndim > 1:
+            audio = audio.mean(axis=1)
+        if rate != RATE:
+            g = np.gcd(rate, RATE)
+            audio = sp.resample_poly(audio, RATE // g, rate // g).astype(np.float32)
+        return audio * (0.5 / max(float(np.max(np.abs(audio))), 1e-6))
+
+
+def guitarset(players=None):
+    takes = []
+    for jams in sorted((DATA / "guitarset" / "annotation").glob("*.jams")):
+        player = jams.stem[:2]
+        if players and player not in players:
+            continue
+        audio = DATA / "guitarset" / "audio" / f"{jams.stem}_mix.wav"
+        if not audio.exists():
+            continue
+        notes = []
+        for annotation in json.loads(jams.read_text())["annotations"]:
+            if annotation["namespace"] == "note_midi":
+                notes += [(d["time"], d["time"] + d["duration"], float(d["value"])) for d in annotation["data"]]
+        takes.append(Take(jams.stem, audio, sorted(notes)))
+    return takes
+
+
+def idmt():
+    takes = []
+    base = DATA / "idmt"
+    for subset in ("dataset2", "dataset3"):
+        for xml in sorted((base / subset / "annotation").glob("*.xml")):
+            audio = base / subset / "audio" / f"{xml.stem}.wav"
+            if not audio.exists():
+                continue
+            notes = []
+            for event in ET.parse(xml).getroot().iter("event"):
+                if event.findtext("excitationStyle", "").strip() == "MU" and event.find("pitch") is None:
+                    continue
+                onset, offset, pitch = event.findtext("onsetSec"), event.findtext("offsetSec"), event.findtext("pitch")
+                if onset and offset and pitch:
+                    notes.append((float(onset), float(offset), float(pitch)))
+            if notes:
+                takes.append(Take(f"{subset}/{xml.stem}", audio, sorted(notes)))
+    return takes
+
+
+_library = None
+
+
+def features_library():
+    global _library
+    if _library is None:
+        (DATA / "build").mkdir(parents=True, exist_ok=True)
+        target = DATA / "build" / f"features-{os.getpid()}.so"
+        subprocess.run(["cc", "-O3", "-ffast-math", "-std=gnu99", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
+                        str(SOURCES / "features.c"), "-o", str(target), "-lm"], check=True)
+        lib = ctypes.CDLL(str(target))
+        target.unlink()
+        lib.mo_features_new.restype = ctypes.c_void_p
+        lib.mo_features_new.argtypes = [ctypes.c_double]
+        lib.mo_features_free.argtypes = [ctypes.c_void_p]
+        lib.mo_features_process.restype = ctypes.c_uint32
+        lib.mo_features_process.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+                                            ctypes.POINTER(ctypes.c_int)]
+        _library = lib
+    return _library
+
+
+def features(audio, rate=RATE):
+    """(frames, PLANES, BINS) of the audio, and the time in seconds at which each frame is complete."""
+    lib = features_library()
+    audio = np.ascontiguousarray(audio, np.float32)
+    handle = lib.mo_features_new(rate)
+    frames, times = [], []
+    frame = np.zeros(PLANES * BINS, np.float32)
+    ready = ctypes.c_int()
+    position = 0
+    while position < len(audio):
+        position += lib.mo_features_process(handle, audio[position:].ctypes.data, len(audio) - position,
+                                            frame.ctypes.data, ctypes.byref(ready))
+        if ready.value:
+            frames.append(frame.reshape(PLANES, BINS).copy())
+            times.append(position / rate)
+    lib.mo_features_free(handle)
+    return np.stack(frames), np.array(times)
+
+
+def labels(notes, times, delay_frames=0, onset_seconds=0.035):
+    """The targets of each frame: which notes sound, and which started, `delay_frames` before the frame was complete."""
+    active = np.zeros((len(times), NOTES), np.float32)
+    onsets = np.zeros_like(active)
+    when = times - delay_frames / FRAME_RATE
+    for start, end, pitch in notes:
+        note = int(round(pitch)) - LOW_NOTE
+        if not 0 <= note < NOTES:
+            continue
+        a, b = np.searchsorted(when, start + 0.005), np.searchsorted(when, end)
+        active[a:b, note] = 1
+        onsets[a:max(a + 1, np.searchsorted(when, start + 0.005 + onset_seconds)), note] = 1
+    return active, onsets

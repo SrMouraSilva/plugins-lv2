@@ -39,6 +39,8 @@ async function take(plugin, spec) {
   if (spec.view === 'shot' && !spec.transparent) {
     await page.eval(`document.head.insertAdjacentHTML('beforeend', '<style>html, body, #pedalboard-dashboard { background: #14161d !important; }</style>')`);
   }
+  // the pedal behind the settings window has been painted over it in a picture: it is not part of one
+  if (spec.view === 'settings') await page.eval(`document.getElementById('pedalboard-dashboard').style.visibility = 'hidden'`);
   await page.eval(STYLE);
   for (const expression of spec.setup || []) { await page.eval(expression); await sleep(150); }
 
