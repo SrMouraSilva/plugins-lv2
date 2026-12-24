@@ -21,6 +21,9 @@ serves. A link from a guide to another guide becomes a link to its page; a link 
 becomes a link to that file on GitHub (at --ref). Every manual and guide also links to the .md file it is made from (raw, on
 GitHub at --ref), which is what to give to an LLM. Needs `pip install markdown pillow`.
 
+The build asks the MOD store which plugins it has (tools/store/published.py): only those get a "Store page" link, on their card and in
+their manual.
+
 --installs is the JSON that tools/store/cloud_build.py writes, {plugin: the page of the MOD Cloud Builder that installs that build on a
 unit}: each card with an entry gets an "Install on MOD" link. Without it (or without the plugin in it) the card has no such link.
 
@@ -42,9 +45,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "manual"))
 sys.path.insert(0, str(ROOT / "tools" / "web-demo"))
+sys.path.insert(0, str(ROOT / "tools" / "store"))
 from PIL import Image  # noqa: E402
 import build_manual_html as manual  # noqa: E402
 import page as web_demo  # noqa: E402
+import published as store  # noqa: E402
 
 RESOURCES = ROOT / "plugins" / "resources"
 
@@ -168,6 +173,18 @@ def point_to_markdown(page: str, address: str, note: str, top: bool, root: str) 
     return page.replace(mark, f"{mark}{style}{note}" if top else f"{style}{note}{mark}", 1)
 
 
+def store_link(page: str, address: str, there: bool) -> str:
+    """The manual with the link to the store only if the plugin is there (the manual of the units cannot know: it is made before)"""
+    link = f'<a href="{address}" target="_blank" rel="noopener">Store page</a>'
+    page = page.replace(link, "")
+    if there:
+        return page.replace('<div class="rail-links">', f'<div class="rail-links">{link}', 1)
+    page = re.sub(r"<tr>(?:(?!</tr>).)*?" + re.escape(address) + r".*?</tr>\s*", "", page, flags=re.S)
+    if address in page:
+        raise SystemExit(f"the manual links to {address}, which is not in the store, out of its table of specifications")
+    return page
+
+
 def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
@@ -188,12 +205,17 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
 
     # --- the manuals and the pictures of the landing page
     plugins = []
+    in_store = store.published(PLUGINS)
+    print(f"in the MOD store: {', '.join(in_store) or 'none'}")
     for name in PLUGINS:
         data = plugin_data(name)
+        data["links"] = [link for link in data.get("links", []) if not link["url"].startswith(store.STORE)]
+        if name in in_store:
+            data["links"].append({"label": "Store page", "url": in_store[name]})
         target = out / "plugins" / name
         target.mkdir()
         manual.build(name, target / "manual.html")
-        page = (target / "manual.html").read_text(encoding="utf-8")
+        page = store_link((target / "manual.html").read_text(encoding="utf-8"), store.store_page(name), name in in_store)
         (target / "manual.html").write_text(point_to_markdown(
             page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, root="../../"), encoding="utf-8")
         docs = data["bundle"] / "docs"
