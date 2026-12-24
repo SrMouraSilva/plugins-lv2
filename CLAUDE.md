@@ -453,7 +453,8 @@ so they look like the manuals of the device (the pictures of a manual are files 
   it reuses them and builds nothing; only a build that succeeded is cached.
 * **What only the site has around a manual or a guide** (the bar with the way back, *Try it* and *Install on MOD*, the previous and next guide, `bar.css`) is added by `build_site.py`
   to its own copy. Never put it in `manual.md`, `manual.json` or the manual builder: the manual of a unit is the plugin's documentation, not a page of the site.
-* **"Listen" on a card runs the plugin itself** (`listen.js`; the ports it sets are `listen` of `demos.json`), never a recording of it, and loads nothing before the tap.
+* **"Listen" on the cards is hidden** (`LISTEN` in `build_site.py`; the user's choice: it did not make clear what the effects do). Do not show it again without a
+  better idea agreed with the user. It runs the plugin itself (`listen.js`; the ports it sets are `listen` of `demos.json`), never a recording of it, and loads nothing before the tap.
 * **Store links are checked, not trusted**: each build of the site asks the MOD store which plugins it has (`tools/store/published.py`) and only those get a *Store page*
   link, on the card and in the site's copy of the manual, whatever `manual.json` says. If the store does not answer, the link is left out with a warning. A plugin that
   enters the store gets its link at the next build of the site. The manuals on the units and the Readme are not checked: their links are written by hand.

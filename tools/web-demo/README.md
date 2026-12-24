@@ -37,7 +37,7 @@ demos, which is enough to work on the manuals and the guides.
 * `worklet.js` calls it for every block of 128 samples in an `AudioWorkletProcessor`.
 * `page.py` reads the ports from the TTL and writes the page. The frame is the one of the
   [interactive manuals](../../docs/interactive-manuals.md); `frame.js` replaces their simulated plugin with the real one.
-* `tools/site/listen.js` is *Listen* on the cards of the landing page: the same plugin and worklet, once through a recording, without the interface.
+* `tools/site/listen.js` is *Listen* on the cards of the landing page (hidden now: `LISTEN` in `tools/site/build_site.py`): the same plugin and worklet, once through a recording, without the interface.
 * `demo.js` is the page: what plays, the comparison with the dry signal, and what the outputs are connected to.
 
 ## 3. A demo for another plugin

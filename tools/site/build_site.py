@@ -62,6 +62,9 @@ PLUGINS = ["gossiper", "tetr4-switch", "hept7-switch", "kill-switch", "range-oct
 # On the cover of the landing page, from left to right (site.css places three): effects, which is what its button offers
 COVER = ["kill-switch", "range-octaver", "light-terrarium-poly-octave"]
 
+# "Listen" on the cards of the effects (listen.js). Off: a few seconds of sound did not make clear what each effect does
+LISTEN = False
+
 # The ones that are not effects: they have a section of their own on the landing page
 UTILITIES = {"gossiper", "tetr4-switch", "hept7-switch"}
 
@@ -425,7 +428,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
                         if l["label"] != "Source code")
         actions = f'<p class="actions">{actions}</p>' if actions else ""
         listen = (f'<div class="plugin-listen" data-plugin="{name}" data-name="{esc(p["title"])}" hidden><button type="button" class="listen">{SPEAKER}<span>Listen</span></button>'
-                  '<button type="button" class="effect" hidden>Effect on</button></div>') if p["try"] and "listen" in web_demo.DEMOS[name] else ""
+                  '<button type="button" class="effect" hidden>Effect on</button></div>') if LISTEN and p["try"] and "listen" in web_demo.DEMOS[name] else ""
         # The colours of its manual, for its button and its links
         colours = f'--accent: {p["accent"]}; --accent-dark: {p["accentDark"]}'
         return (f'<article class="plugin" style="{colours}">'
@@ -478,7 +481,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
   </section>
 </main>
 <script>
-{(HERE / "cards.js").read_text()}{(HERE / "listen.js").read_text() if demos else ""}</script>
+{(HERE / "cards.js").read_text()}{(HERE / "listen.js").read_text() if LISTEN and demos else ""}</script>
 """
     return shell("SrMouraSilva plugins for MOD devices",
                  "LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo: try them in your browser, read their manuals and download them.", body, repo, ref)
