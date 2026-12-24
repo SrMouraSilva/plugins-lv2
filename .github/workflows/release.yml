@@ -9,7 +9,7 @@ name: Build and release
 # the release has those archives next to the ones of the units. The release does not wait for the MOD Cloud Builder: it is published
 # when the bundles are built (a minute or two) and the links are added to its notes afterwards (job `links`).
 #
-# The release also carries the "Install on my MOD" links: the plugins are built on the MOD Cloud Builder (tools/store/cloud_build.py),
+# The release also carries the "Install on MOD" links: the plugins are built on the MOD Cloud Builder (tools/store/cloud_build.py),
 # which keeps the build and gives the page that installs it on a unit. Each build stays on that server, so it is made
 #   - on every push to the main branch (MAIN_BRANCH below), and the documentation site (docs.yml) is published with those links;
 #   - on any other branch only when started by hand: Actions > Build and release > Run workflow, pick the branch (cloud_build on),

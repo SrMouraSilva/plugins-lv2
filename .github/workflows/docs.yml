@@ -1,7 +1,7 @@
 name: Documentation site
 
 # Builds the documentation site (tools/site/build_site.py): the landing page, the user manual of each plugin and the
-# guides for developers, and publishes it on GitHub Pages.
+# guides for developers, with the plugins compiled to WebAssembly to try them in the browser (tools/web-demo), and publishes it on GitHub Pages.
 #
 #   https://<owner>.github.io/<repository>/   e.g. https://srmourasilva.github.io/plugins-lv2/
 #
@@ -42,7 +42,18 @@ jobs:
       - name: Install the tools
         run: pip install markdown pillow
 
-      # The "Install on my MOD" links, made by release.yml (tools/store/cloud_build.py); absent on a pull request, which builds without them
+      # The plugins as WebAssembly, for the "Try it" pages (Emscripten comes as a Docker image)
+      - name: Build the plugins for the browser
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lv2-dev
+          make -C plugins submodules
+          python3 tools/web-demo/build_wasm.py --out _wasm
+
+      - name: Test them
+        run: node tools/web-demo/test_web_demo.mjs _wasm
+
+      # The "Install on MOD" links, made by release.yml (tools/store/cloud_build.py); absent on a pull request, which builds without them
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -52,7 +63,7 @@ jobs:
       - name: Build the site
         env:
           REF: ${{ github.head_ref || github.ref_name }}
-        run: python3 tools/site/build_site.py --out _site $(test -f installs/installs.json && echo "--installs installs/installs.json") --repo "$GITHUB_REPOSITORY" --ref "$REF"
+        run: python3 tools/site/build_site.py --out _site --wasm _wasm $(test -f installs/installs.json && echo "--installs installs/installs.json") --repo "$GITHUB_REPOSITORY" --ref "$REF"
 
       - name: List what was built
         run: find _site -type f | sort | xargs ls -la | awk '{print $5, $9}'

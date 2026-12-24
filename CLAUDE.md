@@ -20,6 +20,7 @@ docs/plans/                  work agreed or kept for later (guitarmidi-analysis.
                              bundle-size.md: what is left to make the bundles smaller, only when asked)
 tools/media/                 animations (animated WebP) and alternative thumbnails (from the preview); see "Animations and alternative thumbnails"
 tools/manual/                builds modgui/manual.html from docs/manual.md; see "HTML manuals" (tools/manual/interactive/: the plugin inside the manual)
+tools/web-demo/              the plugins in the browser (WebAssembly), for the documentation site; see "Trying a plugin in the browser"
 docs/                        guides for other developers: custom-settings-pages, making-animations, alternative-thumbnails, html-manuals, interactive-manuals
 docs/social-preview/         the repository's GitHub social preview (1280x640 PNG, made from an HTML page); see "Social preview"
 .github/workflows/release.yml  builds Duo, Duo X and Dwarf (PLUGINS lists what is packaged) and, for MOD Desktop, macOS, Windows and Linux
@@ -69,7 +70,7 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
    `SRMOURASILVA_PLUGINS_VERSION`** (otherwise the builder does not rebuild). Add `install-<name>` to the Makefile and a recipe
    `store/<name>.mk` (copy another one: the MOD store takes **one bundle per package**), then run `python3 tools/store/pin.py`.
 4. `.github/workflows/release.yml`: add it to `PLUGINS`.
-5. `Readme.md` section, `NOTICE` title, a user manual (below), screenshot and thumbnail, the two animations and the alternative
+5. An entry in `tools/web-demo/demos.json` and a check in `test_web_demo.mjs` (section "Trying a plugin in the browser"), `Readme.md` section, `NOTICE` title, a user manual (below), screenshot and thumbnail, the two animations and the alternative
    thumbnail (and the plugin in `PLUGINS` of `tools/site/build_site.py`, so it is on the documentation site) (section "Animations and alternative thumbnails": add the plugin to `tools/media/scenarios.mjs` and `thumbnails.mjs`).
 6. **Social preview**: make the repository's cover again so it shows the new plugin (section "Social preview"). It is uploaded by hand on GitHub.
 
@@ -440,7 +441,7 @@ the preview's README) that `.github/workflows/docs.yml` builds and `release.yml`
 (`pip install markdown pillow`; Python 3.12+). It renders the manuals and the guides with `tools/manual/build_manual_html.py`,
 so they look like the manuals of the device (but each page is one file, with its pictures inside: it is not on a unit).
 
-* **"Install on my MOD"** (a link on each card) goes to the page of the MOD Cloud Builder that installs a stored build on a unit plugged in over USB.
+* **"Install on MOD"** (a prominent button on each card, first or right after *Try it*) goes to the page of the MOD Cloud Builder that installs a stored build on a unit plugged in over USB.
   `tools/store/cloud_build.py` makes it: it sends `store/<plugin>.mk` (pinned in memory to a commit that is on GitHub) to `builder.mod.audio` over socket.io
   (`build`, type `buildroot`, `persistent`: the Duo, Duo X and Dwarf builds are kept, minutes in all) and gets the id of the stored build, so the page is
   `http://builder.mod.audio/install/<id>`. `release.yml` runs it (job `cloud`; a failure only leaves the links out, and the release does not wait for it: the job `links` adds them to its notes) **on every push to the main branch, and on any other
@@ -453,10 +454,34 @@ so they look like the manuals of the device (but each page is one file, with its
 * **A new plugin** appears on the site by being added to `PLUGINS` in `tools/site/build_site.py` and having `docs/manual.md`,
   `docs/manual.json` (title, tagline, badges, colours, links), `docs/alternative-thumbnail.webp` and the two animations (.webp). **A new guide**
   is added to `GUIDES` (and `GUIDE_TAGLINES`) in the same file.
+* **The landing page is for musicians; the guides are on `build-your-own.html`**, which the landing page only links to. The Markdown
+  files are what an LLM should read, so every page made from one links to it (raw, on GitHub): the cards, the top of each guide, the end of each
+  manual, `<link rel="alternate" type="text/markdown">` and `llms.txt`. Keep that when adding a page.
 * A link from a guide to another guide becomes a link to its page; a link to any other file becomes a link to it on GitHub: write
   guides with relative links to files (`../CLAUDE.md`, `./making-animations.md`), never with absolute URLs of this repository.
 * Fenced code blocks inside a list item are turned into code blocks after the item (Python-Markdown does not nest them);
   prefer a fence at the left margin.
+### Trying a plugin in the browser
+
+A plugin can have a `plugins/<name>/try.html` on the site where it really runs (guide: [tools/web-demo/README.md](tools/web-demo/README.md)): its C code compiled to
+WebAssembly with its own `build-<name>` recipe, its own modgui, and a guitar, a file or an instrument as the input.
+
+```bash
+python3 tools/web-demo/build_wasm.py --out _wasm            # Docker (or emcc) and the LV2 headers
+node tools/web-demo/test_web_demo.mjs _wasm                 # the plugins, in Node (docs.yml runs it too)
+python3 tools/site/build_site.py --out _site --wasm _wasm   # without --wasm: the site with no demos
+node tools/web-demo/check_site.mjs _site --shots out        # every demo in Chrome: it starts, sounds and answers
+```
+
+* **Never copy or simulate a plugin for its demo**: the DSP is the `.wasm` and the interface is the bundle's. `demos.json` only says what is around it.
+* **Gossiper, Tetr4 Switch and Hept7 Switch are `hidden`** in `demos.json` (the user's choice: controlling effects of the page through CV outputs was
+  confusing). They are still built and tested; do not show them again without a better idea agreed with the user.
+* Sound the page adds (the rig that CV outputs switch, the synthesizer) must be labelled as the page's, not the plugin's.
+* A new port needs nothing here (the ports come from the TTL); a new **required** LV2 feature must be added to `host.c`, or the demo does not start.
+* `frame.js` relies on how `tools/manual/interactive/host.js` calls the script of the plugin: run `check_site.mjs` after changing that host.
+
+### Publishing
+
 * **The main branch is `main`** (`MAIN_BRANCH` in the job `version` of `release.yml`): the site is published from it, its releases are the "Latest" one and it builds on the
   MOD Cloud Builder on every push. Settings needed once: *Pages > Source: GitHub Actions*, and `main` allowed in
   *Environments > github-pages > Deployment branches* (GitHub only allows the default branch at first).

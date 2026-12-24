@@ -6,19 +6,27 @@
 """
 Builds the documentation site (static HTML, for GitHub Pages) into a folder:
 
-    python3 tools/site/build_site.py --out _site [--repo OWNER/NAME] [--ref BRANCH] [--installs installs.json]
+    python3 tools/site/build_site.py --out _site [--repo OWNER/NAME] [--ref BRANCH] [--installs installs.json] [--wasm _wasm]
 
-    _site/index.html                    the landing page: the plugins, the guides, the downloads
+    _site/index.html                    the landing page: the plugins, the downloads and a link to the guides
+    _site/build-your-own.html           the guides for developers, each one as a page and as Markdown
+    _site/llms.txt                      the same guides as a list of Markdown files, for an LLM
     _site/plugins/<plugin>/manual.html  the user manual of each plugin (built from its docs/manual.md)
     _site/plugins/<plugin>/*.webp|gif   the picture and the GIFs shown on the landing page
+    _site/plugins/<plugin>/try.html     the plugin running in the page (only with --wasm: tools/web-demo/README.md)
     _site/guides/<guide>.html           the guides for developers (docs/*.md and the preview's README)
 
 The manuals and the guides are rendered by tools/manual/build_manual_html.py, so they look like the manuals the device
 serves. A link from a guide to another guide becomes a link to its page; a link to any other file of the repository
-becomes a link to that file on GitHub (at --ref). Needs `pip install markdown pillow`.
+becomes a link to that file on GitHub (at --ref). Every manual and guide also links to the .md file it is made from (raw, on
+GitHub at --ref), which is what to give to an LLM. Needs `pip install markdown pillow`.
 
 --installs is the JSON that tools/store/cloud_build.py writes, {plugin: the page of the MOD Cloud Builder that installs that build on a
-unit}: each card with an entry gets an "Install on my MOD" link. Without it (or without the plugin in it) the card has no such link.
+unit}: each card with an entry gets an "Install on MOD" link. Without it (or without the plugin in it) the card has no such link.
+
+--wasm is the folder that tools/web-demo/build_wasm.py writes: each plugin with a .wasm there gets a "Try it" page, unless
+tools/web-demo/demos.json has it as hidden. Without it the
+site has no demos.
 """
 import argparse
 import html
@@ -33,7 +41,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "manual"))
+sys.path.insert(0, str(ROOT / "tools" / "web-demo"))
 import build_manual_html as manual  # noqa: E402
+import page as web_demo  # noqa: E402
 
 RESOURCES = ROOT / "plugins" / "resources"
 
@@ -55,6 +65,8 @@ GUIDES = [
      "Put the real plugin inside its own manual: tap a part to read what it does, and follow guided tours with a finger that shows what to tap."),
     ("docs/html-manuals.md", "html-manuals",
      "Write a manual once in Markdown and build a light HTML page for the device: cover, steps, callouts, videos, dark theme."),
+    ("tools/web-demo/README.md", "web-demos",
+     "Compile a plugin to WebAssembly and let people play through it on a web page, with its real interface and no device."),
 ]
 
 # The title of a guide card, when the first line of its file is not a good one
@@ -67,6 +79,7 @@ GUIDE_TAGLINES = {
     "alternative-thumbnails": "A picture that says what the plugin is.",
     "interactive-manuals": "The real plugin, inside its own manual.",
     "html-manuals": "One Markdown file, one beautiful manual.",
+    "web-demos": "Your plugin, playing in a web page.",
 }
 
 GUIDE_THEME = {
@@ -115,6 +128,28 @@ def link_fixer(source: Path, guides: dict, repo: str, ref: str):
     return fix
 
 
+def raw(path: str, repo: str, ref: str) -> str:
+    """The address of a file of the repository as plain text"""
+    return f"https://raw.githubusercontent.com/{repo}/{ref}/{path}"
+
+
+def file_name(path: str) -> str:
+    """The name of a file as a link shows it: a README with its folder"""
+    parts = path.split("/")
+    return "/".join(parts[-2:]) if parts[-1] == "README.md" else parts[-1]
+
+
+def point_to_markdown(page: str, address: str, note: str, top: bool) -> str:
+    """Adds to a page the link to the Markdown it is made from: in its head, for programs, and at its top or its end"""
+    page = page.replace("</head>", f'<link rel="alternate" type="text/markdown" href="{esc(address)}">\n</head>', 1)
+    note = f'<p class="as-markdown">{note.format(link=f"""<a href="{esc(address)}">{esc(file_name(address))}</a>""")}</p>'
+    style = "<style>.as-markdown { margin: 0; color: var(--muted); font-size: 15px; }</style>"
+    mark = '<main class="pages">' if top else '<footer class="footer">'
+    if mark not in page:
+        raise SystemExit(f"no {mark} in the page to put the link to {address}")
+    return page.replace(mark, f"{mark}{style}{note}" if top else f"{style}{note}{mark}", 1)
+
+
 def esc(text: str) -> str:
     return html.escape(text, quote=True)
 
@@ -125,7 +160,7 @@ def plugin_data(name: str) -> dict:
     return {"name": name, "bundle": bundle, **config}
 
 
-def build(out: Path, repo: str, ref: str, installs: dict | None = None) -> None:
+def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Path | None = None) -> None:
     if out.exists():
         shutil.rmtree(out)
     (out / "plugins").mkdir(parents=True)
@@ -139,12 +174,21 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None) -> None:
         target = out / "plugins" / name
         target.mkdir()
         manual.build(name, target / "manual.html")
+        page = (target / "manual.html").read_text(encoding="utf-8")
+        (target / "manual.html").write_text(point_to_markdown(
+            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False), encoding="utf-8")
         docs = data["bundle"] / "docs"
         for source, dest in [(docs / "alternative-thumbnail.webp", "thumbnail.webp"),
                              (docs / "images" / f"{name}-demo.webp", "demo.webp"),
                              (docs / "images" / f"{name}-settings.webp", "settings.webp")]:
             if source.exists():
                 shutil.copy(source, target / dest)
+        hidden = web_demo.DEMOS[name].get("hidden", False)
+        data["try"] = wasm is not None and not hidden and (wasm / f"{name}.wasm").is_file()
+        if data["try"]:
+            web_demo.build(out, data, wasm)
+        elif wasm is not None and not hidden:
+            print(f"warning: no {name}.wasm in {wasm}: the site has no demo of it", file=sys.stderr)
         plugins.append(data)
 
     # --- the guides
@@ -152,29 +196,123 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None) -> None:
     for source, page, _ in GUIDES:
         path = ROOT / source
         config = {**GUIDE_THEME, "tagline": GUIDE_TAGLINES[page], **({"title": GUIDE_TITLES[page]} if page in GUIDE_TITLES else {}),
-                  "links": [{"label": "All the documentation", "url": "../index.html"},
+                  "links": [{"label": "All the guides", "url": "../build-your-own.html"},
                             {"label": "Source on GitHub", "url": f"https://github.com/{repo}/blob/{ref}/{source}"}]}
         document = manual.render(path.read_text(encoding="utf-8"), path.parent, config, page,
                                  fix_links=link_fixer(path, guides, repo, ref))
+        document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True)
         (out / "guides" / f"{page}.html").write_text(document, encoding="utf-8")
         print(f"guides/{page}.html: {len(document) // 1024} KB")
 
     (out / "index.html").write_text(index(plugins, repo, ref, installs or {}), encoding="utf-8")
-    print("index.html")
+    (out / "build-your-own.html").write_text(build_your_own(repo, ref), encoding="utf-8")
+    (out / "llms.txt").write_text(llms(repo, ref), encoding="utf-8")
+    print("index.html, build-your-own.html, llms.txt")
+
+
+def shell(title: str, description: str, body: str, repo: str, ref: str, head: str = "") -> str:
+    """A page of the site itself (the manuals and the guides have their own look)"""
+    sha, date = git("rev-parse", "--short=7", "HEAD"), git("log", "-1", "--format=%cd", "--date=short")
+    css = (ROOT / "tools/manual/manual.css").read_text() + (HERE / "site.css").read_text()
+    colors = ["#ff6667", "#ffc861", "#2ee6d6", "#5b97ff", "#bb7cd2"]     # the colours the plugins share
+    strip = ", ".join(f"{c} {i * 100 // len(colors)}% {(i + 1) * 100 // len(colors)}%" for i, c in enumerate(colors))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+{head}<style>
+:root {{ --brand: #1d2358; --brand-2: #0b0e2b; --accent: #3342c4; --accent-dark: #a9b6ff; --strip: linear-gradient(90deg, {strip}); }}
+{css}
+</style>
+</head>
+<body>
+{body}<footer class="site-footer">
+  <div class="footer-strip"></div>
+  <p><a href="https://github.com/{repo}">{esc(repo)}</a> · Apache-2.0 · built from {esc(ref)} @ {esc(sha)} {esc(date)}</p>
+</footer>
+</body>
+</html>
+"""
+
+
+def guide_title(source: str, page: str) -> str:
+    return GUIDE_TITLES.get(page) or next(line for line in (ROOT / source).read_text().splitlines() if line.startswith("# "))[2:]
+
+
+def build_your_own(repo: str, ref: str) -> str:
+    """The page of the guides for developers"""
+    cards = "".join(
+        f'<article class="guide"><h3><a href="guides/{page}.html">{esc(guide_title(source, page))}</a></h3><p>{esc(text)}</p>'
+        f'<p class="guide-md"><a href="{esc(raw(source, repo, ref))}">{esc(file_name(source))}</a></p></article>'
+        for source, page, text in GUIDES)
+    body = f"""<header class="cover">
+  <div class="cover-inner">
+    <div class="cover-text">
+      <p class="cover-eyebrow"><a href="index.html">SrMouraSilva · Plugins for MOD devices</a></p>
+      <h1>Build your own</h1>
+      <p class="cover-tagline">What we learned making these plugins, written so that you can do the same.</p>
+    </div>
+  </div>
+  <div class="cover-strip"></div>
+</header>
+<main class="site">
+  <section class="block" id="llm">
+    <h2>Working with an LLM</h2>
+    <p class="lead">The guides are Markdown files, and these pages are made from them. Give your assistant the files, not the pages:
+    <a href="llms.txt">llms.txt</a> lists them all, and <a href="{esc(raw("CLAUDE.md", repo, ref))}">CLAUDE.md</a> has the rules we follow in this
+    project, from the C code to the release.</p>
+  </section>
+  <section class="block" id="guides">
+    <h2>The guides</h2>
+    <p class="lead">Read one as a page, or take its Markdown file.</p>
+    <div class="guides">{cards}</div>
+  </section>
+</main>
+"""
+    return shell("Build your own plugin for MOD devices", "Guides for developers of LV2 plugins for MOD devices, as pages and as Markdown.", body, repo, ref,
+                 '<link rel="alternate" type="text/markdown" href="llms.txt">\n')
+
+
+def llms(repo: str, ref: str) -> str:
+    """llms.txt (https://llmstxt.org): what an LLM should read to make a plugin, as links to Markdown"""
+    guides = "\n".join(f"- [{guide_title(source, page)}]({raw(source, repo, ref)}): {text}" for source, page, text in GUIDES)
+    manuals = "\n".join(f"- [{plugin_data(name)['title']}]({raw(f'plugins/resources/{name}.lv2/docs/manual.md', repo, ref)}): {plugin_data(name)['tagline']}"
+                        for name in PLUGINS)
+    return f"""# SrMouraSilva plugins
+
+> LV2 plugins for MOD devices (MOD Dwarf, MOD Duo X and MOD Duo), and guides to make your own. Source: https://github.com/{repo}
+
+## Build a plugin
+
+- [CLAUDE.md]({raw("CLAUDE.md", repo, ref)}): the rules of the project: C code, TTL, modgui, tests, manuals and releases
+{guides}
+
+## User manuals
+
+{manuals}
+"""
 
 
 def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
-    sha, date = git("rev-parse", "--short=7", "HEAD"), git("log", "-1", "--format=%cd", "--date=short")
-    css = (ROOT / "tools/manual/manual.css").read_text() + (HERE / "site.css").read_text()
-
     def card(p: dict) -> str:
         name = p["name"]
         accent = p["colors"][0]
         chips = "".join(f"<span>{esc(b)}</span>" for b in p.get("badges", []))
-        actions = f'<a class="btn primary" href="plugins/{name}/manual.html">User manual</a>' + "".join(
-            f'<a class="btn" href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", []))
+        # What to do with it first (the first one stands out), then where else it is
+        buttons = [("User manual", f"plugins/{name}/manual.html")]
         if name in installs:
-            actions += f'<a class="btn" href="{esc(installs[name])}" target="_blank" rel="noopener">Install on my MOD</a>'
+            buttons.insert(0, ("Install on MOD", installs[name]))
+        if p["try"]:
+            buttons.insert(0, ("Try it", f"plugins/{name}/try.html"))
+        actions = "".join(
+            f'<a class="btn{" primary" if i == 0 else " install" if url == installs.get(name) else ""}" href="{esc(url)}"'
+            + (f' target="_blank" rel="noopener">{label} <span aria-hidden="true">↗</span></a>' if url == installs.get(name) else f">{label}</a>")
+            for i, (label, url) in enumerate(buttons))
+        links = "".join(f'<a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", []))
         strip = ", ".join(f"{c} {i * 100 // len(p['colors'])}% {(i + 1) * 100 // len(p['colors'])}%" for i, c in enumerate(p["colors"]))
         demo = ""
         if (ROOT / "plugins/resources" / f"{name}.lv2/docs/images/{name}-demo.webp").exists():
@@ -187,41 +325,25 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
                 f'<div class="plugin-head"><img class="plugin-thumb" src="plugins/{name}/thumbnail.webp" alt="" width="104" height="104">'
                 f'<div><h3>{esc(p["title"])}</h3><p class="tag">{esc(p.get("tagline", ""))}</p></div></div>'
                 f'<p>{esc(p.get("subtitle", ""))}</p><p class="chips">{chips}</p>'
-                f'<p class="actions">{actions}</p>{demo}</article>')
+                f'<p class="actions">{actions}</p><p class="more">{links}</p>{demo}</article>')
 
-    guide_cards = "".join(
-        f'<a class="guide" href="guides/{page}.html"><b>{esc(GUIDE_TITLES.get(page) or re.sub(r"^# ", "", next(line for line in (ROOT / source).read_text().splitlines() if line.startswith("# "))))}</b>'
-        f'<span>{esc(text)}</span><i aria-hidden="true">→</i></a>'
-        for source, page, text in GUIDES)
-
-    trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for p in plugins)
+    trio = "".join(f'<img src="plugins/{p["name"]}/thumbnail.webp" alt="{esc(p["title"])}">' for p in plugins[:3])      # site.css places three
     badges = "".join(f"<span>{esc(p['title'])}</span>" for p in plugins)
-    colors = ["#ff6667", "#ffc861", "#2ee6d6", "#5b97ff", "#bb7cd2"]     # one per plugin, and the colours they share
-    strip = ", ".join(f"{c} {i * 100 // len(colors)}% {(i + 1) * 100 // len(colors)}%" for i, c in enumerate(colors))
+    install_help = ('<p class="lead"><b>Install on MOD</b>, on each plugin, needs no download: plug the unit into the computer with the USB cable and '
+                    'open the link.</p>' if installs else "")
+    demos = any(p["try"] for p in plugins)
+    lead = ("Try the audio effects here, in your browser. Every plugin has a user manual, written for someone who has never used it." if demos
+            else "Each one has a user manual, written for someone who has never used it.")
 
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>SrMouraSilva plugins — documentation</title>
-<meta name="description" content="Manuals, guides and downloads of the LV2 utility plugins Gossiper, Tetr4 Switch, Hept7 Switch and Kill Switch for MOD Dwarf, MOD Duo X and MOD Duo.">
-<style>
-:root {{ --brand: #1d2358; --brand-2: #0b0e2b; --accent: #3342c4; --accent-dark: #a9b6ff; --strip: linear-gradient(90deg, {strip}); }}
-{css}
-</style>
-</head>
-<body>
-<header class="cover">
+    body = f"""<header class="cover">
   <div class="cover-inner">
     <div class="cover-text">
       <p class="cover-eyebrow">SrMouraSilva · Documentation</p>
       <h1>Plugins for MOD devices</h1>
-      <p class="cover-tagline">Manuals, guides and downloads.</p>
+      <p class="cover-tagline">Effects and switches for your pedalboard.</p>
       <p class="cover-sub">LV2 utility plugins for MOD Dwarf, MOD Duo X and MOD Duo, and everything we learned making their touch-friendly interfaces.</p>
       <p class="cover-badges">{badges}</p>
-      <p class="actions hero-actions"><a class="btn primary on-dark" href="https://github.com/{repo}/releases">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
+      <p class="actions hero-actions">{'<a class="btn primary on-dark" href="#plugins">Try the effects</a>' if demos else ""}<a class="btn{"" if demos else " primary"} on-dark" href="https://github.com/{repo}/releases">Download</a><a class="btn on-dark" href="https://github.com/{repo}" target="_blank" rel="noopener">Source code</a></p>
     </div>
     <div class="trio" aria-hidden="true">{trio}</div>
   </div>
@@ -230,28 +352,24 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
 <main class="site">
   <section class="block" id="plugins">
     <h2>The plugins</h2>
-    <p class="lead">Each one has a user manual, written for someone who has never used it.</p>
+    <p class="lead">{lead}</p>
     <div class="plugins">{"".join(card(p) for p in plugins)}</div>
-  </section>
-  <section class="block" id="guides">
-    <h2>Build your own</h2>
-    <p class="lead">The guides for plugin developers: what we learned making these, written so that you can do the same.</p>
-    <div class="guides">{guide_cards}</div>
   </section>
   <section class="block" id="download">
     <h2>Download</h2>
     <p class="lead">Builds for <b>MOD Duo</b>, <b>MOD Duo X</b> and <b>MOD Dwarf</b> are published on the
     <a href="https://github.com/{repo}/releases">Releases</a> page for every commit; the one marked <b>Latest</b> is the most recent build of the main branch.
-    Each archive holds the <code>.lv2</code> bundle folder.</p>
+    Each archive holds the <code>.lv2</code> bundle folder.</p>{install_help}
+  </section>
+  <section class="block" id="guides">
+    <h2>Build your own</h2>
+    <p class="lead">What we learned making these is written down in {len(GUIDES)} guides for plugin developers, and for the LLM that helps them.</p>
+    <p class="actions"><a class="btn primary" href="build-your-own.html">Read the guides</a></p>
   </section>
 </main>
-<footer class="site-footer">
-  <div class="footer-strip"></div>
-  <p><a href="https://github.com/{repo}">{esc(repo)}</a> · Apache-2.0 · built from {esc(ref)} @ {esc(sha)} {esc(date)}</p>
-</footer>
-</body>
-</html>
 """
+    return shell("SrMouraSilva plugins for MOD devices",
+                 "LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo: try them in your browser, read their manuals and download them.", body, repo, ref)
 
 
 if __name__ == "__main__":
@@ -260,5 +378,9 @@ if __name__ == "__main__":
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or repo_from_git())
     parser.add_argument("--ref", default=os.environ.get("GITHUB_REF_NAME") or git("branch", "--show-current") or "main")
     parser.add_argument("--installs", type=Path, help="JSON {plugin: install page} from tools/store/cloud_build.py: adds the Install links")
+    parser.add_argument("--wasm", type=Path, help="the folder of tools/web-demo/build_wasm.py: adds the Try it pages")
     args = parser.parse_args()
-    build(args.out.resolve(), args.repo, args.ref, json.loads(args.installs.read_text()) if args.installs else None)
+    if args.wasm and not args.wasm.is_dir():
+        parser.error(f"--wasm: {args.wasm} is not there")
+    build(args.out.resolve(), args.repo, args.ref, json.loads(args.installs.read_text()) if args.installs else None,
+          args.wasm.resolve() if args.wasm else None)

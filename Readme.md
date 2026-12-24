@@ -9,6 +9,8 @@ Lv2 Utilitary plugins focused on [Mod Dwarf](https://mod.audio/dwarf/) devices.
 ```bash
 pip install markdown pillow
 python3 tools/site/build_site.py --out _site      # then open _site/index.html
+# with the plugins running in the page (tools/web-demo/README.md):
+python3 tools/web-demo/build_wasm.py --out _wasm && python3 tools/site/build_site.py --out _site --wasm _wasm
 ```
 
 ## Gossiper
