@@ -1,0 +1,28 @@
+/* Copyright 2021-2026 Paulo Mateus -- SPDX-License-Identifier: Apache-2.0
+   What the site adds around a manual or a guide (never in the manual of a unit): the bar at the top and the way on at the end */
+
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 6px max(40px, calc((100vw - 1160px) / 2)); color: #fff; background: var(--brand-2); font-size: 15px; font-weight: 600; }
+.site-bar a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration: none; }
+.site-bar a:first-child { margin-right: auto; }
+.site-bar a:first-child:hover { text-decoration: underline; }
+.site-bar span { margin-right: 8px; }
+.site-bar .act { min-height: 36px; margin: 4px 0; padding: 0 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.site-bar .act:hover { background: rgba(255, 255, 255, .14); }
+.site-bar .act.main { color: var(--brand-2); background: #fff; box-shadow: none; }
+.site-bar a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.site-bar .arrow { margin-left: 7px; }
+@media (max-width: 700px) { .site-bar { gap: 0 6px; padding: 6px 16px; font-size: 14px; } .site-bar .act { padding: 0 12px; } .site-bar .arrow { display: none; } }
+@media print { .site-bar, .way-on { display: none; } }
+
+.way-on { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; }
+.way-on a { display: block; padding: 18px 22px; border-radius: 18px; color: var(--head); background: var(--sheet); box-shadow: var(--shadow); font-weight: 700; text-decoration: none; }
+.way-on a:hover { color: var(--link); }
+.way-on small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+
+/* The guides: names of files and pieces of code longer than a phone is wide */
+.guide-page code { white-space: normal; overflow-wrap: anywhere; line-height: 1.5; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.guide-page .todo { list-style: none; position: relative; }
+.guide-page .todo::before { content: ""; position: absolute; left: -1.35em; top: .4em; width: .85em; height: .85em; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.guide-page pre code { white-space: pre; overflow-wrap: normal; }
+@media (max-width: 1000px) { .guide-page .cover-text { flex: none; } }      /* its 380 px are a width, and here the column would make them a height */
+@media (max-width: 700px) { .guide-page .cover-inner { padding: 32px 20px 36px; } .guide-page .cover h1 { font-size: 36px; } .guide-page .cover-eyebrow { margin-bottom: 16px; } }

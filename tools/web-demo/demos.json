@@ -54,6 +54,7 @@
     ]
   },
   "kill-switch": {
+    "listen": {"clip": "funk", "set": {"bpm": 119, "kill": 1}},
     "lead": "Play a guitar through Kill Switch and stomp on it.",
     "clip": "fingerpicked",
     "jacks": [{"port": "out_l", "pan": -1}, {"port": "out_r", "pan": 1}],
@@ -64,6 +65,7 @@
     ]
   },
   "range-octaver": {
+    "listen": {"clip": "fingerpicked"},
     "lead": "Play a guitar through Range Octaver: only the notes of the range you choose get an octave.",
     "clip": "fingerpicked",
     "jacks": [{"port": "out", "label": "Out", "on": true}, {"port": "octave_out", "label": "Octave Out"}],
@@ -74,6 +76,7 @@
     ]
   },
   "range-octaver-midi": {
+    "listen": {"clip": "fingerpicked", "set": {"down2_level": 0}},
     "lead": "Play a guitar through Range Octaver MIDI: a range of notes gets octaves, a jack of its own and MIDI notes.",
     "clip": "fingerpicked",
     "synth": true,
@@ -85,6 +88,7 @@
     ]
   },
   "light-terrarium-poly-octave": {
+    "listen": {"clip": "fingerpicked", "set": {"up1": 0.4}},
     "lead": "Play a guitar through Light Terrarium Poly Octave: octaves of whole chords, down and up.",
     "clip": "fingerpicked",
     "jacks": [{"port": "out", "on": true}],

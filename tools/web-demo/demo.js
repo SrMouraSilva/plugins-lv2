@@ -40,6 +40,7 @@
   source.value = config.clip;
   var file = el('input', { type: 'file', accept: 'audio/*', hidden: '' });
   var compare = choice('Compare', [['wet', config.rig ? 'With effects' : 'Plugin'], ['dry', 'Dry']], 'wet', function (value) { dry = value === 'dry'; mix(); });
+  compare.node.classList.add('demo-compare');
   var volume = el('input', { type: 'range', min: '0', max: '100', value: '70' });
   var meter = el('i');
   var status = el('p', { class: 'demo-status', role: 'status', text: 'Loading the plugin…' });
@@ -48,7 +49,7 @@
   var side = el('div', { class: 'demo-side' });
 
   root.textContent = '';
-  root.appendChild(el('div', { class: 'demo-deck' }, [play, source, file, compare.node,
+  root.appendChild(el('div', { class: 'demo-deck' }, [play, compare.node, source, file,
     el('label', { class: 'demo-volume' }, [el('span', { text: 'Volume' }), volume]), el('div', { class: 'demo-meter', 'aria-hidden': 'true' }, [meter])]));
   root.appendChild(el('div', { class: 'demo-row' }, views ? [views.node, status] : [status]));
   root.appendChild(frame);
@@ -214,12 +215,23 @@
   }
   var fail = function (error) { status.textContent = 'The plugin could not start: ' + (error && error.message || error); if (window.console) { console.error(error); } };
 
+  // On the pedalboard the frame is as high as the plugin needs, so that what is under it is near; the settings page has the height of demo.css
+  function size() {
+    if (!host || !host.natural) { return; }
+    var width = frame.clientWidth, side = width < 500 ? 6 : 18;      // the margins of host.js
+    var scale = Math.min(1, (width - 2 * side) / host.natural.width);
+    frame.style.height = host.currentView() === 'settings' ? '' : Math.max(280, Math.round(host.natural.height * scale) + 80) + 'px';
+  }
+  window.addEventListener('resize', size);
+
   var interfaceReady = new Promise(function (resolve) {
     window.__ixReady = function (ready) {
       host = ready;
       live = frame.contentWindow.Live;
       live.onSet = set;
-      host.handlers.view = function (view) { if (views) { views.show(view); } };
+      host.handlers.view = function (view) { if (views) { views.show(view); } size(); };
+      size();
+      frame.contentWindow.addEventListener('load', size);
       if (config.controller) { host.setController(config.controller); }
       frame.contentDocument.addEventListener('click', wake, true);
       frame.contentDocument.addEventListener('keydown', wake, true);

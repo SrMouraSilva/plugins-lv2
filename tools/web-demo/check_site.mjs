@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-// Opens the demos of a built site in headless Chrome (tools/media/cdp.mjs), presses Play and checks that they sound:
+// Opens the demos of a built site in headless Chrome (tools/media/cdp.mjs), presses Play and checks that they sound, and so does "Listen" on the
+// cards; and that no page is wider than the screen, on a phone and on a computer:
 //
 //   node tools/web-demo/check_site.mjs _site [plugin ...] [--shots folder]
 import fs from 'node:fs';
@@ -42,14 +43,17 @@ try {
     return false;
   };
   const inFrame = (code) => `document.querySelector('.demo-frame').contentWindow.eval(${JSON.stringify(code)})`;
+  // A real click: the browser lets nothing else start the sound
+  const click = async (selector) => {
+    const spot = await page.eval(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) { await page.send('Input.dispatchMouseEvent', { type, ...spot, button: 'left', clickCount: 1 }); }
+  };
   for (const name of plugins) {
     const problems = [];
     await page.send('Page.navigate', { url: `${address}/plugins/${name}/try.html` });
     await sleep(300);
     if (!await until(`!!document.querySelector('#demo[data-ready]') || /could not/.test(document.querySelector('.demo-status')?.textContent)`)) { problems.push('it does not get ready'); }
-    // A real click: the browser lets nothing else start the sound
-    const spot = await page.eval(`(() => { const r = document.querySelector('.demo-play').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-    for (const type of ['mousePressed', 'mouseReleased']) { await page.send('Input.dispatchMouseEvent', { type, ...spot, button: 'left', clickCount: 1 }); }
+    await click('.demo-play');
     if (!await until('demoLevel() > 0.02')) { problems.push('no sound'); }
     if (TAPS[name]) {
       await page.eval(inFrame(TAPS[name][0]));
@@ -58,6 +62,37 @@ try {
     if (problems.length) { failed++; problems.push(await page.eval(`document.querySelector('.demo-status')?.textContent`)); }
     console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name} ${problems.join(', ')}`);
     if (shots) { fs.mkdirSync(shots, { recursive: true }); fs.writeFileSync(path.join(shots, `${name}.png`), await page.image()); }
+  }
+
+  if (!args.length) {
+    await page.send('Page.navigate', { url: `${address}/index.html` });
+    await sleep(500);
+    for (const name of await page.eval(`[...document.querySelectorAll('.plugin-listen')].map((e) => e.dataset.plugin)`)) {
+      const box = `.plugin-listen[data-plugin="${name}"]`, problems = [];
+      await click(`${box} .listen`);
+      if (!await until('listenLevel() > 0.01')) { problems.push('no sound'); }
+      await click(`${box} .effect`);
+      await sleep(200);
+      if (!await until('listenLevel() > 0.01', 3)) { problems.push('no sound without the effect'); }
+      await click(`${box} .listen`);
+      if (!await until('listenLevel() < 0.0001', 3)) { problems.push('it does not stop'); }
+      if (problems.length) { failed++; }
+      console.log(`${problems.length ? 'FAIL' : 'ok  '} listen: ${name} ${problems.join(', ')}`);
+    }
+    const pages = fs.readdirSync(site, { recursive: true }).filter((file) => file.endsWith('.html') && !file.endsWith('frame.html')).sort();
+    let wide = 0;
+    for (const width of [390, 1280]) {
+      await page.send('Emulation.setDeviceMetricsOverride', { width, height: 844, deviceScaleFactor: 1, mobile: false });
+      for (const file of pages) {
+        await page.send('Page.navigate', { url: `${address}/${file}` });
+        await sleep(150);
+        await until(`document.readyState !== 'loading' && location.pathname === '/${file}'`);
+        const extra = await page.eval('document.documentElement.scrollWidth - innerWidth');
+        if (extra > 0) { wide++; console.log(`FAIL ${file} is ${extra} px wider than a screen of ${width} px`); }
+      }
+    }
+    failed += wide;
+    if (!wide) { console.log(`ok   ${pages.length} pages fit a phone and a computer`); }
   }
 } finally { await page.close(); server.close(); }
 process.exit(failed ? 1 : 0);

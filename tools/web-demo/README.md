@@ -15,7 +15,7 @@ submodules (`make -C plugins submodules`, once) and `pip install markdown pillow
 python3 tools/web-demo/build_wasm.py --out _wasm            # the plugins, as .wasm (add a name to build only one)
 node tools/web-demo/test_web_demo.mjs _wasm                 # runs them in Node: do they do their work?
 python3 tools/site/build_site.py --out _site --wasm _wasm   # the site, with the Try it pages
-node tools/web-demo/check_site.mjs _site                    # opens every demo in Chrome: does it start, does it sound?
+node tools/web-demo/check_site.mjs _site                    # opens every demo in Chrome: does it start, does it sound? (and *Listen* on the cards, and the width of every page)
 python3 -m http.server -d _site 8000                        # http://localhost:8000
 ```
 
@@ -37,6 +37,7 @@ demos, which is enough to work on the manuals and the guides.
 * `worklet.js` calls it for every block of 128 samples in an `AudioWorkletProcessor`.
 * `page.py` reads the ports from the TTL and writes the page. The frame is the one of the
   [interactive manuals](../../docs/interactive-manuals.md); `frame.js` replaces their simulated plugin with the real one.
+* `tools/site/listen.js` is *Listen* on the cards of the landing page: the same plugin and worklet, once through a recording, without the interface.
 * `demo.js` is the page: what plays, the comparison with the dry signal, and what the outputs are connected to.
 
 ## 3. A demo for another plugin
@@ -51,6 +52,7 @@ Add it to `demos.json`, with the name of its bundle:
 | `rig` | For a plugin with only CV outputs: what each `port` controls, an `effect` (0 V off, 10 V on) or a `param` |
 | `controller` | `true` draws the controller of its `docs/interactive.json` under the plugin |
 | `synth` | `true` offers a synthesizer on the MIDI output |
+| `listen` | For *Listen*, on the card of the landing page: the `clip`, and the ports to `set` so that the effect is heard at once |
 | `hidden` | `true` leaves the plugin without a demo on the site, and keeps the rest of its entry for later |
 | `try` | What to try, in a few sentences. Say only what the plugin does |
 

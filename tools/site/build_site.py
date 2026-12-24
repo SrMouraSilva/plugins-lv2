@@ -67,6 +67,8 @@ UTILITIES = {"gossiper", "tetr4-switch", "hept7-switch"}
 ARROW = ('<svg class="arrow" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" fill="none" '
          'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
+SPEAKER = ('<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M2 6h2.6L8 3v10L4.6 10H2z"/>'
+           '<path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M10.4 6a3 3 0 0 1 0 4M12.3 4a5.6 5.6 0 0 1 0 8"/></svg>')
 PLAY_PAUSE = ('<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path class="play" d="M4.5 2.6v10.8L13 8z"/>'
               '<path class="pause" d="M3.5 3h3v10h-3zM9.5 3h3v10h-3z"/></svg>')
 
@@ -184,6 +186,20 @@ def point_to_markdown(page: str, address: str, note: str, top: bool, head: str) 
     return page.replace(mark, f"{mark}{style}{note}" if top else f"{style}{note}{mark}", 1)
 
 
+def site_bar(back: str, label: str, actions: list = ()) -> str:
+    """The bar at the top of the manuals and the guides of the site: the way back, and what to do with the plugin. actions: [(address, text)]"""
+    buttons = "".join(f'<a class="act{" main" if i == 0 else ""}" href="{esc(address)}"' + (f' target="_blank" rel="noopener">{text}{ARROW}</a>' if "://" in address else f">{text}</a>")
+                      for i, (address, text) in enumerate(actions))
+    return f'<nav class="site-bar" aria-label="Site"><a href="{back}"><span aria-hidden="true">←</span>{label}</a>{buttons}</nav>'
+
+
+def put(page: str, mark: str, text: str, before: bool = False) -> str:
+    """Puts text after (or before) a mark that the page has to have"""
+    if mark not in page:
+        raise SystemExit(f"no {mark} in the page")
+    return page.replace(mark, text + mark if before else mark + text, 1)
+
+
 def store_link(page: str, address: str, there: bool) -> str:
     """The manual with the link to the store only if the plugin is there (the manual of the units cannot know: it is made before)"""
     link = f'<a href="{address}" target="_blank" rel="noopener">Store page</a>'
@@ -220,6 +236,10 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
     plugins = []
     in_store = store.published(PLUGINS)
     print(f"in the MOD store: {', '.join(in_store) or 'none'}")
+    installs = installs or {}
+    bar_css = f'<style>{(HERE / "bar.css").read_text()}</style>\n'
+    tries = [plugin_data(name) for name in sorted(PLUGINS, key=lambda n: (COVER + PLUGINS).index(n))
+             if wasm is not None and not web_demo.DEMOS[name].get("hidden", False) and (wasm / f"{name}.wasm").is_file()]
     for name in PLUGINS:
         data = plugin_data(name)
         data["links"] = [link for link in data.get("links", []) if not link["url"].startswith(store.STORE)]
@@ -230,25 +250,27 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
         manual.build(name, target / "manual.html")
         head = site_head("../../", repo, f'{data["title"]}: user manual', data["tagline"])
         page = store_link((target / "manual.html").read_text(encoding="utf-8"), store.store_page(name), name in in_store)
+        data["try"] = any(p["name"] == name for p in tries)
+        actions = ([("try.html", "Try it")] if data["try"] else []) + ([(installs[name], "Install on MOD")] if name in installs else [])
+        page = put(page, "<body>", site_bar("../../index.html#plugins", "All the plugins", actions))
         (target / "manual.html").write_text(point_to_markdown(
-            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, head=head), encoding="utf-8")
+            page, raw(f"plugins/resources/{name}.lv2/docs/manual.md", repo, ref), "This manual as plain text: {link}", top=False, head=head + bar_css), encoding="utf-8")
         docs = data["bundle"] / "docs"
         shutil.copy(docs / "alternative-thumbnail.webp", target / "thumbnail.webp")
         shutil.copy(docs / "images" / f"{name}-demo.webp", target / "demo.webp")
         with Image.open(target / "demo.webp") as animation:     # its first frame, for when it does not play
             data["size"] = animation.size
             animation.convert("RGB").save(target / "still.webp", "WEBP", quality=88, method=6)
-        hidden = web_demo.DEMOS[name].get("hidden", False)
-        data["try"] = wasm is not None and not hidden and (wasm / f"{name}.wasm").is_file()
         if data["try"]:
-            web_demo.build(out, data, wasm, site_head("../../", repo, f'Try {data["title"]} in your browser', data["tagline"]))
-        elif wasm is not None and not hidden:
+            web_demo.build(out, data, wasm, site_head("../../", repo, f'Try {data["title"]} in your browser', data["tagline"]),
+                           installs.get(name, ""), tries)
+        elif wasm is not None and not web_demo.DEMOS[name].get("hidden", False):
             print(f"warning: no {name}.wasm in {wasm}: the site has no demo of it", file=sys.stderr)
         plugins.append(data)
 
     # --- the guides
     guides = {Path(source): page for source, page, _ in GUIDES}
-    for source, page, text in GUIDES:
+    for number, (source, page, text) in enumerate(GUIDES):
         path = ROOT / source
         config = {**GUIDE_THEME, "tagline": GUIDE_TAGLINES[page], **({"title": GUIDE_TITLES[page]} if page in GUIDE_TITLES else {}),
                   "links": [{"label": "All the guides", "url": "../build-your-own.html"},
@@ -257,10 +279,17 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
                                  fix_links=link_fixer(path, guides, repo, ref))
         document = point_to_markdown(document, raw(source, repo, ref), "Working with an LLM? Give it the Markdown of this guide: {link}", top=True,
                                      head=site_head("../", repo, guide_title(source, page), text))
+        document = document.replace("<li>[ ] ", '<li class="todo">')
+        document = document.replace(" — User Manual</title>", " — Guide</title>", 1)
+        document = put(document, "<body>", site_bar("../build-your-own.html", "All the guides")).replace("<body>", '<body class="guide-page">', 1)
+        way_on = "".join(f'<a href="{GUIDES[n][1]}.html"><small>{word} guide</small>{esc(guide_title(*GUIDES[n][:2]))}</a>'
+                         for n, word in ((number - 1, "Previous"), (number + 1, "Next")) if 0 <= n < len(GUIDES))
+        document = put(document, '<footer class="footer">', f'<nav class="way-on" aria-label="Other guides">{way_on}</nav>', before=True)
+        document = put(document, "</head>", bar_css, before=True)
         (out / "guides" / f"{page}.html").write_text(document, encoding="utf-8")
         print(f"guides/{page}.html: {len(document) // 1024} KB")
 
-    (out / "index.html").write_text(index(plugins, repo, ref, installs or {}), encoding="utf-8")
+    (out / "index.html").write_text(index(plugins, repo, ref, installs), encoding="utf-8")
     (out / "build-your-own.html").write_text(build_your_own(repo, ref), encoding="utf-8")
     (out / "llms.txt").write_text(llms(repo, ref), encoding="utf-8")
     print("index.html, build-your-own.html, llms.txt")
@@ -365,12 +394,14 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
         links = f'<a href="plugins/{name}/manual.html">User manual</a>' + "".join(f'<a href="{esc(l["url"])}" target="_blank" rel="noopener">{esc(l["label"])}</a>' for l in p.get("links", [])
                         if l["label"] != "Source code")
         actions = f'<p class="actions">{actions}</p>' if actions else ""
+        listen = (f'<div class="plugin-listen" data-plugin="{name}" data-name="{esc(p["title"])}" hidden><button type="button" class="listen">{SPEAKER}<span>Listen</span></button>'
+                  '<button type="button" class="effect" hidden>Effect on</button></div>') if p["try"] and "listen" in web_demo.DEMOS[name] else ""
         # The colours of its manual, for its button and its links
         colours = f'--accent: {p["accent"]}; --accent-dark: {p["accentDark"]}'
         return (f'<article class="plugin" style="{colours}">'
                 f'<div class="plugin-media" data-name="{esc(p["title"])}" data-animation="plugins/{name}/demo.webp">'
                 f'<img src="plugins/{name}/still.webp" alt="{esc(p["title"])} on a pedalboard" width="{p["size"][0]}" height="{p["size"][1]}" loading="lazy">'
-                f'<button type="button" hidden>{PLAY_PAUSE}</button></div>'
+                f'<button type="button" class="move" hidden>{PLAY_PAUSE}</button>{listen}</div>'
                 f'<h3>{esc(p["title"])}</h3>'
                 f'<p>{esc(p.get("card") or p.get("subtitle", ""))}</p>'
                 f'{actions}<p class="more">{links}</p></article>')
@@ -417,7 +448,7 @@ def index(plugins: list, repo: str, ref: str, installs: dict) -> str:
   </section>
 </main>
 <script>
-{(HERE / "cards.js").read_text()}</script>
+{(HERE / "cards.js").read_text()}{(HERE / "listen.js").read_text() if demos else ""}</script>
 """
     return shell("SrMouraSilva plugins for MOD devices",
                  "LV2 plugins for MOD Dwarf, MOD Duo X and MOD Duo: try them in your browser, read their manuals and download them.", body, repo, ref)

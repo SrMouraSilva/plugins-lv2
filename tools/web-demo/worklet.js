@@ -60,11 +60,13 @@ if (typeof registerProcessor === 'function') {
       this.options = options;
       this.told = {};
       this.blocks = 0;
-      this.port.onmessage = ({ data }) => { if (this.plugin.values[data[0]]) { this.plugin.values[data[0]][0] = data[1]; } };
+      // [index, value] of a port, or 'end': the page does not need this plugin any more
+      this.port.onmessage = ({ data }) => { if (data === 'end') { this.ended = true; } else if (this.plugin.values[data[0]]) { this.plugin.values[data[0]][0] = data[1]; } };
       this.port.postMessage({ ready: true });
     }
 
     process(inputs, outputs) {
+      if (this.ended) { return false; }
       const { plugin, options } = this;
       const input = inputs[0];
       options.ins.forEach((index, i) => {

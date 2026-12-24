@@ -451,6 +451,9 @@ so they look like the manuals of the device (but each page is one file, with its
   the builder (about 20 MB per plugin): do not call it more often than a release of the main branch or a test version somebody asked for.
   The job `cloud` keeps the links in a cache keyed by the hash of `plugins/` (without `docs/`), `store/` and `cloud_build.py`: when none changed (a push of only documentation)
   it reuses them and builds nothing; only a build that succeeded is cached.
+* **What only the site has around a manual or a guide** (the bar with the way back, *Try it* and *Install on MOD*, the previous and next guide, `bar.css`) is added by `build_site.py`
+  to its own copy. Never put it in `manual.md`, `manual.json` or the manual builder: the manual of a unit is the plugin's documentation, not a page of the site.
+* **"Listen" on a card runs the plugin itself** (`listen.js`; the ports it sets are `listen` of `demos.json`), never a recording of it, and loads nothing before the tap.
 * **Store links are checked, not trusted**: each build of the site asks the MOD store which plugins it has (`tools/store/published.py`) and only those get a *Store page*
   link, on the card and in the site's copy of the manual, whatever `manual.json` says. If the store does not answer, the link is left out with a warning. A plugin that
   enters the store gets its link at the next build of the site. The manuals on the units and the Readme are not checked: their links are written by hand.
@@ -477,7 +480,7 @@ WebAssembly with its own `build-<name>` recipe, its own modgui, and a guitar, a 
 python3 tools/web-demo/build_wasm.py --out _wasm            # Docker (or emcc) and the LV2 headers
 node tools/web-demo/test_web_demo.mjs _wasm                 # the plugins, in Node (docs.yml runs it too)
 python3 tools/site/build_site.py --out _site --wasm _wasm   # without --wasm: the site with no demos
-node tools/web-demo/check_site.mjs _site --shots out        # every demo in Chrome: it starts, sounds and answers
+node tools/web-demo/check_site.mjs _site --shots out        # every demo in Chrome (it starts, sounds and answers), Listen on the cards, no page wider than the screen
 ```
 
 * **Never copy or simulate a plugin for its demo**: the DSP is the `.wasm` and the interface is the bundle's. `demos.json` only says what is around it.

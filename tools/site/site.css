@@ -45,11 +45,18 @@
 .plugin .btn.primary { background: var(--accent); }
 .plugin-media { position: relative; margin: -28px -28px 24px; background: #14161d; }
 .plugin-media img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; padding: 20px 48px; object-fit: contain; }
-.plugin-media button { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; background: rgba(8, 10, 18, .72); cursor: pointer; opacity: .75; transition: opacity .15s; touch-action: manipulation; }
-.plugin-media button[hidden] { display: none; }
-.plugin-media button:hover, .plugin-media button:focus-visible { opacity: 1; }
+.plugin-media .move { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; background: rgba(8, 10, 18, .72); cursor: pointer; opacity: .75; transition: opacity .15s; touch-action: manipulation; }
+.plugin-media [hidden] { display: none; }
+.plugin-media .move:hover, .plugin-media .move:focus-visible { opacity: 1; }
 .plugin-media button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .plugin-media:not(.is-playing) .pause, .plugin-media.is-playing .play { display: none; }
+.plugin-media:has(.plugin-listen) img { padding-bottom: 60px; }
+.plugin-listen { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 8px; }
+.plugin-listen button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; font: 700 14px/1 var(--font); color: #fff; background: rgba(8, 10, 18, .82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); cursor: pointer; touch-action: manipulation; }
+.plugin-listen button:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .6); }
+.plugin-listen.is-on .listen { color: #14161d; background: #fff; }
+.plugin-listen .effect { min-width: 98px; justify-content: center; background: var(--accent); }
+.plugin-listen .effect.is-off { background: rgba(8, 10, 18, .82); }
 .plugin h3 { margin: 0 0 8px; font-size: 24px; }
 .plugin > p { margin: 0 0 12px; }
 .plugin .actions { margin-top: auto; padding-top: 12px; }

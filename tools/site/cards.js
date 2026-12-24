@@ -8,7 +8,7 @@
 
   var cards = [].map.call(document.querySelectorAll('.plugin-media'), function (media) {
     var picture = media.querySelector('img');
-    return { media: media, picture: picture, button: media.querySelector('button'), still: picture.getAttribute('src'), name: media.dataset.name };
+    return { media: media, picture: picture, button: media.querySelector('.move'), still: picture.getAttribute('src'), name: media.dataset.name };
   });
   var playing = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var active = null, due = 0;

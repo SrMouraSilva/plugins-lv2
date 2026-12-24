@@ -68,8 +68,23 @@ def frame(bundle: Path) -> str:
     return f"{document[:at]}<script>\n{interactive.script_safe(script)}\n</script>\n{document[at:]}"
 
 
-def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
-    """Writes plugins/<name>/try.html and what it loads. `plugin`: docs/manual.json, with its `name`. `head`: more for its <head>"""
+def listen(name: str) -> dict:
+    """What "Listen", on the card of the landing page, needs: the plugin with the ports it plays with (tools/site/listen.js)"""
+    demo, model = DEMOS[name], ports_of(name)
+    spec = demo["listen"]
+    symbols = {p["symbol"]: p["index"] for p in model["ports"]}
+    ports = [{**p, "value": spec["set"][p["symbol"]]} if p["symbol"] in spec.get("set", {}) else p for p in model["ports"]]
+    unknown = set(spec.get("set", {})) - set(symbols)
+    if unknown:
+        raise SystemExit(f"{name}: demos.json sets ports that are not there: {', '.join(unknown)}")
+    return {"clip": spec["clip"], "seconds": next(c["seconds"] for c in DEMOS["clips"] if c["id"] == spec["clip"]),
+            "ports": ports, "ins": model["ins"], "outs": model["outs"],
+            "jacks": [{"output": model["outs"].index(symbols[j["port"]]), "pan": j.get("pan", 0)} for j in demo["jacks"] if j.get("on") or "label" not in j]}
+
+
+def build(out: Path, plugin: dict, wasm: Path, head: str = "", install: str = "", others: list = ()) -> None:
+    """Writes plugins/<name>/try.html and what it loads. `plugin`: docs/manual.json, with its `name`. `head`: more for its <head>.
+    `install`: the page that installs it on a unit. `others`: the plugins that have a demo too, as `plugin`"""
     import interactive
     import markdown
     name = plugin["name"]
@@ -84,6 +99,8 @@ def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
         for clip in DEMOS["clips"]:
             shutil.copy(HERE / "audio" / f"{clip['id']}.mp3", assets / f"{clip['id']}.mp3")
     shutil.copyfile(wasm / f"{name}.wasm", target / f"{name}.wasm")
+    if "listen" in demo:
+        (target / "listen.json").write_text(json.dumps(listen(name)), encoding="utf-8")
     (target / "frame.html").write_text(frame(bundle), encoding="utf-8")
 
     config = {"name": name, "title": plugin["title"], **ports_of(name), "clips": DEMOS["clips"],
@@ -98,6 +115,10 @@ def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
     strip = ", ".join(f"{c} {i * 100 // len(plugin['colors'])}% {(i + 1) * 100 // len(plugin['colors'])}%" for i, c in enumerate(plugin["colors"]))
     tips = "".join(f"<li>{markdown.markdown(tip)[3:-4]}</li>" for tip in demo["try"])
     credit = "; ".join(f"{esc(c['label'])}: {esc(c['take'])}" for c in DEMOS["clips"])
+    install_button = f'<a class="btn on-dark" href="{esc(install)}" target="_blank" rel="noopener">Install on MOD</a>' if install else ""
+    more = "".join(f'<a href="../{esc(o["name"])}/try.html"><img src="../{esc(o["name"])}/thumbnail.webp" alt="" width="64" height="64" loading="lazy">{esc(o["title"])}</a>'
+                   for o in others if o["name"] != name)
+    more = f'<nav class="demo-others" aria-labelledby="others"><h2 id="others">Try another effect</h2><div>{more}</div></nav>' if more else ""
     (target / "try.html").write_text(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -115,7 +136,7 @@ def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
 <header class="try-head">
   <a class="try-back" href="../../index.html#plugins"><span aria-hidden="true">←</span> All the plugins</a>
   <h1>{esc(plugin["title"])}</h1>
-  <a class="btn on-dark" href="manual.html">User manual</a>
+  <div class="try-links"><a class="btn on-dark" href="manual.html">User manual</a>{install_button}</div>
 </header>
 <div class="cover-strip"></div>
 <main class="site">
@@ -130,6 +151,7 @@ def build(out: Path, plugin: dict, wasm: Path, head: str = "") -> None:
     <p class="demo-credit">Guitar recordings: <a href="https://zenodo.org/records/3371780">GuitarSet</a> by Q. Xi, R. Bittner, J. Pauwels, X. Ye and J. P. Bello
     (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), shortened and with the level changed. {credit}.</p>
   </section>
+  {more}
 </main>
 <script type="application/json" id="demo-config">{interactive.json_safe(config)}</script>
 <script src="../../demo/demo.js"></script>
