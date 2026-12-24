@@ -12,6 +12,7 @@ Builds the documentation site (static HTML, for GitHub Pages) into a folder:
     _site/build-your-own.html           the guides for developers, each one as a page and as Markdown
     _site/llms.txt                      the same guides as a list of Markdown files, for an LLM
     _site/plugins/<plugin>/manual.html  the user manual of each plugin (built from its docs/manual.md)
+    _site/plugins/<plugin>/pictures/    the pictures of its manual
     _site/plugins/<plugin>/*.webp       the pictures and the animation of the landing page
     _site/plugins/<plugin>/try.html     the plugin running in the page (only with --wasm: tools/web-demo/README.md)
     _site/guides/<guide>.html           the guides for developers (docs/*.md and the preview's README)
@@ -32,6 +33,7 @@ tools/web-demo/demos.json has it as hidden. Without it the
 site has no demos.
 """
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -186,6 +188,33 @@ def point_to_markdown(page: str, address: str, note: str, top: bool, head: str) 
     return page.replace(mark, f"{mark}{style}{note}" if top else f"{style}{note}{mark}", 1)
 
 
+class Pictures:
+    """The pictures of a manual of the site, as files of pictures/ beside its page, so that the browser loads each one when it is near"""
+
+    def __init__(self, folder: Path):
+        self.folder = folder / "pictures"
+        self.sizes = {}
+
+    def __call__(self, path: Path, name: str | None = None) -> str:
+        content, mime = manual.picture_file(path)
+        # The content is in the name: a changed picture is a new address, and two pictures with one name do not meet
+        suffix = ".webp" if mime == "image/webp" else path.suffix.lower()
+        file = f"{Path(name or path.name).stem}-{hashlib.sha1(content).hexdigest()[:8]}{suffix}"
+        address = f"./pictures/{file}"
+        if address not in self.sizes:
+            self.folder.mkdir(exist_ok=True)
+            (self.folder / file).write_bytes(content)
+            self.sizes[address] = None if suffix == ".svg" else Image.open(self.folder / file).size
+        return address
+
+    def reserve(self, page: str) -> str:
+        """Writes the size of each picture in its <img>, so that the text does not move when it arrives"""
+        def one(match: re.Match) -> str:
+            size = self.sizes.get(match.group(1))
+            return f'{match.group(0)} width="{size[0]}" height="{size[1]}"' if size else match.group(0)
+        return re.sub(r'<img(?: class="[^"]*")? src="(\./pictures/[^"]+)"(?! width)', one, page)
+
+
 def site_bar(back: str, label: str, actions: list = ()) -> str:
     """The bar at the top of the manuals and the guides of the site: the way back, and what to do with the plugin. actions: [(address, text)]"""
     buttons = "".join(f'<a class="act{" main" if i == 0 else ""}" href="{esc(address)}"' + (f' target="_blank" rel="noopener">{text}{ARROW}</a>' if "://" in address else f">{text}</a>")
@@ -247,9 +276,10 @@ def build(out: Path, repo: str, ref: str, installs: dict | None = None, wasm: Pa
             data["links"].append({"label": "Store page", "url": in_store[name]})
         target = out / "plugins" / name
         target.mkdir()
-        manual.build(name, target / "manual.html")
+        pictures = Pictures(target)
+        manual.build(name, target / "manual.html", pictures)
         head = site_head("../../", repo, f'{data["title"]}: user manual', data["tagline"])
-        page = store_link((target / "manual.html").read_text(encoding="utf-8"), store.store_page(name), name in in_store)
+        page = store_link(pictures.reserve((target / "manual.html").read_text(encoding="utf-8")), store.store_page(name), name in in_store)
         data["try"] = any(p["name"] == name for p in tries)
         actions = ([("try.html", "Try it")] if data["try"] else []) + ([(installs[name], "Install on MOD")] if name in installs else [])
         page = put(page, "<body>", site_bar("../../index.html#plugins", "All the plugins", actions))

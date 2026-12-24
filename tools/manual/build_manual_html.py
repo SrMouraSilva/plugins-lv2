@@ -12,7 +12,7 @@ Builds the HTML manual (modgui/manual.html, or the `output` of docs/manual.json)
 MOD UI opens modgui:documentation in a new tab, from /effect/file/documentation?uri=..., so relative links do not
 work there. The page carries its CSS and JavaScript, minified; its pictures are files of modgui/manual/ (written by this
 script), asked from MOD UI as /resources/manual/<file>?uri=<plugin>. A page written somewhere else (`render()`, which the
-documentation site uses) is self-contained, with every picture as a data: URI. Needs `pip install markdown` and, to
+documentation site uses, with its pictures beside it) is self-contained, with every picture as a data: URI. Needs `pip install markdown` and, to
 shrink big screenshots, Pillow. See docs/html-manuals.md for the Markdown conventions and docs/manual.json.
 
     python3 tools/modgui-preview/serve.py      # to read a built manual: the links are on the first line it prints
@@ -283,7 +283,7 @@ def place_pictures(page: str, base: Path, address) -> str:
     """Every local image gets the address `address(path)` gives it. Code blocks are left alone: they show examples"""
     def one(match: re.Match) -> str:
         src = match.group(2)
-        if re.match(r"(data:|https?:|#|/)", src):
+        if re.match(r"(data:|https?:|#|/|\./pictures/)", src):
             return match.group(0)
         path = (base / src).resolve()
         if not path.exists():
@@ -431,10 +431,11 @@ def plugin_version(bundle: Path, plugin: str) -> str:
     return ".".join(m.group(1) for m in parts) if all(parts) else ""
 
 
-def build(plugin: str, output: Path = None) -> Path:
+def build(plugin: str, output: Path = None, pictures=None) -> Path:
     """
     docs/manual.md (+ manual.json) of a bundle -> its manual page. Without `output`: the page of the bundle
-    (config["output"]), whose pictures are files of modgui/manual/. With `output`: a self-contained page written there
+    (config["output"]), whose pictures are files of modgui/manual/. With `output`: a self-contained page written there, or, with
+    `pictures` (a function: see render), one whose pictures are where it says: "./pictures/..." beside the page, on the documentation site
     """
     bundle = RESOURCES / f"{plugin}.lv2"
     docs = bundle / "docs"
@@ -446,14 +447,14 @@ def build(plugin: str, output: Path = None) -> Path:
               "set \"version\" (and the version line of manual.md) to the version the manual was written for", file=sys.stderr)
     out = output or bundle / config.get("output", DEFAULTS["output"])
     # Only a page in modgui/ is served by MOD UI, and so only it can ask it for pictures
-    pictures = BundlePictures(bundle, ttl.load_bundle(bundle)["uri"]) if not output and out.parent == bundle / "modgui" else None
-    document = render((docs / "manual.md").read_text(encoding="utf-8"), docs, config, plugin, pictures=pictures or data_uri)
+    in_bundle = BundlePictures(bundle, ttl.load_bundle(bundle)["uri"]) if not output and out.parent == bundle / "modgui" else None
+    document = render((docs / "manual.md").read_text(encoding="utf-8"), docs, config, plugin, pictures=in_bundle or pictures or data_uri)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(document, encoding="utf-8")
     files = ""
-    if pictures:
-        pictures.clean()
-        files = f" + {len(pictures.written)} pictures, {sum(map(len, pictures.written.values())) // 1024} KB"
+    if in_bundle:
+        in_bundle.clean()
+        files = f" + {len(in_bundle.written)} pictures, {sum(map(len, in_bundle.written.values())) // 1024} KB"
     print(f"{out.relative_to(HERE.parent.parent) if out.is_relative_to(HERE.parent.parent) else out}: {len(document.encode()) // 1024} KB{files}")
     return out
 

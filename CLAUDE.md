@@ -261,8 +261,8 @@ and add up the bytes.
 * **The manual is not one big file.** `modgui/manual.html` holds the text, the CSS and the scripts; its pictures are files
   of `modgui/manual/`, written by the builder and asked as `/resources/manual/<file>?uri=<plugin uri>&v=<hash>`. Nothing is
   put in base64 on the device (it costs a third more). A relative link does not work in MOD UI (the page is
-  `/effect/file/documentation`), and `/resources/` serves the files of `modgui/` (`modgui:resourcesDirectory`). Only the
-  documentation site, which is not on a unit, builds self-contained pages.
+  `/effect/file/documentation`), and `/resources/` serves the files of `modgui/` (`modgui:resourcesDirectory`). The
+  documentation site writes them as files too (`Pictures` in `build_site.py`: `plugins/<name>/pictures/`), with their sizes in the page.
 * **Everything is minified**: the manual by its builder; the TTLs and the modgui (JS, CSS, HTML templates) **when they are
   installed**, by `plugins/tools/minify/minify.py`, which every `install-<plugin>` target and `tools/desktop/package.py`
   run on their copy. **Write and commit the sources readable**; never minify them by hand. A new plugin's install target
@@ -439,7 +439,7 @@ A manual can have one section in which **the real plugin runs inside the page**:
 `tools/site/build_site.py` builds a static site (landing page, the user manual of each plugin, the guides of `docs/` and
 the preview's README) that `.github/workflows/docs.yml` builds and `release.yml` (job `site`) publishes on GitHub Pages: `python3 tools/site/build_site.py --out _site`
 (`pip install markdown pillow`; Python 3.12+). It renders the manuals and the guides with `tools/manual/build_manual_html.py`,
-so they look like the manuals of the device (but each page is one file, with its pictures inside: it is not on a unit).
+so they look like the manuals of the device (the pictures of a manual are files beside its page, loaded when they are near).
 
 * **"Install on MOD"** (a prominent button on each card, first or right after *Try it*) goes to the page of the MOD Cloud Builder that installs a stored build on a unit plugged in over USB.
   `tools/store/cloud_build.py` makes it: it sends `store/<plugin>.mk` (pinned in memory to a commit that is on GitHub) to `builder.mod.audio` over socket.io
