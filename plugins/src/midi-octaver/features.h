@@ -34,6 +34,9 @@ void mo_features_reset(MoFeatures *self);
 // `frame` (MO_PLANES x MO_BINS values from 0 to 1, plane after plane) was written. Real-time safe.
 uint32_t mo_features_process(MoFeatures *self, const float *in, uint32_t samples, float *frame, int *ready);
 
+// How many samples of the input a frame takes: they are complete at the multiples of it since the start or the last reset
+uint32_t mo_features_frame_samples(const MoFeatures *self);
+
 // The level of the loudest filter of the last frames, in dB (what the frame values are relative to)
 float mo_features_reference(const MoFeatures *self);
 

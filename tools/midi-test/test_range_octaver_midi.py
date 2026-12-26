@@ -221,6 +221,21 @@ class Sound(unittest.TestCase):
         self.assertTrue(np.array_equal(*first))
         self.assertGreater(np.abs(first[0]).max(), 0.005)
 
+    def test_notes_do_not_wait_for_more_than_a_block(self):
+        """With a worker that is quick, a note comes at most a block after the detector could tell it, whatever the block."""
+        def first_note(rate, signal, worker, block):
+            plugin = Plugin(rate, worker=worker, midi_notes=2, range_low=28, range_high=88)
+            plugin.run(signal, block=block)
+            return next(time for time, status, *_ in plugin.midi if status & 0xF0 == ON)
+
+        for rate in (44100, 48000, 96000):
+            for at in (0.2, 0.2137, 0.2291):
+                signal = pluck(45, at=at, length=0.6)
+                soonest = first_note(rate, signal, None, 16)
+                for block in (32, 64, 128, 256, 512):
+                    with self.subTest(rate=rate, at=at, block=block):
+                        self.assertLessEqual(first_note(rate, signal, 0, block) - soonest, block + 16)
+
     def test_in_place_any_block_any_rate(self):
         for rate in (44100, 48000, 96000):
             signal = pluck(45)

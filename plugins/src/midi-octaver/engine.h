@@ -25,6 +25,9 @@ void mo_engine_reset(MoEngine *self);
 // How easily a note is believed: 0 to 1, 0.5 is what was found best on the validation recordings
 void mo_engine_sensitivity(MoEngine *self, float sensitivity);
 
+// The samples of a frame (10 ms): there is something new to say at each multiple of it since the start or the last reset
+uint32_t mo_engine_frame_samples(const MoEngine *self);
+
 // Takes the audio, any number of samples, and calls `emit` for every frame of 10 ms that starts or ends notes. Real-time
 // safe; the cost comes in lumps, once a frame (see tools/midi-test/README.md).
 void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit emit, void *context);

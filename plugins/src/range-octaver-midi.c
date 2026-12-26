@@ -35,8 +35,6 @@
 #define SILENT_DB -60.0f
 // The audio waiting for the detector: a power of two, a third of a second at 48 kHz
 #define RING 16384
-// The detector is asked when this much audio waits (a frame of 10 ms at 48 kHz)
-#define ASK_SAMPLES 480
 // MIDI messages that can wait for the next block
 #define QUEUE 128
 // The detected notes of the range shown by output ports
@@ -116,6 +114,8 @@ typedef struct {
     // buffer is full, and one lost would stop the detector for good)
     float ring[RING];
     uint32_t written, asked;
+    uint32_t frame;            // samples of a frame of the detector
+    uint32_t next_frame;       // where in the ring's count the next frame that was not asked for is complete
     uint32_t done;             // shared: written by the worker
     uint32_t lost;             // shared: an answer with notes could not be sent
     bool busy;                 // a request is with the worker
@@ -170,6 +170,7 @@ static LV2_Handle instantiate(const LV2_Descriptor *descriptor, double rate, con
         return NULL;
     }
     self->schedule = schedule;
+    self->frame = self->next_frame = mo_engine_frame_samples(self->engine);
     lv2_atom_forge_init(&self->forge, map);
     self->midi_event = map->map(map->handle, LV2_MIDI__MidiEvent);
     self->sample_rate = (float)rate;
@@ -403,6 +404,7 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
     }
     if (!self->busy && self->rewind) {
         self->written = self->asked = 0;
+        self->next_frame = self->frame;
         done = 0;
         SHARED_WRITE(self->done, 0u); // nobody else writes it now
         self->rewind = false;
@@ -420,8 +422,10 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
         self->ring[(self->written + i) % RING] = in[i];
     self->written += samples;
 
-    // while a rewind is still due, what is in the ring is about to be dropped
-    if (!self->busy && !self->rewind && self->written - self->asked >= ASK_SAMPLES) {
+    // The detector is asked as soon as a frame is complete, not when a frame's worth of audio waits: blocks and frames do
+    // not end together, and the notes would come up to a frame later. (The difference is signed: the count wraps.)
+    // While a rewind is still due, what is in the ring is about to be dropped
+    if (!self->busy && !self->rewind && (int32_t)(self->written - self->next_frame) >= 0) {
         if (self->restart)
             forget_notes(self);
         const Request request = {
@@ -435,6 +439,8 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
             self->busy = true;
             self->restart = false;
             self->asked = self->written;
+            while ((int32_t)(self->written - self->next_frame) >= 0)
+                self->next_frame += self->frame;
         }
     }
 }

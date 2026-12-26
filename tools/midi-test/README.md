@@ -124,16 +124,19 @@ thresholds) and *live* (every 23 ms a window ending now, read some milliseconds 
 | Out (direct sound) | none | it does not go through the filters |
 | Range Out | 5 to 14 ms on notes alone | lag of best match with the recording of the note |
 | Octave Out | 7 to 25 ms | as Range Octaver |
-| MIDI | **median 46 ms, 9 in 10 within 62 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
+| MIDI | **median 42 ms, 9 in 10 within 57 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
 
 | MIDI, notes alone | heard | median | 90 % within |
 |---|---|---|---|
-| E2 to B2 | 33 of 33 | 54 ms | 72 ms |
-| C3 to B3 | 120 of 120 | 48 ms | 64 ms |
-| C4 to B4 | 149 of 150 | 44 ms | 56 ms |
-| C5 and up | 75 of 75 | 43 ms | 53 ms |
+| E2 to B2 | 33 of 33 | 48 ms | 66 ms |
+| C3 to B3 | 120 of 120 | 44 ms | 58 ms |
+| C4 to B4 | 149 of 150 | 41 ms | 51 ms |
+| C5 and up | 75 of 75 | 39 ms | 49 ms |
 
 The host's own buffers and the time a slower processor takes come on top. Notes alone are the easy case.
+
+Measured with blocks of 128 samples. The worker is asked as soon as a frame of the detector is complete, so a note waits for
+the end of a block at most: the median goes from 41 ms with blocks of 64 to 46 ms with blocks of 512.
 
 ### 5.2 Notes: comparison with basic-pitch
 
@@ -223,7 +226,7 @@ The network can be asked what sounded some frames before the end of its frame: l
 | 50 ms later | GuitarSet 05 | 0.88 | 0.81 | 0.76 | 75 ms | 17 % |
 
 The model asked 20 ms later is the one in the plugin. Asked at once it sends MIDI about 8 ms sooner (median 38 against 46 ms
-on notes alone) with the same scores, but it separated a little worse (SI-SDR 1.8, 1.5 and 3.5 dB on the mixtures) and more
+on notes alone, both measured before the worker was asked at the end of each frame) with the same scores, but it separated a little worse (SI-SDR 1.8, 1.5 and 3.5 dB on the mixtures) and more
 often heard a note that was not there, which can mute a harmonic of the range. Asked 50 ms later it hears fewer wrong notes
 (12 % instead of 18 % in the range on IDMT) and sends them about 30 ms later. `export.py` and the thresholds of `engine.c`
 are what changes to put another one in the plugin.

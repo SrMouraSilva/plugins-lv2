@@ -60,6 +60,11 @@ void mo_engine_reset(MoEngine *self)
     mo_notes_reset(&self->notes);
 }
 
+uint32_t mo_engine_frame_samples(const MoEngine *self)
+{
+    return mo_features_frame_samples(self->features);
+}
+
 void mo_engine_sensitivity(MoEngine *self, float sensitivity)
 {
     // (written this way round so that a value that is not a number becomes 0)

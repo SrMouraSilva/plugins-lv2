@@ -127,6 +127,11 @@ void mo_features_free(MoFeatures *self)
     free(self);
 }
 
+uint32_t mo_features_frame_samples(const MoFeatures *self)
+{
+    return (uint32_t)(self->factor * self->hop);
+}
+
 float mo_features_reference(const MoFeatures *self)
 {
     return self->reference;
