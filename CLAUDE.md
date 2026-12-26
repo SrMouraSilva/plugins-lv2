@@ -85,7 +85,7 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   * The other modes are `lt-dsp.c` (C99 with GCC vector extensions so that the Duo builds it), tunings in `lt_tuning`, chosen by
     measurement (`lt-dsp.md`). Built with `-ffast-math -fno-associative-math`: with reassociation the Dwarf's sound depended on the
     block size.
-  * The pedal's brand is "Steven Schulteis + SrMouraSilva" (the user's choice); MOD UI cuts `mod:brand` to 16 characters in its lists.
+  * The pedal's brand is "Steven Schulteis (ported by SrMouraSilva)" (the user's choice); MOD UI cuts `mod:brand` to 16 characters in its lists.
     Credit for the effect is the author's; say so in the manual and the Readme.
   * After any change run `python3 tools/octaver-test/test_light_terrarium.py` (build it and the reference first). Its display widget is
     `src/hmi/terrarium-poly-octave-widgets.c`. It has a custom settings page (voices, mode, saved presets): a control added to the icon
