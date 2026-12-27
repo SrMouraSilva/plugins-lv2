@@ -25,7 +25,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | Harmonic layer (after Harmonica) | tried, not adopted | lower loss, same notes |
 | Large teacher, distillation | stopped at the gate | teacher only +1.2 points; +3 were asked for |
 | Memory for each note | tried, not adopted | a tie on the check set; fewer wrong notes everywhere, better on electric guitar and bass: the first to try again with more data |
-| Weights for short and struck-again notes only | **queued** | – |
+| Weights for short and struck-again notes only | tried, not adopted | less of what it was meant to give: struck-again notes found fell from 0.617 to 0.579 |
 | Hearing the end of a note sooner | studied | not for the audio; a small gain for MIDI, mixed on real playing |
 | Only the sound after the pick | studied | large possible gain in polyphony, too many wrong notes as it is |
 | YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
@@ -83,7 +83,7 @@ F1 of the notes found within 1 s; median of 3 seeds unless said. `check` decides
 | Harmonic layer, same cost | 0.823 | 0.853 | 0.891 | 0.750 | 0.893 | no: notes in time on IDMT fell from 0.694 to 0.617 |
 | Teacher: 276,000 weights, hears the future (1 seed) | 0.839 | 0.862 | 0.905 | 0.752 | 0.854 | +1.2 points, under the 3 asked for: **no distillation** |
 | Memory for each note (GRU of 16; 10,170 weights) | 0.824 | 0.861 | 0.889 | 0.780 | 0.913 | no: a tie where it is decided, and struck-again notes 0.617 → 0.574 there. But of the notes sent more are right in the five sets (`check` 0.889 → 0.908, bass 0.842 → 0.910) |
-| Weight 3 on short and struck-again notes only | – | – | – | – | – | queued |
+| Weight 3 on short and struck-again notes only | 0.816 | 0.862 | 0.878 | 0.759 | 0.861 | no: worse where it is decided, and struck-again notes found fell from 0.617 to 0.579 on `check`, and in every other set (fewer false ones: 1.29 → 0.85) |
 
 What it says: a model 30 times larger, that hears what comes next, hardly finds more notes in the same spectrum and data. **A
 larger network is not the way.** The limit is in the data, the annotation or the spectrum.
@@ -359,7 +359,7 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 
 **To finish this version**
 
-1. Read the three seeds of the last weights, and decide (3.2).
+1. Listen to `Out` without the low note (4.10), and decide whether it goes in the plugin.
 2. On a MOD Dwarf: CPU of Normal, Heavy and the network, latency, and how it sounds. **Everything about size and cost waits for this.**
 3. Build for the Dwarf and run `tools/octaver-test/test_dwarf_binaries.sh`; run the address sanitizer on Linux (it hangs on this macOS).
 4. Listen to Normal and Heavy side by side.
