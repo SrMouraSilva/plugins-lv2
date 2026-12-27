@@ -30,6 +30,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | Only the sound after the pick | studied | large possible gain in polyphony, too many wrong notes as it is |
 | YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
 | Hiding the latency of the synth | in the plugin: **Fade to synth**, off by default | the direct sound is heard until the note goes out |
+| `Out` without the range, or without the lowest note | **prototype** (4.10), not in the plugin | the low note 15 to 22 dB down on real playing, the other notes untouched; its first 50 ms stay |
 | Guessing a note before the network says it | studied | large gain in easy mixtures, but it leaks; not as it is |
 
 **Never checked on a real unit:** sound, latency and CPU on a MOD Dwarf. Every CPU figure here is from an Apple M1.
@@ -263,6 +264,36 @@ of the range (Butterworth, order 8) before YIN hears it. `lowest_in_chords.py`; 
 is far ahead. What the request needs exists for the most part (*Lowest only* with the range). What is missing is an output with
 **the rest, without the low note**. Not tried: YIN to say the note first and the network to confirm or correct it. (A note already
 sounding counts as found at once, so the latencies the script prints for real playing are not those of `latency.py`.)
+
+### 4.10 `Out` without the low note
+
+The bands of the Heavy mode add up to the input again 6.7 ms late, so the input, that much late, **minus Range Out** is the guitar without the
+range; with *Lowest only*, without its lowest note. `rest.py` makes it from the built plugin with its own detector (the subtraction is the only
+part outside). Real playing (GuitarSet, player 05), level of the partials against the input:
+
+| Range | fundamentals of the range | their harmonics 2–4 | other notes |
+|---|---|---|---|
+| E2–B2 | −22.6 dB | −14.9 dB | 0.0 dB |
+| E2–E3 | −21.1 dB | −17.2 dB | 0.0 dB (a tenth of them below −0.6) |
+
+Strummed chords of a low note (E2–A2) and 1 to 3 above C3. What is left of the low note, plus what is wrong in the others, against the level of
+the low note, by the time since the pick; and SI-SDR of the rest against the others alone (2.2 dB if nothing is done):
+
+| | 0–50 ms | 50–150 ms | 150–800 ms | SI-SDR |
+|---|---|---|---|---|
+| The plugin's detector | −0.4 dB | −2.6 dB | −6.3 dB | 6.2 dB |
+| Notes known 40 ms after the pick | −1.5 dB | −7.8 dB | −9.0 dB | 9.0 dB |
+| Notes known at the pick | −3.6 dB | −7.8 dB | −9.0 dB | 10.3 dB |
+| A high-pass at the top of the range (only the low note's level) | −0.6 dB | −0.5 dB | −0.8 dB | – |
+
+* The two tables do not contradict each other: the first leaves out the partials that two notes share, and most chords share some.
+* When there is no low note, the rest is the input (SI-SDR 37 to 40 dB): nothing else is damaged.
+* A plain filter does nothing useful: a low string is mostly harmonics, and they are above the range.
+* The **attack stays in**: for some 50 ms nobody knows which note it is. It is heard as a pick without a body. Muting it would mute the pick of
+  the whole chord.
+
+**Verdict: worth having**, as an option, off by default: it needs the Heavy filters (their CPU) and makes `Out` 6.7 ms late while it is on.
+A sooner detector would be worth 3 dB here. Not judged by ear by a musician yet; the examples are written by `rest.py --listen FOLDER`.
 
 ## 5. What was read
 
