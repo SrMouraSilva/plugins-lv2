@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "octaver-test"))
 from fetch_audio import AGENT, RECORD, HttpFile  # noqa: E402
 
 DATA = Path(__file__).resolve().parent / "data"
+ELECTRIC = "https://zenodo.org/api/records/14963133/files/P3_music.zip/content"
+BASS = "https://zenodo.org/api/records/7544099/files/IDMT-SMT-BASS-SINGLE-TRACKS.zip/content"
 IDMT = "https://zenodo.org/api/records/7544110/files/IDMT-SMT-GUITAR_V2.zip/content"
 BASIC_PITCH = "https://github.com/spotify/basic-pitch"
 BASIC_PITCH_COMMIT = "fa5997af0a8210982619003269994a1be25eddf3"
@@ -61,6 +63,20 @@ def main():
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(z.read(member))
     print("IDMT-SMT-Guitar subsets ready")
+
+    # the electric guitar and the electric bass, only to measure on: the direct input, not the amplifier, the microphones or
+    # the videos
+    for url, folder, wanted in ((ELECTRIC, "electric", ("directinput_", "midi_")), (BASS, "bass", ("0", "1"))):
+        with zipfile.ZipFile(io.BufferedReader(HttpFile(url), 1 << 22)) as z:
+            for member in z.infolist():
+                path = Path(member.filename)
+                if path.suffix not in (".wav", ".mid", ".xml") or "__MACOSX" in path.parts or not path.name.startswith(wanted):
+                    continue
+                target = DATA / folder / path.name
+                if not target.exists():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(z.read(member))
+    print("electric guitar and bass ready")
 
     # basic-pitch, to compare with: its decoder and its published model
     clone = DATA / "basic-pitch"

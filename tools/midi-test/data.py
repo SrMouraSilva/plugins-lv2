@@ -6,6 +6,9 @@ GuitarSet (CC BY 4.0, https://zenodo.org/records/3371780): 360 takes by six play
 player 04 chooses its settings and thresholds, player 05 is kept for the final measurements.
 IDMT-SMT-Guitar (CC BY-NC-ND 4.0, https://zenodo.org/records/7544110), its polyphonic subsets 2 and 3: never used to
 train or tune anything, only to measure. Downloaded to be measured on, never redistributed.
+Guitar-TECHS (CC BY 4.0, https://zenodo.org/records/14963133), the music of its player 3: electric guitar, direct input. Kept
+to measure; players 1 and 2 may be trained on.
+IDMT-SMT-Bass-Single-Track (CC BY-NC-ND 4.0, https://zenodo.org/records/7544099): 17 lines of electric bass. Only to measure.
 """
 import ctypes
 import json
@@ -84,6 +87,66 @@ def idmt():
                     notes.append((float(onset), float(offset), float(pitch)))
             if notes:
                 takes.append(Take(f"{subset}/{xml.stem}", audio, sorted(notes)))
+    return takes
+
+
+def read_midi(path):
+    """The notes of a MIDI file with one tempo: (onset s, offset s, MIDI note)."""
+    raw = Path(path).read_bytes()
+    division, at = int.from_bytes(raw[12:14], "big"), 14
+    tempo, notes = 500000, []
+    while at < len(raw):
+        track = raw[at + 8: at + 8 + int.from_bytes(raw[at + 4: at + 8], "big")]
+        at += 8 + len(track)
+        i, tick, status, sounding = 0, 0, 0, {}
+
+        def number():
+            nonlocal i
+            value = 0
+            while True:
+                byte = track[i]
+                i += 1
+                value = value << 7 | byte & 127
+                if byte < 128:
+                    return value
+
+        while i < len(track):
+            tick += number()
+            if track[i] & 128:
+                status = track[i]
+                i += 1
+            if status >= 0xF0:
+                kind = track[i] if status == 0xFF else None
+                i += status == 0xFF
+                length = number()
+                if kind == 0x51:
+                    tempo = int.from_bytes(track[i: i + length], "big")
+                i += length
+                continue
+            if status >> 4 in (8, 9):
+                key = (status & 15, track[i])
+                if key in sounding:
+                    notes.append((sounding.pop(key), tick, float(key[1])))
+                if status >> 4 == 9 and track[i + 1]:
+                    sounding[key] = tick
+            i += 1 if status >> 4 in (12, 13) else 2
+    second = 1e6 * division / tempo
+    return sorted((a / second, b / second, pitch) for a, b, pitch in notes)
+
+
+def electric():
+    base = DATA / "electric"
+    return [Take(f"electric/{midi.stem[-2:]}", base / f"directinput_{midi.stem[-2:]}.wav", read_midi(midi))
+            for midi in sorted(base.glob("*.mid"))]
+
+
+def bass():
+    takes = []
+    for xml in sorted((DATA / "bass").glob("*.xml")):
+        notes = [(float(e.findtext("onsetSec")), float(e.findtext("offsetSec")), float(e.findtext("pitch")))
+                 for e in ET.parse(xml).getroot().iter("event")
+                 if e.findtext("expressionStyle", "").strip() != "DN"]        # dead notes have no pitch to find
+        takes.append(Take(f"bass/{xml.stem}", xml.with_suffix(".wav"), sorted(notes)))
     return takes
 
 
