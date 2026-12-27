@@ -245,6 +245,25 @@ new notes: 9 to 19 % of the notes of a range start while another of it sounds. I
 Left to try: a real five-string bass; the likely note of the first look as a source for the Heavy filter; and telling a chord from a note to
 choose the detector by itself (the study says YIN alone cannot).
 
+### 4.9 The single-note detector for the lowest note of a chord
+
+Asked: could the lowest note go to MIDI, the synth and Range Out by YIN, and the rest of the chord on its own way? The sound is cut at the top
+of the range (Butterworth, order 8) before YIN hears it. `lowest_in_chords.py`; share of the time on the right note / notes found in 200 ms:
+
+| Range | YIN as it is | YIN, cut | network + *Lowest only* |
+|---|---|---|---|
+| Chords made of single notes, E2–A2 | 10 / 2 % | **79 / 88 %** | 68 / 74 % |
+| E2–B2 | 10 / 2 % | 71 / 75 % | 68 / 74 % |
+| E2–E3 | 11 / 2 % | 48 / 51 % | **67 / 74 %** |
+| Real accompaniment, E2–A2 | 24 / 42 % | 52 / 74 % | **87 / 91 %** |
+| E2–B2 | 27 / 46 % | 56 / 71 % | **87 / 93 %** |
+| E2–E3 | 30 / 48 % | 56 / 71 % | **83 / 92 %** |
+
+**Verdict: no.** The cut makes YIN several times better, and on clean chords with a narrow range it even wins, but on real playing the network
+is far ahead. What the request needs exists for the most part (*Lowest only* with the range). What is missing is an output with
+**the rest, without the low note**. Not tried: YIN to say the note first and the network to confirm or correct it. (A note already
+sounding counts as found at once, so the latencies the script prints for real playing are not those of `latency.py`.)
+
 ## 5. What was read
 
 "Opened": the text was fetched and the passages that matter were read. "Seen": only the search result. Read the paper before relying on a
