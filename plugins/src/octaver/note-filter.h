@@ -44,6 +44,9 @@ void note_filter_update(NoteFilter *self, int first, int last, const float *powe
                         const NoteFilterNote *notes, int count, float (*keep)(const void *context, float note),
                         const void *context, int samples);
 
+// How late the bands add up to the input, in seconds
+double note_filter_delay(void);
+
 // One sample of the bands in, one of the separated range out
 float note_filter_run(NoteFilter *self, int first, int last, const float *restrict re, const float *restrict im);
 

@@ -215,6 +215,11 @@ NoteFilter *note_filter_new(float rate, int bands, int stages, const float *cent
     return self;
 }
 
+double note_filter_delay(void)
+{
+    return DELAY_MS / 1000.0;
+}
+
 void note_filter_free(NoteFilter *self)
 {
     free(self);

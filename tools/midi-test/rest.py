@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # Copyright 2021-2026 Paulo Mateus
 # SPDX-License-Identifier: Apache-2.0
-"""A prototype of Out without the notes of the range (or without its lowest note): what is left of the guitar.
+"""Out without the notes of the range (or without its lowest note), "Direct sound" on "No range": what is left of the guitar.
 
     python3 tools/midi-test/rest.py                  # the measurements
     python3 tools/midi-test/rest.py --listen FOLDER  # and what to listen to
 
-Range Out in the Heavy mode is made of bands that add up to the input again, a constant time late (`DELAY`). So the rest is
-the input, that much late, minus Range Out: where nothing is separated, it is the input, untouched. The plugin is the built
-one, with its own detector; only the subtraction is made here. The result is in RESEARCH.md, 4.10.
+Range Out in the Heavy mode is made of bands that add up to the input again, a constant time late. So the rest is the input,
+that much late, minus Range Out: where nothing is separated, it is the input, untouched. It is the Out of the built plugin,
+with its own detector. The result is in RESEARCH.md, 4.10.
 
 chords        A low note (E2 to A2) and 1 to 3 others above C3, each recorded alone, strummed. What is left of the low note
               or missing of the others, against the level of the low note, by the time since it was picked; and how close
@@ -36,7 +36,11 @@ CHORDS = 90
 
 
 def separated(audio, low, high, lowest):
-    return Plugin(worker=4, range_low=low, range_high=high, lowest_only=lowest, harmonics=100, heavy=1).run(audio)
+    return Plugin(worker=4, range_low=low, range_high=high, take=lowest, harmonics=100, heavy=1).run(audio)
+
+
+def rest_of(audio, low, high, lowest):
+    return Plugin(worker=4, range_low=low, range_high=high, take=lowest, down1_level=-60, direct_sound=1).run(audio)[0]
 
 
 def delay():
@@ -75,14 +79,14 @@ def judge_chord(job):
     low, others = chord(number)
     found = {}
     for name, (first, last, lowest) in CASES.items():
-        rest = left(low + others, separated(low + others, first, last, lowest)[2], samples)
+        rest = rest_of(low + others, first, last, lowest)
         wrong, reference = rest - late(others, samples), late(low, samples)
         cut = sp.sosfilt(sp.butter(4, playing.hz(last + 0.8), "high", fs=RATE, output="sos"), low)
         row = []
         for a, b in SINCE:
             part = slice(int((PICK + a / 1000) * RATE) + samples, int((PICK + b / 1000) * RATE) + samples)
             row += [db(wrong[part], reference[part]), db(cut[part], low[part])]
-        alone = left(others, separated(others, first, last, lowest)[2], samples)
+        alone = rest_of(others, first, last, lowest)
         found[name] = row + [sep.si_sdr(low + others, others), sep.si_sdr(rest, late(others, samples)),
                              sep.si_sdr(alone, late(others, samples))]
     return found
@@ -110,7 +114,7 @@ def judge_known(job):
 def judge_take(job):
     take, low, high, samples = job
     audio = take.audio()[: 20 * RATE]
-    rest = left(audio, separated(audio, low, high, 0)[2], samples)
+    rest = rest_of(audio, low, high, 0)
     found = {kind: [] for kind in playing.KINDS}
     for start in range(0, len(audio) - playing.SIZE - samples, playing.SIZE):
         a, b = start / RATE, (start + playing.SIZE) / RATE
@@ -143,7 +147,7 @@ def listen(folder, samples):
     for name, audio, ideal in sounds:
         gain = 0.7 / np.abs(audio).max()
         _, octaves, out = separated(audio, 40, 47, 1)
-        rest = left(audio, out, samples)
+        rest = rest_of(audio, 40, 47, 1)
         write(f"{name}-1-guitar", audio, gain)
         write(f"{name}-2-rest", rest, gain)
         write(f"{name}-3-low-note", out, gain)

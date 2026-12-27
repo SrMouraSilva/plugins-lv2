@@ -37,7 +37,7 @@ def main():
         if not take.name.startswith("dataset2/") or "_fret_" not in take.name:
             continue
         audio = take.audio()
-        plugin = Plugin(worker=0, midi_notes=2, range_low=28, range_high=88, single_note="--single" in sys.argv)
+        plugin = Plugin(worker=0, midi_notes=2, range_low=28, range_high=88, mode="--single" in sys.argv)
         plugin.run(audio)
         sent = [(time / RATE, note) for time, status, note, _ in plugin.midi if status & 0xF0 == 0x90]
         for start, _, pitch in take.notes:

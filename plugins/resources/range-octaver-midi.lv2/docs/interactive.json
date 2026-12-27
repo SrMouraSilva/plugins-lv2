@@ -57,10 +57,10 @@
   {
    "id": "lowest",
    "view": "pedalboard",
-   "select": ".rom-chip[data-symbol=\"lowest_only\"]",
+   "select": ".rom-chip[data-symbol=\"take\"]",
    "title": "Take: All or Lowest",
    "kicker": "On the pedalboard",
-   "text": "Lit, **All** the notes of the range are taken. Dark, only the **Lowest** one playing, in the audio and in MIDI (Range)."
+   "text": "**All** the notes of the range are taken, or only the **Lowest** one playing, in the audio and in MIDI (Range)."
   },
   {
    "id": "detect",
@@ -79,25 +79,29 @@
   {
    "id": "single",
    "view": "pedalboard",
-   "select": ".rom-chip[data-symbol=\"single_note\"]",
-   "title": "Playing: Chords or Single",
+   "select": ".rom-chip[data-symbol=\"mode\"]",
+   "title": "Mode: Chords or Single",
    "kicker": "On the pedalboard",
-   "text": "Lit, it expects **Chords**. Dark, **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. See the delay beside the MIDI jack change.",
+   "text": "**Chords** hears several notes at once. **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. See the delay beside the MIDI jack change.",
    "links": [
     {
-     "label": "Single note",
-     "href": "#single-note"
+     "label": "Chords or Single",
+     "href": "#chords-or-single"
     }
    ]
   },
   {
    "id": "fade",
    "view": "pedalboard",
-   "select": ".rom-chip[data-symbol=\"hand_over\"]",
-   "title": "Direct: Stays or Fades",
+   "select": ".rom-chip[data-symbol=\"direct_sound\"]",
+   "title": "Direct: Full, No range or Fades",
    "kicker": "On the pedalboard",
-   "text": "On **Fades**, your direct sound is heard until the MIDI note goes out, then it fades and leaves **the synth alone**.",
+   "text": "What your own sound does on `Out`. **Full**: all of it. **No range**: without the notes of the range, 7 ms late. **Fades**: heard until the MIDI note goes out, then it leaves **the synth alone**.",
    "links": [
+    {
+     "label": "Out without the range",
+     "href": "#out-without-the-range"
+    },
     {
      "label": "Fade to synth",
      "href": "#fade-to-synth"
@@ -263,7 +267,7 @@
    "view": "settings",
    "select": ".roms-pill",
    "title": "Keys",
-   "text": "The brighter word is what the key does now. **Detect** listens for the notes, **Playing** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
+   "text": "The brighter word is what the key does now. **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
    "kicker": "Settings page",
    "links": [
     {
@@ -366,7 +370,7 @@
      "title": "One note per chord",
      "do": [
       {
-       "tap": ".rom-chip[data-symbol=\"lowest_only\"]"
+       "tap": ".rom-chip[data-symbol=\"take\"]"
       }
      ],
      "text": "Set **Take** to **Lowest**: one note at a time reaches the synth."

@@ -30,7 +30,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | Only the sound after the pick | studied | large possible gain in polyphony, too many wrong notes as it is |
 | YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
 | Hiding the latency of the synth | in the plugin: **Fade to synth**, off by default | the direct sound is heard until the note goes out |
-| `Out` without the range, or without the lowest note | **prototype** (4.10), not in the plugin | the low note 15 to 22 dB down on real playing, the other notes untouched; its first 50 ms stay |
+| `Out` without the range, or without the lowest note | in the plugin (4.10): **Direct sound** on *No range*, off by default | the low note 15 to 22 dB down on real playing, the other notes untouched; its first 50 ms stay |
 | Guessing a note before the network says it | studied | large gain in easy mixtures, but it leaks; not as it is |
 
 **Never checked on a real unit:** sound, latency and CPU on a MOD Dwarf. Every CPU figure here is from an Apple M1.
@@ -292,8 +292,9 @@ the low note, by the time since the pick; and SI-SDR of the rest against the oth
 * The **attack stays in**: for some 50 ms nobody knows which note it is. It is heard as a pick without a body. Muting it would mute the pick of
   the whole chord.
 
-**Verdict: worth having**, as an option, off by default: it needs the Heavy filters (their CPU) and makes `Out` 6.7 ms late while it is on.
-A sooner detector would be worth 3 dB here. Not judged by ear by a musician yet; the examples are written by `rest.py --listen FOLDER`.
+**Built on 27 December** as the state *No range* of the port `direct_sound`; the default stays the whole sound, which is what the user wants in the
+guitar amp. The figures above are now those of the plugin's own `Out`, and are the same as the prototype's. It is 6.7 ms late and costs 0.27 % of an
+M1 core while it is on. A sooner detector would be worth 3 dB here. Not judged by ear by a musician yet; `rest.py --listen FOLDER` writes examples.
 
 ## 5. What was read
 
@@ -359,7 +360,7 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 
 **To finish this version**
 
-1. Listen to `Out` without the low note (4.10), and decide whether it goes in the plugin.
+1. Listen to **Direct sound** on *No range* (4.10): do the attacks that stay disturb?
 2. On a MOD Dwarf: CPU of Normal, Heavy and the network, latency, and how it sounds. **Everything about size and cost waits for this.**
 3. Build for the Dwarf and run `tools/octaver-test/test_dwarf_binaries.sh`; run the address sanitizer on Linux (it hangs on this macOS).
 4. Listen to Normal and Heavy side by side.

@@ -69,11 +69,11 @@ const ROM_PLAYING = [`send({ type: 'change', symbol: 'range_low', value: 40 })`,
   `send({ type: 'change', symbol: 'note_1', value: 40 })`, `send({ type: 'change', symbol: 'note_2', value: 47 })`];
 const ROM_PINS = [['.rom-playing', 1, 0], ['.rom-end[data-end="range_low"]', 0, 0], ['.rom-end[data-end="range_high"]', 1, 0], ['.rom-map', 1, 1],
   ['.rom-knob[data-symbol="direct_level"]', 1, .72], ['.rom-knob[data-symbol="range_level"]', 1, .72], ['.rom-knob[data-symbol="harmonics"]', 1, .72],
-  ['.rom-knob[data-symbol="down1_level"]', 1, .72], ['.rom-knob[data-symbol="tone"]', 1, .72], ['.rom-chip[data-symbol="lowest_only"]'],
+  ['.rom-knob[data-symbol="down1_level"]', 1, .72], ['.rom-knob[data-symbol="tone"]', 1, .72], ['.rom-chip[data-symbol="take"]'],
   ['.rom-chip[data-symbol="detection"]'], ['.rom-chip[data-symbol="split"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1],
   ['.mod-input', .9, 1.4], ['.mod-output', .62, .5], ['.mod-output:nth-child(2)', .62, .5], ['.mod-output:nth-child(3)', .62, .5],
   ['.mod-output:last-child', .62, .5], ['.rom-views', 1, 0], ['.rom-chip[data-symbol="heavy"]'],
-  ['.rom-chip[data-symbol="single_note"]'], ['.rom-chip[data-symbol="hand_over"]'], ['.rom-delay[data-delay="midi"]', 0, .5]];
+  ['.rom-chip[data-symbol="mode"]'], ['.rom-chip[data-symbol="direct_sound"]'], ['.rom-delay[data-delay="midi"]', 0, .5]];
 
 export const shots = {
   'range-octaver-midi': [
@@ -97,12 +97,17 @@ export const shots = {
     }),
     // One note at a time, and the direct sound that covers for the synth
     icon('step-single.webp', '.range-octaver-midi', {
-      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'single_note', value: 1 })`], highlight: ['.rom-chip[data-symbol="single_note"]'],
-      finger: '.rom-chip[data-symbol="single_note"]',
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'mode', value: 1 })`], highlight: ['.rom-chip[data-symbol="mode"]'],
+      finger: '.rom-chip[data-symbol="mode"]',
     }),
     icon('step-fade.webp', '.range-octaver-midi', {
-      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'hand_over', value: 1 })`], highlight: ['.rom-chip[data-symbol="hand_over"]'],
-      finger: '.rom-chip[data-symbol="hand_over"]',
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'direct_sound', value: 2 })`], highlight: ['.rom-chip[data-symbol="direct_sound"]'],
+      finger: '.rom-chip[data-symbol="direct_sound"]',
+    }),
+    // Out without the range
+    icon('step-no-range.webp', '.range-octaver-midi', {
+      query: 'jacks=1', setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'direct_sound', value: 1 })`], highlight: ['.rom-chip[data-symbol="direct_sound"]'],
+      finger: '.rom-chip[data-symbol="direct_sound"]',
     }),
     // Normal and Heavy
     icon('step-heavy.webp', '.range-octaver-midi', {

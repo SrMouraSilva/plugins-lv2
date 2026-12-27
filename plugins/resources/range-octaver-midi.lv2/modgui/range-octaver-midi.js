@@ -24,28 +24,30 @@ function (event, funcs) {
     sensitivity: { min: 0, max: 100, value: 50, step: 1 },          // only on the settings page
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
-  const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy', 'single_note', 'hand_over'];
-  // The lit keys: what they are called, the word and the pictogram (24 x 18, drawn with lines) while dark (off) and while
-  // lit (on). A key is lit at 1, or at the value of "litAt": Chords and All are the wider choice, and their ports are 0 then
+  const SWITCHES = ['take', 'detection', 'split', 'heavy', 'mode', 'direct_sound'];
+  // The keys: what they are called and, for each value of the port from 0 up, its word and its pictogram (24 x 18, drawn with
+  // lines). A tap goes to the next value. The cap is dark at the value `dark` and lit at the others. `needs`: the class of an
+  // option that does nothing without the detector, or without MIDI
   const TOGGLES = {
-    detection: { name: 'Detect', offWord: 'Off', onWord: 'On',
-      off: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>',
-      on: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' },
-    single_note: { name: 'Playing', litAt: 0, offWord: 'Single', onWord: 'Chords',
-      off: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>',
-      on: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>' },
-    lowest_only: { name: 'Take', litAt: 0, offWord: 'Lowest', onWord: 'All',
-      off: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>',
-      on: '<path d="M5 4h14M5 9h14M5 14h14"/>' },
-    heavy: { name: 'Filter', offWord: 'Normal', onWord: 'Heavy',
-      off: '<path d="M2 15c5 0 5-11 10-11s5 11 10 11"/>',
-      on: '<path d="M2 15h2l2-11 2 11h2l2-11 2 11h2l2-11 2 11h2"/>' },
-    split: { name: 'Octaves', offWord: 'Out + Oct', onWord: 'Oct only',
-      off: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>',
-      on: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' },
-    hand_over: { name: 'Direct', offWord: 'Stays', onWord: 'Fades',
-      off: '<path d="M2 9h20"/>',
-      on: '<path d="M2 4c9 0 11 11 20 11"/><path class="faint" d="M2 15c9 0 11-11 20-11"/>' },
+    detection: { name: 'Detect', dark: 0, options: [
+      { word: 'Off', icon: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>' },
+      { word: 'On', icon: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' }] },
+    mode: { name: 'Mode', dark: 1, options: [
+      { word: 'Chords', icon: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>' },
+      { word: 'Single', icon: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' }] },
+    take: { name: 'Take', dark: 1, options: [
+      { word: 'All', icon: '<path d="M5 4h14M5 9h14M5 14h14"/>' },
+      { word: 'Lowest', icon: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>' }] },
+    heavy: { name: 'Filter', dark: 0, options: [
+      { word: 'Normal', icon: '<path d="M2 15c5 0 5-11 10-11s5 11 10 11"/>' },
+      { word: 'Heavy', icon: '<path d="M2 15h2l2-11 2 11h2l2-11 2 11h2l2-11 2 11h2"/>' }] },
+    split: { name: 'Octaves', dark: 0, options: [
+      { word: 'Out + Oct', icon: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>' },
+      { word: 'Oct only', icon: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' }] },
+    direct_sound: { name: 'Direct', dark: 0, options: [
+      { word: 'Full', icon: '<path d="M2 9h20"/>' },
+      { word: 'No range', needs: 'needs-notes', icon: '<path d="M2 9h5M17 9h5"/><path class="faint" d="M9 5l6 8M15 5l-6 8"/>' },
+      { word: 'Fades', needs: 'needs-midi', icon: '<path d="M2 4c9 0 11 11 20 11"/><path class="faint" d="M2 15c9 0 11-11 20-11"/>' }] },
   };
   // How late each output is, in ms, measured with tools/midi-test/delays.py (the audio) and latency.py (MIDI, on a computer):
   // [note, delay], and in between a straight line. For MIDI under E2, a bass
@@ -56,6 +58,7 @@ function (event, funcs) {
     midi: [[39, 109], [40, 49], [47, 49], [54, 44], [66, 41], [80, 39]],
     midiSingle: [[39, 59], [40, 38], [47, 38], [54, 31], [66, 26], [80, 21]],
   };
+  const REST_MS = 7;                           // Out without the range waits for the filters that take it out
   const DELAY_LINE_MS = 110;                   // the right end of the line under a delay
   const HEARD_LATE_MS = 30;                    // from here a delay is felt by whoever plays
   const HARDLY_LATE_MS = 20;                   // and up to here hardly anyone notices it
@@ -175,10 +178,10 @@ function (event, funcs) {
     const notes = values.midi_notes >= 1.5 ? [FIRST_NOTE, LAST_NOTE] : [low, high];
     if (bypassed) return { out: [0, 0], octave: null, range: null, midi: null };
     return {
-      out: heard('direct_level') ? [0, 0] : octaves && values.split < 0.5 ? delayOver(DELAYS.octave, low, high) : null,
+      out: heard('direct_level') ? (values.direct_sound === 1 && values.detection >= 0.5 ? [REST_MS, REST_MS] : [0, 0]) : octaves && values.split < 0.5 ? delayOver(DELAYS.octave, low, high) : null,
       octave: octaves ? delayOver(DELAYS.octave, low, high) : null,
       range: heard('range_level') ? delayOver(heavy ? DELAYS.rangeHeavy : DELAYS.range, low, high) : null,
-      midi: values.midi_notes >= 0.5 ? delayOver(values.single_note >= 0.5 ? DELAYS.midiSingle : DELAYS.midi, ...notes) : null,
+      midi: values.midi_notes >= 0.5 ? delayOver(values.mode >= 0.5 ? DELAYS.midiSingle : DELAYS.midi, ...notes) : null,
     };
   };
 
@@ -203,6 +206,7 @@ function (event, funcs) {
     el.roots.forEach((root) => {
       root.setAttribute('data-view', neck ? 'neck' : 'keys');
       root.classList.toggle('is-bypassed', state.bypass);
+      root.classList.toggle('is-hearing', !state.bypass && playing.length > 0);
       root.classList.toggle('is-deaf', !listening);
       root.classList.toggle('is-mute', values.midi_notes < 0.5);
       root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5);
@@ -232,7 +236,13 @@ function (event, funcs) {
     el.semitones.forEach((output) => setText(output, `${values.midi_transpose > 0 ? '+' : ''}${values.midi_transpose}`));
     el.switches.forEach((button) => {
       const symbol = button.getAttribute('data-symbol');
-      button.setAttribute('aria-pressed', isOn((values[symbol] >= 0.5) !== (TOGGLES[symbol].litAt === 0)));
+      const { name, dark, options } = TOGGLES[symbol];
+      const now = clamp(Math.round(values[symbol]), 0, options.length - 1);
+      button.setAttribute('data-lit', isOn(now !== dark));
+      button.setAttribute('aria-label', `${name}: ${options[now].word}`);
+      Array.from(button.querySelectorAll('[data-option]')).forEach((part) => {
+        part.classList.toggle('is-now', Number(part.getAttribute('data-option')) === now);
+      });
     });
 
     const late = delays(values, low, high, state.bypass);
@@ -409,7 +419,7 @@ function (event, funcs) {
     });
     click(el.switches, (button) => {
       const symbol = button.getAttribute('data-symbol');
-      set(event, symbol, values()[symbol] >= 0.5 ? 0 : 1);
+      set(event, symbol, (Math.round(values()[symbol]) + 1) % TOGGLES[symbol].options.length);
     });
     if (el.page) assignPage(event);
   };
@@ -706,10 +716,12 @@ function (event, funcs) {
   };
 
   const buildToggle = (button) => {
-    const { name, offWord, onWord, off, on } = TOGGLES[button.getAttribute('data-symbol')];
-    const icon = (state, lines) => `<svg class="rom-icon rom-icon-${state}" viewBox="0 0 24 18" aria-hidden="true">${lines}</svg>`;
-    button.innerHTML = `<span class="rom-toggle-name">${name}</span><span class="rom-key-cap">${icon('off', off)}${icon('on', on)}`
-      + `<span class="rom-word rom-word-off">${offWord}</span><span class="rom-word rom-word-on">${onWord}</span></span>`;
+    const { name, options } = TOGGLES[button.getAttribute('data-symbol')];
+    const parts = (make) => options.map((option, value) => make(option, value)).join('');
+    button.setAttribute('data-options', options.length);
+    button.innerHTML = `<span class="rom-toggle-name">${name}</span><span class="rom-key-cap">`
+      + parts(({ icon }, value) => `<svg class="rom-icon" data-option="${value}" viewBox="0 0 24 18" aria-hidden="true">${icon}</svg>`)
+      + parts(({ word, needs }, value) => `<span class="rom-word ${needs || ''}" data-option="${value}">${word}</span>`) + '</span>';
   };
 
   const cacheElements = (event) => {

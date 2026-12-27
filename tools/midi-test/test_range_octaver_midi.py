@@ -71,7 +71,7 @@ class Midi(unittest.TestCase):
 
     def test_lowest_note_only(self):
         both = pluck(40) + pluck(47)
-        plugin = Plugin(range_low=40, range_high=52, lowest_only=1)
+        plugin = Plugin(range_low=40, range_high=52, take=1)
         plugin.run(both)
         self.assertEqual(max(self.together(plugin)), 1)
         self.assertIn(40, {n for _, n in started(plugin)})
@@ -120,7 +120,7 @@ class Midi(unittest.TestCase):
             def change(p, start):
                 if random.random() < 0.03:
                     name = random.choice(["enabled", "midi_notes", "midi_channel", "midi_transpose", "range_low",
-                                          "range_high", "detection", "lowest_only", "single_note", "hand_over", "heavy"])
+                                          "range_high", "detection", "take", "mode", "direct_sound", "heavy"])
                     _, _, low, high = next(port for port in p.ports if port[0] == name)
                     p.set(**{name: int(random.integers(low, high + 1))})
                 if random.random() < 0.002:
@@ -186,7 +186,7 @@ class SingleNote(unittest.TestCase):
     """The switch for one note at a time (single.c), and the direct sound that covers for the synth."""
 
     def play(self, signal, rate=48000, **controls):
-        plugin = Plugin(rate, midi_notes=2, range_low=23, range_high=88, single_note=1, **controls)
+        plugin = Plugin(rate, midi_notes=2, range_low=23, range_high=88, mode=1, **controls)
         plugin.run(signal)
         return plugin
 
@@ -224,7 +224,7 @@ class SingleNote(unittest.TestCase):
         signal = pluck(45, seconds=1.5, length=1.4)
         plugin.run(signal[: int(0.6 * RATE)])
         self.assertEqual(len(plugin.sounding()), 1)
-        plugin.set(single_note=1)
+        plugin.set(mode=1)
         plugin.run(signal[int(0.6 * RATE): int(0.603 * RATE)])
         self.assertEqual(plugin.sounding(), set())
         plugin.run(signal[int(0.603 * RATE):])
@@ -234,7 +234,7 @@ class SingleNote(unittest.TestCase):
         signal = pluck(45, seconds=0.8)
         f = float(measure.hz(45))
         for heavy in (0, 1):
-            _, _, separated = Plugin(range_low=40, range_high=52, heavy=heavy, single_note=1).run(signal)
+            _, _, separated = Plugin(range_low=40, range_high=52, heavy=heavy, mode=1).run(signal)
             for k in (1, 2, 3):
                 self.assertGreater(measure.db(power(separated, k * f) / power(signal, k * f)), -6, f"partial {k}")
 
@@ -242,7 +242,7 @@ class SingleNote(unittest.TestCase):
         """All of it until the note goes out, almost nothing after, and all of the next pick at once."""
         signal = pluck(45, seconds=0.5, length=1.6) + pluck(50, seconds=0.5, at=0.75, length=1.6)
         for single in (0, 1):
-            plugin = Plugin(hand_over=1, single_note=single, down1_level=-60, range_low=40, range_high=52)
+            plugin = Plugin(direct_sound=2, mode=single, down1_level=-60, range_low=40, range_high=52)
             out = plugin.run(signal)[0]
             starts = [time for time, _ in started(plugin)]
             self.assertEqual([n for _, n in started(plugin)], [45, 50])
@@ -256,7 +256,66 @@ class SingleNote(unittest.TestCase):
     def test_nothing_covers_without_midi(self):
         signal = pluck(45)
         reference = Plugin(midi_notes=0).run(signal)[0]
-        self.assertTrue(np.array_equal(reference, Plugin(midi_notes=0, hand_over=1).run(signal)[0]))
+        self.assertTrue(np.array_equal(reference, Plugin(midi_notes=0, direct_sound=2).run(signal)[0]))
+
+
+class WithoutTheRange(unittest.TestCase):
+    """Out without the notes of the range: the input a few milliseconds late, minus them."""
+
+    ALONE = dict(down1_level=-60, direct_sound=1, range_low=40, range_high=52)
+
+    def late(self, rate, signal):
+        """The delay of Out in samples, found where there is nothing to take out."""
+        out = Plugin(rate, **{**self.ALONE, "range_low": 23, "range_high": 24}).run(signal)[0]
+        lags = range(int(0.005 * rate), int(0.009 * rate))
+        body = slice(int(0.3 * RATE), int(0.8 * RATE))   # (the signal has that many samples at any rate)
+        wrong = [np.sum((out[body] - signal[body.start - lag: body.stop - lag]) ** 2) for lag in lags]
+        return lags[int(np.argmin(wrong))], min(wrong) / np.sum(signal[body] ** 2)
+
+    def test_the_range_leaves_and_the_rest_stays(self):
+        low, high = pluck(43, seconds=1.2), pluck(64, seconds=1.2)
+        lag, wrong = self.late(48000, low + high)
+        self.assertLess(wrong, 1e-3)
+        for heavy in (0, 1):
+            out = Plugin(heavy=heavy, **self.ALONE).run(low + high)[0]
+            body = slice(int(0.45 * RATE), int(1.0 * RATE))
+            for note, least, most in ((43, -200, -15), (64, -1.5, 1.5)):
+                f = float(measure.hz(note))
+                change = measure.db(power(out[body], f) / power((low + high)[body], f))
+                self.assertTrue(least < change < most, f"note {note}, heavy {heavy}: {change:.1f} dB")
+
+    def test_the_two_add_up_to_the_input(self):
+        """In the Heavy mode, whatever the detector says. At any rate the delay is right."""
+        for rate in (44100, 48000, 96000):
+            signal = pluck(43, seconds=1.2) + pluck(64, seconds=1.2)
+            lag, _ = self.late(rate, signal)
+            self.assertAlmostEqual(lag / rate * 1000, 6.7, delta=0.1)
+            out, _, separated = Plugin(rate, heavy=1, **self.ALONE).run(signal)
+            whole = out + separated
+            wrong = whole[lag + 9600:] - signal[9600: len(signal) - lag]
+            self.assertLess(np.sqrt(np.mean(wrong ** 2)), 1e-4 * np.abs(signal).max() + 1e-6, rate)
+
+    def test_the_other_outputs_do_not_change(self):
+        signal = pluck(43) + pluck(64)
+        for heavy in (0, 1):
+            full = Plugin(heavy=heavy, **{**self.ALONE, "direct_sound": 0, "down1_level": 0}).run(signal)
+            rest = Plugin(heavy=heavy, **{**self.ALONE, "down1_level": 0}).run(signal)
+            self.assertTrue(np.array_equal(full[2], rest[2]), f"Range Out, heavy {heavy}")
+            self.assertLess(np.abs(full[1] - rest[1]).max(), 1e-4)
+
+    def test_whole_without_detection_or_bypassed(self):
+        signal = pluck(43)
+        self.assertLess(np.abs(Plugin(enabled=0, **self.ALONE).run(signal)[0][9600:] - signal[9600:]).max(), 1e-5)
+        self.assertLess(np.abs(Plugin(detection=0, **self.ALONE).run(signal)[0][9600:] - signal[9600:]).max(), 1e-5)
+
+    def test_no_click_when_it_changes(self):
+        signal = pluck(43, seconds=1.6, length=1.8) + pluck(64, seconds=1.6, length=1.8)
+
+        def change(plugin, start):
+            plugin.set(direct_sound=start // 9600 % 3)
+
+        out = Plugin(midi_notes=0, **self.ALONE).run(signal, each_block=change)[0]
+        self.assertLess(np.abs(np.diff(out)).max(), 1.5 * np.abs(np.diff(signal)).max())
 
 
 class Sound(unittest.TestCase):
@@ -328,7 +387,7 @@ class Sound(unittest.TestCase):
     def test_notes_do_not_wait_for_more_than_a_block(self):
         """With a worker that is quick, a note comes at most a block after the detector could tell it, whatever the block."""
         def first_note(rate, signal, worker, block, single):
-            plugin = Plugin(rate, worker=worker, midi_notes=2, single_note=single, range_low=28, range_high=88)
+            plugin = Plugin(rate, worker=worker, midi_notes=2, mode=single, range_low=28, range_high=88)
             plugin.run(signal, block=block)
             return next(time for time, status, *_ in plugin.midi if status & 0xF0 == ON)
 
@@ -343,7 +402,7 @@ class Sound(unittest.TestCase):
     def test_in_place_any_block_any_rate(self):
         for rate, heavy in ((44100, 0), (48000, 0), (96000, 0), (44100, 1), (48000, 1), (96000, 1)):
             signal = pluck(45)
-            more = dict(heavy=heavy, single_note=heavy, hand_over=heavy)
+            more = dict(heavy=heavy, mode=heavy, direct_sound=heavy)
             reference = Plugin(rate, worker=None, **more).run(signal, block=64)
             same = Plugin(rate, worker=None, **more).run(signal, block=64, in_place=True)
             for a, b in zip(reference, same):
@@ -358,7 +417,7 @@ class Sound(unittest.TestCase):
                 signal = pluck(45)
                 signal[5000:5100] = np.nan
                 signal[9000] = np.inf
-                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy, single_note=single, hand_over=single)
+                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy, mode=single, direct_sound=2 * single)
                 outputs = plugin.run(signal)
                 self.assertTrue(all(np.isfinite(o[12000:]).all() for o in outputs[1:]))
                 _, octaves, separated = plugin.run(pluck(45))
@@ -369,7 +428,7 @@ class Sound(unittest.TestCase):
     def test_silence(self):
         for heavy, single in ((0, 0), (1, 0), (0, 1)):
             with self.subTest(heavy=heavy, single=single):
-                plugin = Plugin(midi_notes=2, heavy=heavy, single_note=single)
+                plugin = Plugin(midi_notes=2, heavy=heavy, mode=single)
                 outputs = plugin.run(np.zeros(3 * RATE))
                 self.assertEqual(plugin.midi, [])
                 self.assertTrue(all(np.abs(o).max() < 1e-6 for o in outputs))

@@ -104,16 +104,24 @@ tried**.
 
 ### 2.4 One note at a time
 
-The port `single_note` puts `midi-octaver/single.c` in the place of the spectrum and the network. It is YIN (de Cheveigné and
+The port `mode` on *Single* puts `midi-octaver/single.c` in the place of the spectrum and the network. It is YIN (de Cheveigné and
 Kawahara, 2002), written from the paper: at 9.6 kHz, every 5 ms, the sound of the last 15 ms is compared with its past, and
 the first dip of the normalised difference under 0.15 is the period. A note starts when three looks in a row agree (ten if nothing
 was picked: a slide or a passing sound is not a new note), and it is struck again when the level rises 6 dB. After a note
 ends, its tail needs a new pick to count again. `sensitivity` moves the threshold and the level under which there is silence.
 
-`hand_over` (*Fade to synth*) is in `run()`: a pick is heard there from the power (6 dB over the last 40 ms), opens the direct sound
+`direct_sound` on *Fades* is in `run()`: a pick is heard there from the power (6 dB over the last 40 ms), opens the direct sound
 within 1 ms, and the note-on that follows closes it (time constant 12 ms); without a note in 120 ms it closes again if another is still out.
 
-### 2.5 The delays that the interface shows
+### 2.5 `Out` without the range
+
+`direct_sound` on *No range*: the bands of the Heavy filters add up to the input again 6.7 ms late (6 ms of the weights and the low-pass
+filters of the way down and up in rate, worked out for each sample rate in `octaver_new`), so `Out` is the input that much late minus what those
+filters give. They run for it also when Range Out is in the Normal mode; with Range Out in Heavy they are shared. While it is on it costs 0.27 % of an M1
+core, or next to nothing more if Heavy is on. `rest.py` measures it (RESEARCH.md, 4.10); the tests check that `Out` and Range Out (Heavy)
+add up to the input at 44.1, 48 and 96 kHz.
+
+### 2.6 The delays that the interface shows
 
 The numbers beside the jacks are estimates: a table of note and delay in the script of the interface (`DELAYS`), shown as the soonest and
 the latest over the notes of the range. A mean was shown first and misled: a wide range looked faster than a low one, though its low
@@ -181,7 +189,7 @@ thresholds) and *live* (every 23 ms a window ending now, read some milliseconds 
 | C4 to B4 | 149 of 150 | 41 ms | 54 ms |
 | C5 and up | 75 of 75 | 39 ms | 58 ms |
 
-With **Single note**, the same notes (`latency.py --single`):
+With **Mode** on *Single*, the same notes (`latency.py --single`):
 
 | MIDI, notes alone | heard | median | 90 % within |
 |---|---|---|---|
@@ -349,7 +357,7 @@ Measured on one performance core of an Apple M1, as a share of real time, on gui
 | The same, Heavy | 1.01 % |
 | Spectrum of the detector (worker) | 0.66 % |
 | Network, 1.08 million multiplications a frame (worker) | 0.86 % |
-| With Single note, in place of the last two (worker) | 0.07 % |
+| With Mode on Single, in place of the last two (worker) | 0.07 % |
 
 The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range.
 

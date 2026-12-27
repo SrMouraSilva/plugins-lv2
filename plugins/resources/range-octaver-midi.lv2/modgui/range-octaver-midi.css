@@ -246,9 +246,9 @@
 
 .rom-key.in { background: var(--rom-amber); }
 .rom-key.black.in { background: #8f5a04; }
-.rom-key.playing,
-.rom-key.black.playing { z-index: 2; background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8); }
-.rom-key.black.playing { z-index: 3; }
+/* A note that is heard: the whole key is white and glows from inside, so the black keys over it stay as they are */
+.rom-key.playing { background: #fff; box-shadow: inset 0 -10px 12px -4px rgba(255, 196, 92, 0.75); }
+.rom-key.black.playing { background: #fff; box-shadow: inset 0 -8px 8px -4px rgba(255, 196, 92, 0.75), 0 0 7px 1px rgba(255, 255, 255, 0.7); }
 
 .rom-marks { height: 14px; }
 .rom-marks > span {
@@ -516,7 +516,7 @@
   transition: transform 90ms ease-out;
 }
 
-.rom-chip[aria-pressed="true"] .rom-key-cap {
+.rom-chip[data-lit="true"] .rom-key-cap {
   --word: #835509;
   --word-now: var(--rom-amber-ink);
   color: var(--rom-amber-ink);
@@ -543,12 +543,14 @@
 .rom-icon .solid { fill: currentColor; stroke: none; }
 .rom-icon .faint { opacity: 0.45; }
 .rom-icon .thick { stroke-width: 3; }
-.rom-chip[aria-pressed="false"] .rom-icon-on,
-.rom-chip[aria-pressed="true"] .rom-icon-off { display: none; }
+.rom-icon:not(.is-now) { display: none; }
 
 .rom-word { font-size: 9.5px; font-weight: 600; line-height: 13px; color: var(--word); }
-.rom-chip[aria-pressed="false"] .rom-word-off,
-.rom-chip[aria-pressed="true"] .rom-word-on { font-size: 11.5px; font-weight: 800; color: var(--word-now); }
+.rom-word.is-now { font-size: 11.5px; font-weight: 800; color: var(--word-now); }
+/* Three words: the pictogram gives them room */
+.rom-chip[data-options="3"] .rom-key-cap { row-gap: 0; }
+.rom-chip[data-options="3"] .rom-icon { height: 14px; }
+.rom-chip[data-options="3"] .rom-word { line-height: 12px; }
 
 /* The right column: the names of the two outputs, beside their jacks, and the footswitch at the bottom */
 .rom-side { position: relative; }
@@ -1253,12 +1255,16 @@
 
 .roms .roms-name em { font-style: normal; color: var(--rs-accent); }
 
-.roms-logo {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: linear-gradient(90deg, var(--rs-accent) 0 55%, #6b5d94 55%);
-}
+.roms-logo { display: block; width: 38px; height: 38px; flex: none; }
+.roms-logo .tile { fill: #241940; stroke: rgba(255, 255, 255, 0.16); }
+.roms-logo .slot { fill: none; stroke: rgba(255, 255, 255, 0.22); }
+.roms-logo .in { fill: var(--rs-accent); }
+.roms-logo .other { fill: #7a6ba8; }
+.roms-logo .event { fill: #f6f3fc; opacity: 0.85; }
+/* The notes of the range leave their places, higher while one is heard */
+.roms-logo .in { transition: transform 160ms ease-out; }
+.is-hearing .roms-logo .in { transform: translateY(-2px); }
+.is-hearing .roms-logo .event { opacity: 1; }
 
 /* Read-only: flat, a rule at its side, the caption in small capitals */
 .roms-glance {
@@ -1430,8 +1436,10 @@
 }
 .roms .roms-chip .rom-icon { grid-row: 1 / 3; width: 32px; height: 24px; }
 .roms .roms-chip .rom-word { grid-column: 2; font-size: 12px; line-height: 17px; }
-.roms .roms-chip[aria-pressed="false"] .rom-word-off,
-.roms .roms-chip[aria-pressed="true"] .rom-word-on { font-size: 13px; }
+.roms .roms-chip .rom-word.is-now { font-size: 13px; }
+.roms .roms-chip[data-options="3"] .rom-icon { grid-row: 1 / 4; }
+.roms .roms-chip[data-options="3"] .rom-word { font-size: 11px; line-height: 14px; }
+.roms .roms-chip[data-options="3"] .rom-word.is-now { font-size: 12px; }
 .roms-pill > .roms-address { align-self: flex-end; }
 
 /* The three toggles of a panel: one line of them */
@@ -1537,6 +1545,10 @@
 .roms.is-mute .needs-midi { opacity: 0.45; }
 
 /* Narrow */
+.roms[data-w="m"] .roms-glance { gap: 10px; }
+.roms[data-w="m"] .roms-bar { column-gap: 10px; }
+.roms[data-w="m"] .roms-now { min-width: 76px; }
+.roms[data-w="m"] .roms-name { font-size: 18px; }
 .roms[data-w="s"] .roms-glance { gap: 14px; }
 .roms[data-w="s"] .roms-delays { gap: 10px; }
 .roms[data-w="s"] .roms-delays-name { display: none; }

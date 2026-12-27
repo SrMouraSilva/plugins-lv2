@@ -1,8 +1,8 @@
 # Port indices: 0 in, 1 out, 2 octave_out, 3 range_out, 4 midi_out, 5 enabled, 6 range_low, 7 range_high, 8
-# lowest_only, 9 detection, 10 harmonics, 11 direct_level, 12 range_level, 13 down1_level, 14 down2_level, 15
+# take, 9 detection, 10 harmonics, 11 direct_level, 12 range_level, 13 down1_level, 14 down2_level, 15
 # up1_level, 16 tone, 17 split, 18 midi_notes, 19 midi_channel, 20 midi_transpose, 21 midi_velocity, 22 sensitivity,
 # 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6, 31 heavy, 32
-# single_note, 33 hand_over. Keep PortIndex in src/range-octaver-midi.c in step.
+# mode, 33 direct_sound. Keep PortIndex in src/range-octaver-midi.c in step.
 @prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
 @prefix atom:   <http://lv2plug.in/ns/ext/atom#> .
 @prefix midi:   <http://lv2plug.in/ns/ext/midi#> .
@@ -70,7 +70,7 @@ plug:group_midi
         ahw:naturalWidth 82 ;
         ahw:naturalHeight 37 ;
         ahw:pixelFormat ahw:Mono1 ;
-        ahw:suggestedPorts ( "range_low" "range_high" "lowest_only" ) ;
+        ahw:suggestedPorts ( "range_low" "range_high" "take" ) ;
     ] ,
     [
         a ahw:Widget ;
@@ -82,7 +82,7 @@ plug:group_midi
         ahw:naturalWidth 124 ;
         ahw:naturalHeight 37 ;
         ahw:pixelFormat ahw:Mono1 ;
-        ahw:suggestedPorts ( "range_low" "range_high" "lowest_only" ) ;
+        ahw:suggestedPorts ( "range_low" "range_high" "take" ) ;
     ] ,
     [
         a ahw:Widget ;
@@ -100,7 +100,7 @@ plug:group_midi
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 19 ;
+    lv2:microVersion 21 ;
 
     rdfs:comment """
 Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. For one note at a time there is a quicker detector, and your own sound can cover for the synth until its note comes. It works best first in the chain, with a clean signal.
@@ -316,13 +316,14 @@ Range Octaver MIDI separates the notes of a range from the rest of a guitar or b
     [
         a lv2:InputPort , lv2:ControlPort ;
         lv2:index 8 ;
-        lv2:symbol "lowest_only" ;
-        lv2:name "Lowest note only" ;
-        rdfs:comment "Takes only the lowest note that is playing inside the range, so a chord gives a single bass note: to the audio outputs and to MIDI (Range)." ;
+        lv2:symbol "take" ;
+        lv2:name "Take" ;
+        rdfs:comment "Which notes of the range are taken, for the audio outputs and for MIDI (Range). All: every one that plays. Lowest: only the lowest, so a chord gives a single bass note. Assign it to a footswitch to step through them." ;
         lv2:default 0 ;
         lv2:minimum 0 ;
         lv2:maximum 1 ;
-        lv2:portProperty lv2:toggled , lv2:integer ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "All" ; rdf:value 0 ] , [ rdfs:label "Lowest" ; rdf:value 1 ] ;
         pg:group plug:group_range
     ] ,
     [
@@ -601,24 +602,26 @@ Range Octaver MIDI separates the notes of a range from the rest of a guitar or b
     [
         a lv2:InputPort , lv2:ControlPort ;
         lv2:index 32 ;
-        lv2:symbol "single_note" ;
-        lv2:name "Single note" ;
-        rdfs:comment "For playing one note at a time: a bass line, a solo. The note is found from the period of the sound instead of by the neural network: sooner, down to the B string of a five-string bass, and with less processing. It cannot tell chords: turn it off for them. It is used by MIDI Out and by Note detection. Assign it to a footswitch." ;
+        lv2:symbol "mode" ;
+        lv2:name "Mode" ;
+        rdfs:comment "What you play, so the right detector listens. Chords: several notes at once, heard by the neural network. Single: one note at a time, a bass line or a solo; the note is found from the period of the sound, sooner, down to the B string of a five-string bass and with less processing, but it cannot tell chords. It is used by MIDI Out and by Note detection. Assign it to a footswitch." ;
         lv2:default 0 ;
         lv2:minimum 0 ;
         lv2:maximum 1 ;
-        lv2:portProperty lv2:toggled , lv2:integer ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "Chords" ; rdf:value 0 ] , [ rdfs:label "Single" ; rdf:value 1 ] ;
         pg:group plug:group_range
     ] ,
     [
         a lv2:InputPort , lv2:ControlPort ;
         lv2:index 33 ;
-        lv2:symbol "hand_over" ;
-        lv2:name "Fade to synth" ;
-        rdfs:comment "Hides the delay of MIDI. When you pick, your direct sound is heard on Out at once; when the MIDI note goes out it fades and leaves the synth alone, and it comes back when no note is out. Made for one note at a time: in a chord every pick brings all of your sound back. It does nothing while MIDI notes is Off." ;
+        lv2:symbol "direct_sound" ;
+        lv2:name "Direct sound" ;
+        rdfs:comment "What your own sound does on Out. Full: all of it, at once. No range: the notes of the range (the lowest one, with Take on Lowest) are taken out of it, so they are heard only on the other outputs; the first moments of each note stay, Out is 7 ms late, it takes more processing, and it needs Note detection. Fades: it hides the delay of MIDI, heard when you pick and gone when the MIDI note goes out, which leaves the synth alone; it does nothing while MIDI notes is Off." ;
         lv2:default 0 ;
         lv2:minimum 0 ;
-        lv2:maximum 1 ;
-        lv2:portProperty lv2:toggled , lv2:integer ;
-        pg:group plug:group_midi
+        lv2:maximum 2 ;
+        lv2:portProperty lv2:integer , lv2:enumeration ;
+        lv2:scalePoint [ rdfs:label "Full" ; rdf:value 0 ] , [ rdfs:label "No range" ; rdf:value 1 ] , [ rdfs:label "Fades" ; rdf:value 2 ] ;
+        pg:group plug:group_levels
     ] .

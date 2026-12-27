@@ -26,6 +26,8 @@
 // Added to a magnitude before dividing by it (-300 dB). Its square must still be a normal number: with -ffast-math, GCC
 // makes the processor take smaller ones as zero, and a division of zero by zero would follow
 #define TINY 1e-15f
+// The input kept for the rest of the range: a power of two, enough up to 192 kHz
+#define PAST 2048
 
 typedef struct {
     float b0, b1, b2, a1, a2;
@@ -51,6 +53,13 @@ struct Octaver {
     int range_wait;                      // decisions until the next update of it
     bool range_light, range_heavy;       // which of the two ways to the range are computed: both while one turns into the other
     float heavy_mix;                     // 0: the light way is heard, 1: the filters
+    // What is left of the input without the range
+    Biquad rest_interpolator[LOWPASS_SECTIONS];
+    bool with_rest;
+    float filtered;                      // what the filters of the heavy way give, of the last sample of the bank
+    int rest_delay;                      // samples from the input to it, once it is back at the sample rate
+    float past[PAST];
+    unsigned past_at;
     float range_sample;                  // the selected bands at their own pitch, of the last sample of the bank
 
     // The bank: one array per value, so the compiler can compute several bands at once
@@ -178,6 +187,17 @@ static inline float lowpass_run(Biquad *sections, float x)
     return x;
 }
 
+// How late it is at low frequencies, in samples: that of each section, 1 - (a1 + 2 a2) / (1 + a1 + a2)
+static double lowpass_delay(const Biquad *sections)
+{
+    double delay = 0.0;
+    for (int i = 0; i < LOWPASS_SECTIONS; i++) {
+        const double a1 = sections[i].a1, a2 = sections[i].a2;
+        delay += 1.0 - (a1 + 2.0 * a2) / (1.0 + a1 + a2);
+    }
+    return delay;
+}
+
 static float coefficient(float milliseconds, float rate)
 {
     return milliseconds <= 0.0f ? 1.0f : 1.0f - expf(-1000.0f / (milliseconds * rate));
@@ -272,7 +292,12 @@ void octaver_reset(Octaver *self)
         self->decimator[i].s1 = self->decimator[i].s2 = 0.0f;
         self->interpolator[i].s1 = self->interpolator[i].s2 = 0.0f;
         self->range_interpolator[i].s1 = self->range_interpolator[i].s2 = 0.0f;
+        self->rest_interpolator[i].s1 = self->rest_interpolator[i].s2 = 0.0f;
     }
+    memset(self->past, 0, sizeof(self->past));
+    self->past_at = 0;
+    self->with_rest = false;
+    self->filtered = 0.0f;
     self->range_sample = 0.0f;
     self->range_wait = 0;
     self->range_light = self->range_heavy = false;
@@ -326,6 +351,11 @@ Octaver *octaver_new(double sample_rate, const OctaverTuning *tuning)
     lowpass_design(self->decimator, fminf(1900.0f, 0.4f * self->bank_rate), (float)sample_rate);
     lowpass_design(self->interpolator, fminf(3200.0f, 0.4f * self->bank_rate), (float)sample_rate);
     lowpass_design(self->range_interpolator, fminf(3200.0f, 0.4f * self->bank_rate), (float)sample_rate);
+    lowpass_design(self->rest_interpolator, fminf(3200.0f, 0.4f * self->bank_rate), (float)sample_rate);
+    self->rest_delay = (int)(note_filter_delay() * sample_rate + lowpass_delay(self->decimator)
+                             + lowpass_delay(self->rest_interpolator) + 0.5);
+    if (self->rest_delay > PAST - 1)
+        self->rest_delay = PAST - 1;
 
     bank_design(self);
 
@@ -821,6 +851,7 @@ static float bank_run(Octaver *self, const OctaverSettings *settings, float x, f
         self->range_sample = light;
         if (self->range_heavy) {
             const float heavy = note_filter_run(self->range_filter, first, last, y_re, y_im);
+            self->filtered = heavy;
             self->range_sample += self->heavy_mix * (heavy - light);
             const float step = 1000.0f / (HEAVY_FADE_MS * self->bank_rate);
             self->heavy_mix = clamp01(self->heavy_mix + (settings->heavy ? step : -step));
@@ -877,10 +908,11 @@ static inline float usable(float x)
 static void choose_way(Octaver *self, bool heavy)
 {
     const bool light_heard = self->with_range && (!heavy || self->heavy_mix < 1.0f);
-    const bool heavy_heard = self->with_range && (heavy || self->heavy_mix > 0.0f);
+    const bool heavy_heard = self->with_range && (heavy || self->heavy_mix > 0.0f || self->with_rest);
     if (heavy_heard && !self->range_heavy) {
         note_filter_reset(self->range_filter); // what it remembers is of another time
         self->range_wait = 0;
+        self->filtered = 0.0f;
     }
     if (!light_heard && self->range_light) {
         memset(self->range_gain, 0, sizeof(self->range_gain));
@@ -892,11 +924,11 @@ static void choose_way(Octaver *self, bool heavy)
 
 void octaver_process(Octaver *self, const OctaverSettings *settings, const float *in, float *out, uint32_t samples)
 {
-    octaver_process_split(self, settings, in, out, NULL, samples);
+    octaver_process_split(self, settings, in, out, NULL, NULL, samples);
 }
 
 void octaver_process_split(Octaver *self, const OctaverSettings *settings, const float *in, float *out, float *range,
-                           uint32_t samples)
+                           float *rest, uint32_t samples)
 {
     if (!samples)
         return;
@@ -912,13 +944,18 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
     self->with_down2 = settings->down2 > 0.0f || self->voice[0] > 0.0f;
     self->with_up = settings->up1 > 0.0f || self->voice[2] > 0.0f;
     self->with_range = range != NULL && self->range_filter;
+    if (rest && self->with_range && !self->with_rest)
+        for (int i = 0; i < LOWPASS_SECTIONS; i++) // what it remembers is of another time
+            self->rest_interpolator[i].s1 = self->rest_interpolator[i].s2 = 0.0f;
+    self->with_rest = rest != NULL && self->with_range;
     choose_way(self, settings->heavy);
     if (self->last == 0)
         choose_bands(self, settings);
 
     for (uint32_t i = 0; i < samples; i++) {
-        const float x = lowpass_run(self->decimator, usable(in[i]));
-        float stuffed = 0.0f, stuffed_range = 0.0f;
+        const float clean = usable(in[i]);
+        const float x = lowpass_run(self->decimator, clean);
+        float stuffed = 0.0f, stuffed_range = 0.0f, stuffed_rest = 0.0f;
         if (self->phase == 0) {
             for (int v = 0; v < 3; v++) // never past the target
                 if ((target[v] - self->voice[v]) * voice_step[v] <= 0.0f) {
@@ -927,6 +964,7 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
                 }
             stuffed = (float)self->factor * bank_run(self, settings, x, voice_step);
             stuffed_range = self->with_range ? (float)self->factor * self->range_sample : 0.0f;
+            stuffed_rest = self->with_rest ? (float)self->factor * self->filtered : 0.0f;
             if (++self->control >= CONTROL_SAMPLES) {
                 self->control = 0;
                 decide(self, settings);
@@ -937,5 +975,14 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
         out[i] = lowpass_run(self->interpolator, stuffed);
         if (range)
             range[i] = lowpass_run(self->range_interpolator, stuffed_range);
+        if (self->with_range) { // (kept also while it is not asked for, so it is there at once)
+            self->past[self->past_at] = clean;
+            if (rest)
+                rest[i] = self->past[(self->past_at + PAST - (unsigned)self->rest_delay) % PAST]
+                    - lowpass_run(self->rest_interpolator, stuffed_rest);
+            self->past_at = (self->past_at + 1) % PAST;
+        } else if (rest) {
+            rest[i] = clean;
+        }
     }
 }

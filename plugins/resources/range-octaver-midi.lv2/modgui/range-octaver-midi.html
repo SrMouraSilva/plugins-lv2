@@ -67,22 +67,22 @@
                 <fieldset class="rom-group rom-group-notes" aria-label="Which notes are taken">
                     <legend class="rom-group-name">Notes</legend>
                     <div class="rom-toggles">
-                        <button type="button" class="rom-chip" data-symbol="detection" aria-pressed="true" aria-label="Note detection" title="Listen for the notes, to separate them better"></button>
-                        <button type="button" class="rom-chip needs-detector" data-symbol="single_note" aria-pressed="true" aria-label="Chords" title="Lit: chords. Dark: one note at a time, found sooner and down to the B string of a bass"></button>
-                        <button type="button" class="rom-chip" data-symbol="lowest_only" aria-pressed="true" aria-label="All the notes of the range" title="Lit: every note of the range. Dark: only the lowest one playing"></button>
+                        <button type="button" class="rom-chip" data-symbol="detection" title="Listen for the notes, to separate them better"></button>
+                        <button type="button" class="rom-chip needs-detector" data-symbol="mode" title="For chords, or for one note at a time: found sooner, and down to the B string of a bass"></button>
+                        <button type="button" class="rom-chip" data-symbol="take" title="All the notes of the range, or only the lowest one playing"></button>
                     </div>
                 </fieldset>
                 <fieldset class="rom-group rom-group-range" aria-label="Range Out">
                     <legend class="rom-group-name">Range Out</legend>
                     <div class="rom-toggles">
-                        <button type="button" class="rom-chip needs-notes" data-symbol="heavy" aria-pressed="false" aria-label="Heavy mode" title="Range Out closer to the notes as you play them, for more processing"></button>
+                        <button type="button" class="rom-chip needs-notes" data-symbol="heavy" title="Range Out closer to the notes as you play them, for more processing"></button>
                     </div>
                 </fieldset>
                 <fieldset class="rom-group rom-group-out" aria-label="Out">
                     <legend class="rom-group-name">Out</legend>
                     <div class="rom-toggles">
-                        <button type="button" class="rom-chip" data-symbol="split" aria-pressed="false" aria-label="Octaves only by Octave Out" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
-                        <button type="button" class="rom-chip needs-midi" data-symbol="hand_over" aria-pressed="false" aria-label="Fade to synth" title="Your direct sound until the MIDI note goes out, then the synth alone"></button>
+                        <button type="button" class="rom-chip" data-symbol="split" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
+                        <button type="button" class="rom-chip" data-symbol="direct_sound" title="Your own sound on Out: all of it, without the notes of the range, or fading when the MIDI note goes out"></button>
                     </div>
                 </fieldset>
             </div>

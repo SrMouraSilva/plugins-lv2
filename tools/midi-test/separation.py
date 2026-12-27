@@ -76,7 +76,7 @@ def process(audio, low, high, notes=None, harmonics=0.0, likely=None, heavy=True
             next_change += 1
         size = min(BLOCK, len(audio) - start)
         lib.octaver_process_split(dsp.handle, ctypes.byref(settings), audio[start:].ctypes.data,
-                                  octaves[start:].ctypes.data, separated[start:].ctypes.data, size)
+                                  octaves[start:].ctypes.data, separated[start:].ctypes.data, None, size)
     return octaves, separated
 
 

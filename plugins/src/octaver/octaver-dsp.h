@@ -84,8 +84,11 @@ void octaver_process(Octaver *self, const OctaverSettings *settings, const float
 
 // The same, and `range` receives what was selected as it was played, at its own pitch: the range separated from the rest.
 // `range` may be NULL; it must not be `in` or `out`. It is silent without octaver_with_range.
+// `rest` receives what is left of the input without it: the input, as late as the filters of `heavy` give the range (6.7 ms),
+// minus what they give, whichever way `range` is made. So with `heavy` the two add up to the input. It may be NULL, and costs
+// nothing then; it needs `range`, and must not be one of the others.
 void octaver_process_split(Octaver *self, const OctaverSettings *settings, const float *in, float *out, float *range,
-                           uint32_t samples);
+                           float *rest, uint32_t samples);
 
 // The MIDI note of the lowest note of the range that is playing, 0 when there is none
 int octaver_lowest_note(const Octaver *self);

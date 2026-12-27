@@ -58,7 +58,7 @@ def library():
         lib.octaver_process.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p, ctypes.c_void_p,
                                         ctypes.c_uint32]
         lib.octaver_process_split.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p,
-                                              ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+                                              ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
         lib.octaver_lowest_note.argtypes = [ctypes.c_void_p]
         _library = lib
     return _library

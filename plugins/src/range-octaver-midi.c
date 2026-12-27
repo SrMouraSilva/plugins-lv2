@@ -37,7 +37,7 @@
 #define RING 16384
 // MIDI messages that can wait for the next block
 #define QUEUE 128
-// "Fade into the synth": how the direct sound leaves when its MIDI note has gone out and comes back at the next pick
+// The direct sound that fades: how the direct sound leaves when its MIDI note has gone out and comes back at the next pick
 #define HAND_DOWN_MS 12.0f
 #define HAND_UP_MS 1.0f
 // A pick: the power of the last HAND_FAST_MS this many times that of the last HAND_SLOW_MS, and over a floor (-50 dBFS)
@@ -60,7 +60,7 @@ typedef enum {
     PORT_ENABLED,
     PORT_RANGE_LOW,
     PORT_RANGE_HIGH,
-    PORT_LOWEST_ONLY,
+    PORT_TAKE,
     PORT_DETECTION,
     PORT_HARMONICS,
     PORT_DIRECT,
@@ -79,12 +79,16 @@ typedef enum {
     PORT_LOWEST_NOTE,
     PORT_NOTE_1,
     PORT_HEAVY = PORT_NOTE_1 + SHOWN,   // new ports go at the end: the others are in pedalboards
-    PORT_SINGLE,
-    PORT_HAND_OVER,
+    PORT_MODE,
+    PORT_DIRECT_SOUND,
     PORT_COUNT
 } PortIndex;
 
 typedef enum { MIDI_OFF, MIDI_RANGE, MIDI_ALL } MidiNotes;
+// The scale points of `take`, `mode` and `direct_sound`
+typedef enum { TAKE_ALL, TAKE_LOWEST } Take;
+typedef enum { MODE_CHORDS, MODE_SINGLE } Mode;
+typedef enum { DIRECT_FULL, DIRECT_NO_RANGE, DIRECT_FADES } DirectSound;
 
 // The two threads share the ring (see below) and these two words
 #define SHARED_READ(word) __atomic_load_n(&(word), __ATOMIC_ACQUIRE)
@@ -115,6 +119,7 @@ typedef struct {
     float direct, range_gain;
     float octave_in_main;      // 0 when split off
     float on;                  // 0 bypassed, 1 on
+    float without_range;       // 0: the direct sound is the input, 1: the input without the range
     // the direct sound handed over to the synth
     float hand;                // its gain: 1 heard, 0 handed over
     float hand_down, hand_up, hand_fast, hand_slow; // one-pole coefficients
@@ -219,6 +224,7 @@ static void activate(LV2_Handle instance)
     self->direct = self->range_gain = 0.0f;
     self->octave_in_main = 0.0f;
     self->on = 0.0f;
+    self->without_range = 0.0f;
     self->hand = 1.0f;
     self->power_fast = self->power_slow = 0.0f;
     self->hand_armed = true;
@@ -284,7 +290,7 @@ static void send_note(RangeOctaverMidi *self, int note)
     const bool inside = note >= self->low && note <= self->high;
     bool wanted = self->enabled && self->notes.sounding[note] && out >= 0 && out <= 127
         && (self->midi_notes == MIDI_ALL || (self->midi_notes == MIDI_RANGE && inside));
-    // "Lowest note only" holds for the notes of the range sent as MIDI too
+    // "Lowest" holds for the notes of the range sent as MIDI too
     if (wanted && self->midi_notes == MIDI_RANGE && self->lowest_only)
         for (int lower = self->low; lower < note && wanted; lower++)
             wanted = !self->notes.sounding[lower];
@@ -531,7 +537,7 @@ static void run(LV2_Handle instance, uint32_t samples)
     const int high = whole(self, PORT_RANGE_HIGH, 23.0f, 88.0f);
 
     self->enabled = enabled;
-    self->lowest_only = value(self, PORT_LOWEST_ONLY, 0.0f, 1.0f) > 0.5f;
+    self->lowest_only = whole(self, PORT_TAKE, TAKE_ALL, TAKE_LOWEST) == TAKE_LOWEST;
     self->low = low < high ? low : high;
     self->high = low < high ? high : low;
     self->midi_notes = (MidiNotes)whole(self, PORT_MIDI_NOTES, MIDI_OFF, MIDI_ALL);
@@ -541,7 +547,7 @@ static void run(LV2_Handle instance, uint32_t samples)
 
     // The detector runs while something uses it
     const bool detecting = smart || self->midi_notes != MIDI_OFF;
-    const bool single = value(self, PORT_SINGLE, 0.0f, 1.0f) > 0.5f;
+    const bool single = whole(self, PORT_MODE, MODE_CHORDS, MODE_SINGLE) == MODE_SINGLE;
     if (detecting != self->detecting || single != self->single) {
         self->detecting = detecting;
         self->single = single;
@@ -576,14 +582,21 @@ static void run(LV2_Handle instance, uint32_t samples)
     const float on = enabled ? 1.0f : 0.0f;
     const float direct = enabled ? gain_of(self, PORT_DIRECT) : 1.0f;
     const float range_gain = enabled ? gain_of(self, PORT_RANGE_LEVEL) : 0.0f;
-    const bool covering = enabled && value(self, PORT_HAND_OVER, 0.0f, 1.0f) > 0.5f;
+    const DirectSound direct_sound = (DirectSound)whole(self, PORT_DIRECT_SOUND, DIRECT_FULL, DIRECT_FADES);
+    const bool covering = enabled && direct_sound == DIRECT_FADES;
+    // (without the notes there is only their fundamentals to take out: the sound stays whole)
+    const float without_range = enabled && smart && direct_sound == DIRECT_NO_RANGE ? 1.0f : 0.0f;
     const float in_main = enabled && value(self, PORT_SPLIT, 0.0f, 1.0f) <= 0.5f ? 1.0f : 0.0f;
 
-    float dry[CHUNK], octaves[CHUNK], separated[CHUNK];
+    float dry[CHUNK], octaves[CHUNK], separated[CHUNK], rest[CHUNK];
     for (uint32_t start = 0; start < samples; start += CHUNK) {
         const uint32_t size = samples - start < CHUNK ? samples - start : CHUNK;
         memcpy(dry, in + start, sizeof(float) * size);
-        octaver_process_split(self->octaver, &settings, dry, octaves, separated, size);
+        // computed while it is heard: the filters it needs are not free
+        const bool with_rest = without_range > 0.0f || self->without_range > 0.0005f;
+        if (!with_rest)
+            self->without_range = 0.0f;
+        octaver_process_split(self->octaver, &settings, dry, octaves, separated, with_rest ? rest : NULL, size);
 
         for (uint32_t i = 0; i < size; i++) {
             // tone, as a transposed direct form II (b = b0 * (1, 2, 1))
@@ -597,8 +610,13 @@ static void run(LV2_Handle instance, uint32_t samples)
             self->octave_in_main += self->ramp * (in_main - self->octave_in_main);
             self->on += self->ramp * (on - self->on);
 
+            float own = dry[i];
+            if (with_rest) {
+                self->without_range += self->ramp * (without_range - self->without_range);
+                own += self->without_range * (rest[i] - own);
+            }
             const float wet = low_passed * self->on;
-            out[start + i] = dry[i] * self->direct * hand_over(self, dry[i], covering) + wet * self->octave_in_main;
+            out[start + i] = own * self->direct * hand_over(self, dry[i], covering) + wet * self->octave_in_main;
             octave_out[start + i] = wet;
             range_out[start + i] = separated[i] * self->range_gain;
         }
