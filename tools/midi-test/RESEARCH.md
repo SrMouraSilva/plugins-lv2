@@ -24,7 +24,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | Heavier weights in training for hard notes | tried, not adopted | no gain; struck-again notes got worse |
 | Harmonic layer (after Harmonica) | tried, not adopted | lower loss, same notes |
 | Large teacher, distillation | stopped at the gate | teacher only +1.2 points; +3 were asked for |
-| Memory for each note | **running**: 2 of 3 seeds | a tie on the check set, better on electric guitar and bass so far |
+| Memory for each note | tried, not adopted | a tie on the check set; fewer wrong notes everywhere, better on electric guitar and bass: the first to try again with more data |
 | Weights for short and struck-again notes only | **queued** | – |
 | Hearing the end of a note sooner | studied | not for the audio; a small gain for MIDI, mixed on real playing |
 | Only the sound after the pick | studied | large possible gain in polyphony, too many wrong notes as it is |
@@ -81,7 +81,7 @@ F1 of the notes found within 1 s; median of 3 seeds unless said. `check` decides
 | Weight 2 on short notes, struck-again notes, and silence an octave, a twelfth and a semitone away | 0.823 | 0.874 | 0.883 | 0.757 | 0.885 | no: more careful, and struck-again notes found fell from 0.617 to 0.581 on `check` |
 | Harmonic layer, same cost | 0.823 | 0.853 | 0.891 | 0.750 | 0.893 | no: notes in time on IDMT fell from 0.694 to 0.617 |
 | Teacher: 276,000 weights, hears the future (1 seed) | 0.839 | 0.862 | 0.905 | 0.752 | 0.854 | +1.2 points, under the 3 asked for: **no distillation** |
-| Memory for each note (GRU of 16), **2 of 3 seeds** | 0.831 | 0.864 | 0.892 | 0.782 | 0.918 | waits for seed 3; struck-again notes on the bass 0.639 → 0.735 |
+| Memory for each note (GRU of 16; 10,170 weights) | 0.824 | 0.861 | 0.889 | 0.780 | 0.913 | no: a tie where it is decided, and struck-again notes 0.617 → 0.574 there. But of the notes sent more are right in the five sets (`check` 0.889 → 0.908, bass 0.842 → 0.910) |
 | Weight 3 on short and struck-again notes only | – | – | – | – | – | queued |
 
 What it says: a model 30 times larger, that hears what comes next, hardly finds more notes in the same spectrum and data. **A
@@ -295,14 +295,14 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 
 **To finish this version**
 
-1. Read the third seed of the memory model and the three of the last weights, and decide (3.2).
+1. Read the three seeds of the last weights, and decide (3.2).
 2. On a MOD Dwarf: CPU of Normal, Heavy and the network, latency, and how it sounds. **Everything about size and cost waits for this.**
 3. Build for the Dwarf and run `tools/octaver-test/test_dwarf_binaries.sh`; run the address sanitizer on Linux (it hangs on this macOS).
 4. Listen to Normal and Heavy side by side.
 
 **To make it better**, in order: the four points of 4.7, then
 
-5. Bass in training: part of Slakh2100, or FiloBass.
+5. Bass in training: part of Slakh2100, or FiloBass; with the memory for each note (3.2).
 6. Amplifiers, pickups and noise applied to the audio before the spectrum. Today only the finished spectrum is varied.
 7. A network that gives the gains of the bands and learns to separate, instead of telling notes.
 8. Whether the Heavy filter would help the octaves too. Only Range Out was measured.
