@@ -336,6 +336,19 @@ M1 core while it is on. A sooner detector would be worth 3 dB here. Not judged b
 | [JTBassMIDI](https://github.com/jtemple967/JTBassMIDI) and the [version of awkinnunen](https://github.com/awkinnunen/mod-plugin-builder/commit/9807cbe3d80c83b1dc0a618706b9dc6c32312517) | GPL-3 | **the four ideas of section 4, no code**: our licence is Apache 2.0 and theirs does not allow copying into it. One note at a time. By their own synthetic test, 43 ms on the E string of a bass and 53 ms on the B |
 | [GuitarMidi-LV2](https://github.com/geraldmwangi/GuitarMidi-LV2) | – | nothing: do not analyse it before its author allows it ([plan](../../docs/plans/guitarmidi-analysis.md)) |
 
+**A summary on modelling the Boss OC-3 and OC-5** (written by an AI search, brought by the user, 27 December). Its claims about what is inside the
+pedals are guesses: Boss's page says what they do (Vintage recreates the mono OC-2; Range on *Lowest* octaves only the lowest note of a chord), not how, and
+the OC-3 service notes it cites could not be found by a search. What it recommends, against what is known here:
+
+| Recommended | Here |
+|---|---|
+| Zero crossings and flip-flops for the OC-2 sound | *Vintage* of Range Octaver has them, after the filter bank. **New idea from it: section 6, item 9** |
+| YIN after a low-pass filter for the lowest note | tried with the cut at the top of the range (4.9): 52 to 56 % of the time on the right note in real playing, the network 83 to 87 %. A cut that follows the note was not tried |
+| TD-PSOLA for the octaves of chords | no: it needs the period of *one* note. And "under 5 to 10 ms" does not hold on low notes: one period of E2 lasts 12 ms, of B0 32 ms |
+| Phase vocoder or granular for the octave up | no: long windows on low notes. The bank doubles the phase of each band with no extra delay |
+| "Networks cannot track chords fast enough" | true for the sound, which never waits for ours; not for MIDI and for helping the separation |
+| Models of the analogue stages, Drive | not our aim: we do not copy a pedal |
+
 ### 5.4 Data
 
 | Set | What it is | Licence | Use here |
@@ -371,6 +384,9 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 6. Amplifiers, pickups and noise applied to the audio before the spectrum. Today only the finished spectrum is varied.
 7. A network that gives the gains of the bands and learns to separate, instead of telling notes.
 8. Whether the Heavy filter would help the octaves too. Only Range Out was measured.
+9. A quicker octave with **Mode** on *Single*: the frequency divider straight on the input, not after the filter bank, muted when YIN says the
+   note is outside the range. GxOC-2, which works so, takes 4 ms on E2 against our 15 (`tools/octaver-test/README.md`). To measure first: a note outside
+   the range is heard until YIN knows it (some 30 ms), wrong flips on real bass lines, and the sound, which is that of an OC-2.
 
 **What is known to be missed:** notes above E5 on electric guitar (26 % found), chords of six notes (32 %), notes under 80 ms (24 %).
 
