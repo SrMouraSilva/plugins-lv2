@@ -44,10 +44,11 @@ function (event, funcs) {
     split: { name: 'Octaves', dark: 0, options: [
       { word: 'Out + Oct', icon: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>' },
       { word: 'Oct only', icon: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' }] },
-    direct_sound: { name: 'Direct', dark: 0, options: [
-      { word: 'Full', icon: '<path d="M2 9h20"/>' },
-      { word: 'No range', needs: 'needs-notes', icon: '<path d="M2 9h5M17 9h5"/><path class="faint" d="M9 5l6 8M15 5l-6 8"/>' },
-      { word: 'Fades', needs: 'needs-midi', icon: '<path d="M2 4c9 0 11 11 20 11"/><path class="faint" d="M2 15c9 0 11-11 20-11"/>' }] },
+    // three states, each with its colour (`tone`): only the one in use is written, over a dot for each
+    direct_sound: { name: 'Direct', dark: 0, dots: true, options: [
+      { word: 'Full', tone: 'full', icon: '<path d="M4 5.5v7"/><path d="M8 2v14"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
+      { word: 'No range', tone: 'range', needs: 'needs-notes', icon: '<path d="M4 9h.01M8 9h.01"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
+      { word: 'Fades', tone: 'synth', needs: 'needs-midi', icon: '<path d="M4 2v14"/><path d="M8 3.5v11"/><path d="M12 5.25v7.5"/><path d="M16 7v4"/><path d="M20 8.995v0.01"/>' }] },
   };
   // How late each output is, in ms, measured with tools/midi-test/delays.py (the audio) and latency.py (MIDI, on a computer):
   // [note, delay], and in between a straight line. For MIDI under E2, a bass
@@ -206,7 +207,6 @@ function (event, funcs) {
     el.roots.forEach((root) => {
       root.setAttribute('data-view', neck ? 'neck' : 'keys');
       root.classList.toggle('is-bypassed', state.bypass);
-      root.classList.toggle('is-hearing', !state.bypass && playing.length > 0);
       root.classList.toggle('is-deaf', !listening);
       root.classList.toggle('is-mute', values.midi_notes < 0.5);
       root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5);
@@ -239,6 +239,7 @@ function (event, funcs) {
       const { name, dark, options } = TOGGLES[symbol];
       const now = clamp(Math.round(values[symbol]), 0, options.length - 1);
       button.setAttribute('data-lit', isOn(now !== dark));
+      button.setAttribute('data-tone', options[now].tone || '');
       button.setAttribute('aria-label', `${name}: ${options[now].word}`);
       Array.from(button.querySelectorAll('[data-option]')).forEach((part) => {
         part.classList.toggle('is-now', Number(part.getAttribute('data-option')) === now);
@@ -716,12 +717,13 @@ function (event, funcs) {
   };
 
   const buildToggle = (button) => {
-    const { name, options } = TOGGLES[button.getAttribute('data-symbol')];
+    const { name, options, dots } = TOGGLES[button.getAttribute('data-symbol')];
     const parts = (make) => options.map((option, value) => make(option, value)).join('');
-    button.setAttribute('data-options', options.length);
+    button.classList.toggle('rom-chip-dots', !!dots);
     button.innerHTML = `<span class="rom-toggle-name">${name}</span><span class="rom-key-cap">`
       + parts(({ icon }, value) => `<svg class="rom-icon" data-option="${value}" viewBox="0 0 24 18" aria-hidden="true">${icon}</svg>`)
-      + parts(({ word, needs }, value) => `<span class="rom-word ${needs || ''}" data-option="${value}">${word}</span>`) + '</span>';
+      + parts(({ word, needs }, value) => `<span class="rom-word ${needs || ''}" data-option="${value}">${word}</span>`)
+      + (dots ? `<span class="rom-dots">${parts((option, value) => `<i data-option="${value}"></i>`)}</span>` : '') + '</span>';
   };
 
   const cacheElements = (event) => {

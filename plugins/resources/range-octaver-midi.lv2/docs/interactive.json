@@ -96,7 +96,7 @@
    "select": ".rom-chip[data-symbol=\"direct_sound\"]",
    "title": "Direct: Full, No range or Fades",
    "kicker": "On the pedalboard",
-   "text": "What your own sound does on `Out`. **Full**: all of it. **No range**: without the notes of the range, 7 ms late. **Fades**: heard until the MIDI note goes out, then it leaves **the synth alone**.",
+   "text": "What your own sound does on `Out`; each state has its colour. **Full**: all of it. **No range**: without the notes of the range, 7 ms late. **Fades**: heard until the MIDI note goes out, then it leaves **the synth alone**.",
    "links": [
     {
      "label": "Out without the range",
@@ -267,7 +267,7 @@
    "view": "settings",
    "select": ".roms-pill",
    "title": "Keys",
-   "text": "The brighter word is what the key does now. **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
+   "text": "The brighter word is what the key does now (**Direct** writes only the one in use). **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
    "kicker": "Settings page",
    "links": [
     {

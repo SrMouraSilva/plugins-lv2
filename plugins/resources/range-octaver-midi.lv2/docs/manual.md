@@ -74,6 +74,7 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 </figure>
 
 Each of the six keys has the words of its options: the brighter one is what it does now, and a tap anywhere on the key goes to the next.
+**Direct** has three, so it writes only the one in use, with a dot for each, and changes colour: violet on **Full**, amber on **No range**, blue on **Fades**.
 
 | Item | What it does |
 |---|---|
@@ -389,7 +390,7 @@ MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: tur
 
 | Item | Value |
 |---|---|
-| Version | v1.0.21 |
+| Version | v1.0.23 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |
