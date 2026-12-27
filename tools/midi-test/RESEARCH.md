@@ -31,6 +31,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
 | Hiding the latency of the synth | in the plugin: **Fade to synth**, off by default | the direct sound is heard until the note goes out |
 | `Out` without the range, or without the lowest note | in the plugin (4.10): **Direct sound** on *No range*, off by default | the low note 15 to 22 dB down on real playing, the other notes untouched; its first 50 ms stay |
+| A quicker octave for one note at a time: a frequency divider with a gate | prototype (4.11), not in the plugin | the octave after 4 to 11 ms instead of 17 to 30 when a note starts from silence; a coarser sound, and wrong turns in the attack of low bass notes |
 | Guessing a note before the network says it | studied | large gain in easy mixtures, but it leaks; not as it is |
 
 **Never checked on a real unit:** sound, latency and CPU on a MOD Dwarf. Every CPU figure here is from an Apple M1.
@@ -296,6 +297,50 @@ the low note, by the time since the pick; and SI-SDR of the rest against the oth
 guitar amp. The figures above are now those of the plugin's own `Out`, and are the same as the prototype's. It is 6.7 ms late and costs 0.27 % of an
 M1 core while it is on. A sooner detector would be worth 3 dB here. Not judged by ear by a musician yet; `rest.py --listen FOLDER` writes examples.
 
+### 4.11 A quicker octave for one note at a time
+
+Asked: can the octave down come sooner with **Mode** on *Single*? The input goes straight to a low-pass (order 4, two semitones *under* the top of
+the range) and a frequency divider, with no filter bank; YIN closes a gate on the notes outside the range. `fast_octave.c` and `fast_octave.py`,
+outside the plugins; the answer of YIN counts 128 samples late. Settings chosen on lines put together from single notes (others than
+those below); nothing was chosen on real playing. "Sooner" depends on who opens the gate:
+
+* **when YIN is sure**: later than the bank (26 to 48 ms), so of no use;
+* **at the pick** (a rise of the treble): quick after silence, but the pick of a note after another is often missed (22 to 38 ms);
+* **at a rise of the level inside the range**, after the low-pass (9 dB): the best, below.
+
+Lines of single notes (guitar, and the same at half speed as a bass), median and 9 in 10. "Heard": how long a note outside, after
+another one outside, stays over -12 dB.
+
+| Range | plugin, after silence | divider | plugin, after a note outside | divider | plugin, heard | divider |
+|---|---|---|---|---|---|---|
+| Guitar E2–B2 | 24, 49 ms | **5**, 27 | 24, 44 ms | **10**, 32 | 3 ms | 4 |
+| E2–E3 | 21, 41 ms | **4**, 25 | 19, 35 ms | **7**, 31 | 1 ms | 4 |
+| C3–C4 | 17, 32 ms | **4**, 23 | 16, 37 ms | 18, 29 | 26 ms | 14 |
+| Bass E1–B1 | 30, 88 ms | **11**, 60 | 49, 87 ms | 39, 60 | 9 ms | 6 |
+| E1–E2 | 22, 63 ms | **10**, 45 | 28, 69 ms | 26, 52 | 7 ms | 6 |
+
+Real playing (bass lines of IDMT, solos of GuitarSet player 05), notes that sound alone, from 60 ms after their start:
+
+| Range | octave there, plugin / divider | energy where it belongs | wrong turns of the divider | leak of other notes |
+|---|---|---|---|---|
+| Bass E1–B1 | 100 / 98 % | 94 / 90 % | 13.1 % | −19.4 / −19.7 dB |
+| Bass E1–E2 | 100 / 98 % | 94 / 91 % | 10.7 % | −18.5 / −18.2 dB |
+| Guitar E3–E4 | 100 / 100 % | 94 / 92 % | 1.8 % | −27.6 / −26.1 dB |
+| Guitar C3–B3 | 99 / 98 % | 91 / 86 % | 5.4 % | −29.4 / −27.8 dB |
+
+* In the **first 80 ms** the divider turns at the wrong time more often: 3 to 10 % of the turns on guitar, 25 to 33 % on the slowed-down bass. The time
+  that is won is there, so this has to be judged by ear.
+* A turn is not believed sooner than 0.8 of the period YIN told: with a softer filter (order 2) that takes the wrong turns on bass from 23–25 to
+  9–10 %. A filter that follows the note gave less.
+* With no gate at all, the low-pass alone leaves 13 to 16 dB of leak, and notes *under* the range come through whole.
+* CPU: 0.20 % of an M1 core with YIN, against 0.41 % for the bank alone.
+* Only for the octaves down, one note at a time, and the sound is that of an OC-2. *Vintage* of Range Octaver, the divider after the
+  bank, is in between (10 to 17 ms after silence).
+
+**Verdict: worth listening to, not yet worth building.** The gain is clear on guitar, and on bass only after silence.
+`fast_octave.py --listen FOLDER` writes examples. Not tried: the bank taking over from the divider once it has arrived, which would keep the quick
+attack and the clean sound. Not checked: a real bass with known instants of the picks, a Dwarf, a musician's ears.
+
 ## 5. What was read
 
 "Opened": the text was fetched and the passages that matter were read. "Seen": only the search result. Read the paper before relying on a
@@ -384,9 +429,8 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 6. Amplifiers, pickups and noise applied to the audio before the spectrum. Today only the finished spectrum is varied.
 7. A network that gives the gains of the bands and learns to separate, instead of telling notes.
 8. Whether the Heavy filter would help the octaves too. Only Range Out was measured.
-9. A quicker octave with **Mode** on *Single*: the frequency divider straight on the input, not after the filter bank, muted when YIN says the
-   note is outside the range. GxOC-2, which works so, takes 4 ms on E2 against our 15 (`tools/octaver-test/README.md`). To measure first: a note outside
-   the range is heard until YIN knows it (some 30 ms), wrong flips on real bass lines, and the sound, which is that of an OC-2.
+9. The quicker octave of 4.11: listen to it first. If the attack convinces, try the divider only for the start of a note, crossing over to
+   the filter bank when its octave arrives (some 20 ms later); the two must be brought into phase.
 
 **What is known to be missed:** notes above E5 on electric guitar (26 % found), chords of six notes (32 %), notes under 80 ms (24 %).
 
