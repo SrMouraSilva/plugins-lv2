@@ -37,6 +37,11 @@ uint32_t mo_features_process(MoFeatures *self, const float *in, uint32_t samples
 // How many samples of the input a frame takes: they are complete at the multiples of it since the start or the last reset
 uint32_t mo_features_frame_samples(const MoFeatures *self);
 
+// How much the fundamental of each of `count` notes from `first` (MIDI) rose in the last frame: dB above the lowest of the
+// MO_RISE_FRAMES frames before it, 0 when it fell. A string struck again while it sounds shows here.
+#define MO_RISE_FRAMES 5
+void mo_features_rise(const MoFeatures *self, int first, int count, float *rise);
+
 // The level of the loudest filter of the last frames, in dB (what the frame values are relative to)
 float mo_features_reference(const MoFeatures *self);
 

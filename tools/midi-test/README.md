@@ -110,7 +110,21 @@ the low notes below E2 are only shifted guitar.
 
 `evaluate.py` (notes) and `separation.py` (audio). Every note-on counts at the moment a real-time system would send it; the
 network is charged 10 ms of processing. The note rules (`notes.c`) are the same for every system, with thresholds chosen
-for each on the validation takes. Each measurement is explained at the top of its script.
+for each on the validation takes (20 of player 04; `tune` keeps, of the settings that score within a thousandth of the best,
+the one with the fewest wrong notes). A choice is looked at again on the other 40 takes of player 04 (`check`) before it is
+kept, and only then on the test sets. Each measurement is explained at the top of its script.
+
+The test sets, never trained or tuned on:
+
+| Set | What it is | Notes | Beware |
+|---|---|---|---|
+| `idmt` | IDMT-SMT-Guitar, subsets 2 and 3 | 4362 | |
+| `guitarset` | GuitarSet, player 05 | 8715 | the other players are the training set |
+| `electric` | Guitar-TECHS, the music of player 3, direct input | 1948 | a quarter of the annotated notes last under 80 ms, many probably left by the pickup that wrote the MIDI: compare versions, do not read the recall as such. The annotation is about 25 ms after the sound |
+| `bass` | IDMT-SMT-Bass-Single-Track, 17 lines | 920 | the annotation is 5 to 115 ms before the sound: only "F1, 1 s" and the kinds of mistakes mean something |
+
+To compare two trainings, train each with three seeds (`train.py --seed`) and compare the medians: a difference smaller than the
+one between seeds is not a gain.
 
 **basic-pitch** is run from its published ONNX model: *offline* (the whole recording, its own decoder and default
 thresholds) and *live* (every 23 ms a window ending now, read some milliseconds before its end: the lookahead).
@@ -124,14 +138,14 @@ thresholds) and *live* (every 23 ms a window ending now, read some milliseconds 
 | Out (direct sound) | none | it does not go through the filters |
 | Range Out | 5 to 14 ms on notes alone | lag of best match with the recording of the note |
 | Octave Out | 7 to 25 ms | as Range Octaver |
-| MIDI | **median 42 ms, 9 in 10 within 57 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
+| MIDI | **median 42 ms, 9 in 10 within 58 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
 
 | MIDI, notes alone | heard | median | 90 % within |
 |---|---|---|---|
-| E2 to B2 | 33 of 33 | 48 ms | 66 ms |
+| E2 to B2 | 33 of 33 | 49 ms | 66 ms |
 | C3 to B3 | 120 of 120 | 44 ms | 58 ms |
-| C4 to B4 | 149 of 150 | 41 ms | 51 ms |
-| C5 and up | 75 of 75 | 39 ms | 49 ms |
+| C4 to B4 | 149 of 150 | 41 ms | 54 ms |
+| C5 and up | 75 of 75 | 39 ms | 58 ms |
 
 The host's own buffers and the time a slower processor takes come on top. Notes alone are the easy case.
 
@@ -148,7 +162,7 @@ of each note (the two sets mark it differently: the same systems read 30 to 40 m
 
 | system | F1, 1 s | F1, 100 ms | F1, ±50 ms | frame F1 | latency | 9 in 10 within | range found | range wrong |
 |---|---|---|---|---|---|---|---|---|
-| **Range Octaver MIDI** | 0.86 | 0.69 | 0.01 | 0.79 | 86 ms | 121 ms | 89 % | 18 % |
+| **Range Octaver MIDI** | 0.87 | 0.68 | 0.01 | 0.78 | 86 ms | 125 ms | 88 % | 14 % |
 | harmonic sum, no network | 0.73 | 0.61 | 0.04 | 0.62 | 78 ms | 128 ms | 86 % | 37 % |
 | basic-pitch offline (not real time) | 0.64 | 0.63 | 0.58 | 0.75 | – | – | 95 % | 72 % |
 | basic-pitch live, 23 ms | 0.68 | 0.52 | 0.03 | 0.75 | 79 ms | 124 ms | 91 % | 68 % |
@@ -162,7 +176,7 @@ of each note (the two sets mark it differently: the same systems read 30 to 40 m
 
 | system | F1, 1 s | F1, 100 ms | F1, ±50 ms | frame F1 | latency | 9 in 10 within | range found | range wrong |
 |---|---|---|---|---|---|---|---|---|
-| **Range Octaver MIDI** | 0.88 | 0.82 | 0.59 | 0.81 | 47 ms | 477 ms | 82 % | 23 % |
+| **Range Octaver MIDI** | 0.89 | 0.83 | 0.61 | 0.81 | 46 ms | 444 ms | 84 % | 17 % |
 | harmonic sum, no network | 0.64 | 0.56 | 0.39 | 0.62 | 50 ms | 703 ms | 75 % | 39 % |
 | basic-pitch offline (not real time) | 0.81 | 0.80 | 0.79 | 0.83 | – | – | 92 % | 51 % |
 | basic-pitch live, 23 ms | 0.80 | 0.74 | 0.43 | 0.77 | 55 ms | 584 ms | 73 % | 28 % |
@@ -177,10 +191,10 @@ notes sent in it that were not played. In the GuitarSet column, "9 in 10" is lar
 the pick and finds when they are struck again.
 
 * **IDMT is the fair test**: nobody learnt from it. There the plugin's model finds more of the notes right than basic-pitch
-  in any variant (0.86 against 0.64 to 0.80), mostly because basic-pitch, which is made for any instrument and runs here
+  in any variant (0.87 against 0.64 to 0.80), mostly because basic-pitch, which is made for any instrument and runs here
   with its published thresholds offline, sends many notes that are not in the annotation (octaves above, notes before
   the first pick).
-* On GuitarSet, where both learnt, they are close: 0.88 and 47 ms here, 0.85 and 48 ms for basic-pitch with 46 ms of
+* On GuitarSet, where both learnt, they are close: 0.89 and 46 ms here, 0.85 and 48 ms for basic-pitch with 46 ms of
   lookahead, 0.81 offline.
 * basic-pitch live is accurate with a long lookahead, and then late. With a short one it comes as soon as ours, but as
   published it would cost far too much for the devices (section 6).
@@ -194,9 +208,9 @@ comes out anyway; `kept`: level of notes all in the range.
 
 | Range | by frequency only (Range Octaver's rule) | + our detector | + harmonic sum | + perfect notes (the limit) |
 |---|---|---|---|---|
-| E2 to B2 | −7.0 | **2.0** | 2.6 | 4.0 |
-| E2 to E3 | −5.2 | **1.9** | 2.3 | 4.1 |
-| C3 to B3 | −3.9 | **3.4** | 3.4 | 5.9 |
+| E2 to B2 | −7.0 | **2.1** | 2.6 | 4.0 |
+| E2 to E3 | −5.2 | **1.6** | 2.3 | 4.1 |
+| C3 to B3 | −3.9 | **3.1** | 3.4 | 5.9 |
 
 `kept` goes from −3.9…−7.8 dB (the fundamental alone) to −0.3…−1.3 dB (the whole note). `rest` is −35 to −41 dB with
 every method: **knowing the notes does not make the rejection of other notes better**; the rule by frequency already does it.
@@ -210,9 +224,11 @@ Real playing (GuitarSet, player 05), the octave output judged by the annotated n
 |---|---|---|---|
 | E2 to B2 | 100 / 0.8 % | 100 / 0.8 % | 100 / 0.8 % |
 | E2 to E3 | 100 / 3.5 % | 100 / 3.5 % | 100 / 3.5 % |
-| C3 to B3 | 99.9 / 2.8 % | 99.0 / 2.8 %, clean 80 → 83 % | 93.3 / 2.3 % |
+| C3 to B3 | 99.9 / 2.8 % | 98.8 / 2.8 %, clean 80 → 82 % | 93.3 / 2.3 % |
 
 ### 5.4 Choosing the model
+
+(Measured with the note rules before notes struck again had their own, section 5.5.)
 
 The network can be asked what sounded some frames before the end of its frame: later is surer, and later.
 
@@ -230,6 +246,27 @@ on notes alone, both measured before the worker was asked at the end of each fra
 often heard a note that was not there, which can mute a harmonic of the range. Asked 50 ms later it hears fewer wrong notes
 (12 % instead of 18 % in the range on IDMT) and sends them about 30 ms later. `export.py` and the thresholds of `engine.c`
 are what changes to put another one in the plugin.
+
+### 5.5 Notes struck again
+
+A note struck again while it sounds was the most common one to be missed on GuitarSet (60 % of the misses). It now has rules of
+its own: a lower onset (`again`, 0.70 instead of 0.85) is enough if the level of its fundamental also rose by 3 dB over the last
+50 ms. The onset alone, lowered, sent three times more false repeats on the validation takes. With it `on` went from 0.80 to 0.85, which alone did not score better.
+
+| takes | F1, 1 s | right, of the notes sent | struck again, found | false octaves, per 100 notes | range wrong |
+|---|---|---|---|---|---|
+| player 04, check | 0.822 → 0.839 | 89 → 90 % | 59 → 65 % | 2.2 → 1.8 | 14 → 12 % |
+| GuitarSet 05 | 0.875 → 0.894 | 92 → 93 % | 62 → 72 % | 2.2 → 1.6 | 23 → 17 % |
+| IDMT | 0.863 → 0.871 | 87 → 89 % | 73 → 78 % | 2.2 → 1.8 | 18 → 14 % |
+| electric guitar | 0.761 → 0.762 | 92 → 94 % | 64 → 68 % | 1.7 → 1.0 | 8 → 8 % |
+| electric bass | 0.841 → 0.857 | 80 → 84 % | 57 → 65 % | 3.3 → 2.4 | 7 → 5 % |
+
+Drawing the takes again at random (bootstrap, 95 %), the gain in F1 is +0.011 to +0.027 on GuitarSet, +0.005 to +0.012 on IDMT, −0.016 to
++0.020 on the electric guitar and −0.003 to +0.032 on the bass: sure on the first two, not on the others. Range Out is about the same (SI-SDR +0.1, −0.3
+and −0.3 dB in the three ranges of section 5.3).
+
+What is still missed on the electric guitar: notes under 80 ms (24 % found; 79 % of those over 300 ms are), notes above E5 (26 %) and
+chords of six notes (32 %).
 
 ## 6. Cost
 

@@ -158,9 +158,9 @@ def net(model_path):
     model.eval()
 
     def run(take):
-        spectrum, times = features(take.audio())
+        spectrum, times, rise = features(take.audio(), with_rise=True)
         with torch.no_grad():
             out = torch.sigmoid(model(torch.from_numpy(spectrum).permute(1, 0, 2)[None]))[0].numpy()
-        return out[0], out[1], times + NET_PROCESSING
+        return out[0], out[1], times + NET_PROCESSING, rise
 
     return run

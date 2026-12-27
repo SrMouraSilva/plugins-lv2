@@ -10,9 +10,11 @@
 #include "notes.h"
 
 // The thresholds chosen on the validation recordings (tools/midi-test/evaluate.py tune; results/settings.json)
-#define SETTINGS_ON 0.8f
-#define SETTINGS_OFF 0.48f
+#define SETTINGS_ON 0.85f
+#define SETTINGS_OFF 0.51f
 #define SETTINGS_ONSET 0.85f
+#define SETTINGS_AGAIN 0.7f
+#define SETTINGS_RISE_DB 3.0f
 #define SETTINGS_CONFIRM 1      // frames
 #define SETTINGS_RELEASE 2
 #define SETTINGS_RETRIGGER 6
@@ -74,6 +76,8 @@ void mo_engine_sensitivity(MoEngine *self, float sensitivity)
     self->settings.on = powf(SETTINGS_ON, power);
     self->settings.off = powf(SETTINGS_OFF, power);
     self->settings.onset = powf(SETTINGS_ONSET, power);
+    self->settings.again = powf(SETTINGS_AGAIN, power);
+    self->settings.rise = SETTINGS_RISE_DB;
     self->settings.confirm = SETTINGS_CONFIRM;
     self->settings.release = SETTINGS_RELEASE;
     self->settings.retrigger = SETTINGS_RETRIGGER;
@@ -98,7 +102,7 @@ static uint8_t velocity_of(const MoEngine *self, int note)
 
 void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit emit, void *context)
 {
-    float active[MO_NOTES], onset[MO_NOTES];
+    float active[MO_NOTES], onset[MO_NOTES], rise[MO_NOTES];
     MoNoteEvent found[MO_MAX_EVENTS];
     MoEvent events[MO_MAX_EVENTS];
 
@@ -110,7 +114,8 @@ void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit
         if (!ready)
             continue;
         mo_model_run(self->model, self->frame, active, onset);
-        const int count = mo_notes_step(&self->notes, &self->settings, active, onset, found);
+        mo_features_rise(self->features, MO_LOW_NOTE, MO_NOTES, rise);
+        const int count = mo_notes_step(&self->notes, &self->settings, active, onset, rise, found);
         for (int i = 0; i < count; i++) {
             events[i].note = (uint8_t)(found[i].note + MO_LOW_NOTE);
             events[i].on = found[i].on;

@@ -43,6 +43,8 @@ struct MoFeatures {
     float power[MO_BINS];               // summed over the frame
     float turn_re[MO_BINS], turn_im[MO_BINS];
     float reference;                    // dB
+    float level[MO_RISE_FRAMES + 1][MO_BINS]; // of the last frames, in dB (no lower than what a frame shows)
+    int newest, levels;                 // the row of the last frame, and how many rows are filled
 };
 
 static void lowpass_design(Biquad *sections, float cutoff, float rate)
@@ -91,6 +93,7 @@ void mo_features_reset(MoFeatures *self)
     self->phase = 0;
     self->filled = 0;
     self->reference = REFERENCE_FLOOR_DB;
+    self->newest = self->levels = 0;
 }
 
 MoFeatures *mo_features_new(double sample_rate)
@@ -221,9 +224,33 @@ static void finish_frame(MoFeatures *self, float *frame)
         moved[k] = value;
     }
 
+    self->newest = (self->newest + 1) % (MO_RISE_FRAMES + 1);
+    if (self->levels <= MO_RISE_FRAMES)
+        self->levels++;
+    for (int k = 0; k < MO_BINS; k++)
+        self->level[self->newest][k] = reference + (energy[k] - 1.0f) * RANGE_DB;
+
     memset(self->power, 0, sizeof(self->power));
     memset(self->turn_re, 0, sizeof(self->turn_re));
     memset(self->turn_im, 0, sizeof(self->turn_im));
+}
+
+void mo_features_rise(const MoFeatures *self, int first, int count, float *rise)
+{
+    for (int i = 0; i < count; i++) {
+        const int centre = MO_BINS_PER_SEMITONE * (first + i - MO_FIRST_NOTE);
+        rise[i] = 0.0f;
+        for (int bin = centre - 1; bin <= centre + 1; bin++) {
+            if (bin < 0 || bin >= MO_BINS)
+                continue;
+            const float now = self->level[self->newest][bin];
+            for (int back = 1; back < self->levels; back++) {
+                const int row = (self->newest + MO_RISE_FRAMES + 1 - back) % (MO_RISE_FRAMES + 1);
+                if (now - self->level[row][bin] > rise[i])
+                    rise[i] = now - self->level[row][bin];
+            }
+        }
+    }
 }
 
 // 0 for what would stay in the filters for ever (not a number, infinite). Looked at as bits: with -ffast-math the

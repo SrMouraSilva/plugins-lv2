@@ -168,16 +168,20 @@ def features_library():
         lib.mo_features_process.restype = ctypes.c_uint32
         lib.mo_features_process.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
                                             ctypes.POINTER(ctypes.c_int)]
+        lib.mo_features_rise.restype = None
+        lib.mo_features_rise.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
         _library = lib
     return _library
 
 
-def features(audio, rate=RATE):
-    """(frames, PLANES, BINS) of the audio, and the time in seconds at which each frame is complete."""
+def features(audio, rate=RATE, with_rise=False):
+    """(frames, PLANES, BINS) of the audio, and the time in seconds at which each frame is complete. `with_rise`: also how
+    much the fundamental of each note rose (dB), as (frames, NOTES)."""
     lib = features_library()
     audio = np.ascontiguousarray(audio, np.float32)
     handle = lib.mo_features_new(rate)
-    frames, times = [], []
+    frames, times, rises = [], [], []
+    rise = np.zeros(NOTES, np.float32)
     frame = np.zeros(PLANES * BINS, np.float32)
     ready = ctypes.c_int()
     position = 0
@@ -187,8 +191,12 @@ def features(audio, rate=RATE):
         if ready.value:
             frames.append(frame.reshape(PLANES, BINS).copy())
             times.append(position / rate)
+            if with_rise:
+                lib.mo_features_rise(handle, LOW_NOTE, NOTES, rise.ctypes.data)
+                rises.append(rise.copy())
     lib.mo_features_free(handle)
-    return np.stack(frames), np.array(times)
+    out = np.stack(frames), np.array(times)
+    return (*out, np.stack(rises)) if with_rise else out
 
 
 def labels(notes, times, delay_frames=0, onset_seconds=0.035):

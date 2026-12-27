@@ -177,7 +177,7 @@ class Midi(unittest.TestCase):
         self.assertLess(result["latency_ms"], LIMITS["latency_ms"])
 
 
-# measured: found 0.836, frame 0.801, latency 48 ms
+# measured: found 0.858, frame 0.801, latency 43 ms
 LIMITS = {"found": 0.80, "frame": 0.76, "latency_ms": 70.0}
 
 
