@@ -33,7 +33,8 @@ class Notes(ctypes.Structure):
 class Settings(ctypes.Structure):
     _fields_ = [("range_low", ctypes.c_float), ("range_high", ctypes.c_float), ("lowest_only", ctypes.c_bool),
                 ("vintage", ctypes.c_bool), ("down2", ctypes.c_float), ("down1", ctypes.c_float),
-                ("up1", ctypes.c_float), ("notes", ctypes.POINTER(Notes)), ("harmonics", ctypes.c_float), ("heavy", ctypes.c_bool)]
+                ("up1", ctypes.c_float), ("notes", ctypes.POINTER(Notes)), ("harmonics", ctypes.c_float), ("heavy", ctypes.c_bool),
+                ("divider", ctypes.c_int), ("heard", ctypes.c_int)]
 
 
 _library = None
@@ -46,7 +47,7 @@ def library():
         # built aside and renamed: several test processes may be doing this at once
         target = BUILD / f"octaver-dsp-{os.getpid()}.so"
         subprocess.run(["cc", "-O3", "-ffast-math", "-std=gnu99", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
-                        str(SOURCES / "octaver-dsp.c"), str(SOURCES / "note-filter.c"), "-o", str(target), "-lm"], check=True)
+                        str(SOURCES / "octaver-dsp.c"), str(SOURCES / "divider.c"), str(SOURCES / "note-filter.c"), "-o", str(target), "-lm"], check=True)
         lib = ctypes.CDLL(str(target))
         target.unlink()
         lib.octaver_default_tuning.restype = Tuning

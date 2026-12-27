@@ -100,7 +100,7 @@ plug:group_midi
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 23 ;
+    lv2:microVersion 25 ;
 
     rdfs:comment """
 Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. For one note at a time there is a quicker detector, and your own sound can cover for the synth until its note comes. It works best first in the chain, with a clean signal.
@@ -604,12 +604,13 @@ Range Octaver MIDI separates the notes of a range from the rest of a guitar or b
         lv2:index 32 ;
         lv2:symbol "mode" ;
         lv2:name "Mode" ;
-        rdfs:comment "What you play, so the right detector listens. Chords: several notes at once, heard by the neural network. Single: one note at a time, a bass line or a solo; the note is found from the period of the sound, sooner, down to the B string of a five-string bass and with less processing, but it cannot tell chords. It is used by MIDI Out and by Note detection. Assign it to a footswitch." ;
+        rdfs:comment "What you play, so the right detector listens. Chords: several notes at once, heard by the neural network. Single: one note at a time, a bass line or a solo; the note is found from the period of the sound, sooner, down to the B string of a five-string bass and with less processing, but it cannot tell chords. Quick: as Single, and the octaves down start some 10 to 20 ms sooner: the start of each note is made by dividing the frequency of what you play, as the old octave pedals did, and the filters take over after some 30 ms. Vintage: as Quick, but the whole note is made that way, with the rougher sound of those pedals. The octave up, Range Out and MIDI are the same in Single, Quick and Vintage. Assign it to a footswitch to step through them." ;
         lv2:default 0 ;
         lv2:minimum 0 ;
-        lv2:maximum 1 ;
+        lv2:maximum 3 ;
         lv2:portProperty lv2:integer , lv2:enumeration ;
-        lv2:scalePoint [ rdfs:label "Chords" ; rdf:value 0 ] , [ rdfs:label "Single" ; rdf:value 1 ] ;
+        lv2:scalePoint [ rdfs:label "Chords" ; rdf:value 0 ] , [ rdfs:label "Single" ; rdf:value 1 ] ,
+            [ rdfs:label "Quick" ; rdf:value 2 ] , [ rdfs:label "Vintage" ; rdf:value 3 ] ;
         pg:group plug:group_range
     ] ,
     [

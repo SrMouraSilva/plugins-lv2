@@ -16,6 +16,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "divider.h"
+
 // Enough for every tuning that is tried; the default uses about 100 bands
 #define OCTAVER_MAX_BANDS 160
 
@@ -65,6 +67,10 @@ typedef struct {
     // The range at its own pitch, separated by a filter in each band (note-filter.h) instead of hearing or muting whole
     // bands: closer to the notes as played, for about half as much processing again
     bool heavy;
+    // The octaves down of one note at a time, sooner than the bank gives them (divider.h), and the MIDI note that is heard, 0 for
+    // none. DIVIDER_OFF: neither is looked at
+    DividerUse divider;
+    int heard;
 } OctaverSettings;
 
 typedef struct Octaver Octaver;

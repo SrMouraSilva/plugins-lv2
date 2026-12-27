@@ -238,6 +238,62 @@ class SingleNote(unittest.TestCase):
             for k in (1, 2, 3):
                 self.assertGreater(measure.db(power(separated, k * f) / power(signal, k * f)), -6, f"partial {k}")
 
+    def test_quick_and_vintage_start_the_octaves_sooner(self):
+        """The octaves down of a picked note, against Single: sooner, at the right pitch, in Quick the same once it lasts."""
+        def level(x, note):
+            pitch = float(measure.hz(note))
+            return np.sqrt(np.maximum(np.convolve(x.astype(float) ** 2, np.ones(480) / 480, mode="same"), 0)), pitch
+
+        for note in (28, 35, 40, 45, 52):
+            signal = pluck(note, seconds=0.9, length=2.0)
+            for voice, share in (("down1_level", 2), ("down2_level", 4)):
+                levels = {**{v: -60 for v in ("down1_level", "down2_level", "up1_level")}, voice: 0}
+                outs = [Plugin(mode=mode, range_low=28, range_high=52, **levels).run(signal)[1] for mode in (1, 2, 3)]
+                reached = []
+                for out in outs:
+                    shape, pitch = level(out, note)
+                    reached.append(np.argmax(shape > 0.5 * np.median(shape[int(0.4 * RATE): int(0.8 * RATE)])) / RATE * 1000)
+                    late = out[int(0.4 * RATE): int(0.8 * RATE)]
+                    with self.subTest(note=note, voice=voice, mode=len(reached)):
+                        self.assertGreater(measure.db(power(late, pitch / share) / power(signal[int(0.4 * RATE): int(0.8 * RATE)], pitch)), -6)
+                with self.subTest(note=note, voice=voice):
+                    self.assertLess(max(reached[1:]), reached[0] - 4, reached)
+                    # once the filters have taken over, the octave is theirs, one way round or the other
+                    a, b = (o[int(0.45 * RATE): int(0.8 * RATE)] for o in outs[:2])
+                    self.assertLess(min(np.abs(a - b).max(), np.abs(a + b).max()), 1e-4 + 1e-3 * np.abs(a).max())
+
+    def test_quick_and_vintage_leave_the_other_notes_out(self):
+        """No more of them than in Single, once the detector knows (a harmonic of a note under the range may be in it)."""
+        level = lambda x: np.sqrt(np.mean(x[int(0.35 * RATE): int(0.9 * RATE)] ** 2))
+        for note in (33, 60, 67):       # under the range, and over it
+            signal = pluck(note, seconds=0.8, length=2.0)
+            single, *others = [level(Plugin(mode=mode, range_low=40, range_high=52).run(signal)[1]) for mode in (1, 2, 3)]
+            for mode, left in zip((2, 3), others):
+                self.assertLess(left, 1.05 * single + 0.005 * level(signal), (mode, note))
+
+    def test_quick_and_vintage_listen_without_detection(self):
+        signal = pluck(60, seconds=0.8, length=2.0)
+        out = Plugin(mode=3, detection=0, midi_notes=0, range_low=40, range_high=52).run(signal)[1]
+        self.assertLess(np.abs(out[int(0.35 * RATE):]).max(), 0.02 * np.abs(signal).max())
+
+    def test_the_other_outputs_do_not_depend_on_quick(self):
+        """The octave up, Range Out, Out and MIDI of Single, Quick and Vintage are the same."""
+        signal = pluck(45) + pluck(50, at=0.7)
+        plugins = [Plugin(mode=mode, down1_level=-60, up1_level=0, range_low=40, range_high=52) for mode in (1, 2, 3)]
+        outs = [plugin.run(signal) for plugin in plugins]
+        for plugin, out in zip(plugins[1:], outs[1:]):
+            self.assertEqual(plugin.midi, plugins[0].midi)
+            for a, b in zip(outs[0], out):
+                self.assertLess(np.abs(a - b).max(), 1e-6)
+
+    def test_changing_between_the_ways_does_not_click(self):
+        signal = pluck(45, seconds=1.6, length=2.5)
+        plugin = Plugin(range_low=40, range_high=52, mode=1)
+        way = lambda p, start: p.set(mode=1 + start // 9600 % 3)
+        out = plugin.run(signal, each_block=way)[1]
+        steady = max(np.abs(np.diff(Plugin(range_low=40, range_high=52, mode=m).run(signal)[1])).max() for m in (1, 2, 3))
+        self.assertLess(np.abs(np.diff(out)).max(), 1.5 * steady)
+
     def test_the_direct_sound_covers_for_the_synth(self):
         """All of it until the note goes out, almost nothing after, and all of the next pick at once."""
         signal = pluck(45, seconds=0.5, length=1.6) + pluck(50, seconds=0.5, at=0.75, length=1.6)
@@ -400,9 +456,9 @@ class Sound(unittest.TestCase):
                         self.assertLessEqual(first_note(rate, signal, 0, block, single) - soonest, block + 16)
 
     def test_in_place_any_block_any_rate(self):
-        for rate, heavy in ((44100, 0), (48000, 0), (96000, 0), (44100, 1), (48000, 1), (96000, 1)):
+        for rate, heavy, mode in ((44100, 0, 0), (48000, 0, 2), (96000, 0, 3), (44100, 1, 1), (48000, 1, 1), (96000, 1, 2), (44100, 0, 3)):
             signal = pluck(45)
-            more = dict(heavy=heavy, mode=heavy, direct_sound=heavy)
+            more = dict(heavy=heavy, mode=mode, direct_sound=heavy, down2_level=0)
             reference = Plugin(rate, worker=None, **more).run(signal, block=64)
             same = Plugin(rate, worker=None, **more).run(signal, block=64, in_place=True)
             for a, b in zip(reference, same):
@@ -412,12 +468,12 @@ class Sound(unittest.TestCase):
                     self.assertTrue(np.isfinite(a).all())
 
     def test_bad_input(self):
-        for heavy, single in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        for heavy, single in ((0, 0), (1, 0), (0, 1), (1, 1), (0, 2), (1, 3)):
             with self.subTest(heavy=heavy, single=single):
                 signal = pluck(45)
                 signal[5000:5100] = np.nan
                 signal[9000] = np.inf
-                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy, mode=single, direct_sound=2 * single)
+                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy, mode=single, direct_sound=2 * (single > 0))
                 outputs = plugin.run(signal)
                 self.assertTrue(all(np.isfinite(o[12000:]).all() for o in outputs[1:]))
                 _, octaves, separated = plugin.run(pluck(45))
@@ -426,7 +482,7 @@ class Sound(unittest.TestCase):
                 self.assertIn(45, {n for _, n in started(plugin)})
 
     def test_silence(self):
-        for heavy, single in ((0, 0), (1, 0), (0, 1)):
+        for heavy, single in ((0, 0), (1, 0), (0, 1), (0, 2), (0, 3)):
             with self.subTest(heavy=heavy, single=single):
                 plugin = Plugin(midi_notes=2, heavy=heavy, mode=single)
                 outputs = plugin.run(np.zeros(3 * RATE))

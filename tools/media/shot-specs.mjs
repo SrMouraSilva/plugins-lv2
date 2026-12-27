@@ -100,6 +100,10 @@ export const shots = {
       setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'mode', value: 1 })`], highlight: ['.rom-chip[data-symbol="mode"]'],
       finger: '.rom-chip[data-symbol="mode"]',
     }),
+    icon('step-quick.webp', '.range-octaver-midi', {
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'mode', value: 2 })`], highlight: ['.rom-chip[data-symbol="mode"]'],
+      finger: '.rom-chip[data-symbol="mode"]', fingerAt: [.88, .5],
+    }),
     icon('step-fade.webp', '.range-octaver-midi', {
       setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'direct_sound', value: 2 })`], highlight: ['.rom-chip[data-symbol="direct_sound"]'],
       finger: '.rom-chip[data-symbol="direct_sound"]',

@@ -114,7 +114,12 @@ struct Octaver {
     int candidate_blocks;
     int missing_blocks;
 
-    // Frequency divider
+    // For one note at a time (divider.h)
+    Divider quick;
+    DividerUse quick_use;                // as it is computed: until it has faded out after it is left
+    float quick_mix;                     // 0: the bank is heard, 1: it
+
+    // Frequency divider of `vintage`
     float divider_envelope;
     bool divider_armed;
     float divider1;
@@ -329,6 +334,9 @@ void octaver_reset(Octaver *self)
     self->previous_output = 0.0f;
     self->vintage_mix = 0.0f;
     self->first = self->last = 0;
+    self->quick_use = DIVIDER_OFF;
+    self->quick_mix = 0.0f;
+    divider_reset(&self->quick);
 }
 
 Octaver *octaver_new(double sample_rate, const OctaverTuning *tuning)
@@ -365,6 +373,7 @@ Octaver *octaver_new(double sample_rate, const OctaverTuning *tuning)
     self->release_coefficient = coefficient(self->tuning.gain_release_ms, control_rate);
     self->divider_coefficient = coefficient(0.25f, self->bank_rate);
     self->mix_coefficient = coefficient(5.0f, self->bank_rate);
+    divider_init(&self->quick, self->bank_rate);
 
     octaver_reset(self);
     return self;
@@ -889,6 +898,14 @@ static float bank_run(Octaver *self, const OctaverSettings *settings, float x, f
         down2 += self->vintage_mix * (self->divider_smooth2 - down2);
     }
 
+    if (self->quick_use != DIVIDER_OFF) {
+        float quick1 = down1, quick2 = down2;
+        divider_run(&self->quick, self->quick_use, x, &quick1, &quick2);
+        self->quick_mix += self->mix_coefficient * ((settings->divider != DIVIDER_OFF ? 1.0f : 0.0f) - self->quick_mix);
+        down1 += self->quick_mix * (quick1 - down1);
+        down2 += self->quick_mix * (quick2 - down2);
+    }
+
     self->voice[0] += voice_step[0];
     self->voice[1] += voice_step[1];
     self->voice[2] += voice_step[2];
@@ -949,6 +966,15 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
             self->rest_interpolator[i].s1 = self->rest_interpolator[i].s2 = 0.0f;
     self->with_rest = rest != NULL && self->with_range;
     choose_way(self, settings->heavy);
+    if (settings->divider != DIVIDER_OFF) {
+        if (self->quick_use == DIVIDER_OFF)
+            divider_reset(&self->quick);             // what it remembers is of another time
+        self->quick_use = settings->divider;
+        divider_set(&self->quick, settings->range_low, settings->range_high, settings->heard);
+    } else if (self->quick_use != DIVIDER_OFF && self->quick_mix < 0.0005f) {
+        self->quick_use = DIVIDER_OFF;
+        self->quick_mix = 0.0f;
+    }
     if (self->last == 0)
         choose_bands(self, settings);
 

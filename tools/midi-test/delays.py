@@ -26,7 +26,7 @@ def half(audio):
 
 def main():
     time = np.arange(RATE) / RATE
-    print("| note | Range Out | Range Out, heavy | -2 oct | -1 oct | +1 oct |\n|---|---|---|---|---|---|")
+    print("| note | Range Out | Range Out, heavy | -2 oct | -1 oct | +1 oct | -1 oct, Quick | -2 oct, Quick | -1 oct, Vintage |\n|---|---|---|---|---|---|---|---|---|")
     for note in NOTES:
         rise = np.clip((time - 0.1) / 0.01, 0, 1)
         audio = (0.1 * np.sin(2 * np.pi * 440 * 2 ** ((note - 69) / 12) * time) * (0.5 - 0.5 * np.cos(np.pi * rise))).astype(np.float32)
@@ -36,6 +36,9 @@ def main():
         for voice in ("down2_level", "down1_level", "up1_level"):
             levels = {name: -60 for name in ("down2_level", "down1_level", "up1_level")}
             row.append(Plugin(worker=4, range_low=23, range_high=88, **{**levels, voice: 0}).run(audio)[1])
+        for mode, voice in ((2, "down1_level"), (2, "down2_level"), (3, "down1_level")):
+            levels = {name: -60 for name in ("down2_level", "down1_level", "up1_level")}
+            row.append(Plugin(worker=4, range_low=23, range_high=88, mode=mode, **{**levels, voice: 0}).run(audio)[1])
         print(f"| {note} | " + " | ".join(f"{(half(out) - half(audio)) * 1000:.0f}" for out in row) + " |", flush=True)
 
 

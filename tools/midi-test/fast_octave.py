@@ -86,8 +86,12 @@ def fast(audio, low, high, **changes):
     return out, np.nonzero(flips)[0]
 
 
-def plugin(audio, low, high):
-    return Plugin(worker=1, range_low=low, range_high=high, mode=1, split=1, direct_level=-60).run(audio)[1], None
+def plugin(audio, low, high, mode=1, **more):
+    return Plugin(worker=1, range_low=low, range_high=high, mode=mode, split=1, direct_level=-60, **more).run(audio)[1], None
+
+
+def built(mode):
+    return lambda audio, low, high: plugin(audio, low, high, mode)
 
 
 _heard = {}
@@ -135,12 +139,13 @@ def prototype(**changes):
     return lambda audio, low, high: fast(audio, low, high, **changes)
 
 
-SYSTEMS = {"Range Octaver MIDI, Single": plugin, "Range Octaver": bank(False), "Range Octaver, Vintage": bank(True),
+SYSTEMS = {"Range Octaver MIDI, Single": plugin, "Range Octaver MIDI, Quick": built(2), "Range Octaver MIDI, Vintage": built(3),
+           "Range Octaver": bank(False), "Range Octaver, Vintage": bank(True),
            "GxOC-2 (no range)": gxoc2, "divider, no gate": prototype(gate=NONE), "divider, open at the pick": prototype(gate=FIRST),
            "divider, open at a rise in the range": prototype(gate=FIRST, **RISE),
           
            "divider, as the note before": prototype(gate=LAST), "divider, when it is sure": prototype(gate=SURE), "divider, then the plugin": combined()}
-STARTS = ("Range Octaver MIDI, Single", "divider, open at a rise in the range", "divider, then the plugin")
+STARTS = ("Range Octaver MIDI, Single", "Range Octaver MIDI, Quick", "Range Octaver MIDI, Vintage", "divider, open at a rise in the range", "divider, then the plugin")
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Lines put together
@@ -275,7 +280,7 @@ def fitted(x, f, count):
     return np.hypot(found[::2], found[1::2]), 1 - left / max(np.sum((x * window[:, 0]) ** 2), 1e-12)
 
 
-LATE = {"Range Octaver MIDI, Single": 15, "Range Octaver": 15, "Range Octaver, Vintage": 14, "divider, then the plugin": 15}
+LATE = {"Range Octaver MIDI, Single": 15, "Range Octaver MIDI, Quick": 15, "Range Octaver MIDI, Vintage": 5, "Range Octaver": 15, "Range Octaver, Vintage": 14, "divider, then the plugin": 15}
 
 
 def judge_real(job):

@@ -74,7 +74,8 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 </figure>
 
 Each of the six keys has the words of its options: the brighter one is what it does now, and a tap anywhere on the key goes to the next.
-**Direct** has three, so it writes only the one in use, with a dot for each, and changes colour: violet on **Full**, amber on **No range**, blue on **Fades**.
+**Mode** and **Direct** have more than two, so they write only the one in use, with a dot for each, and change colour. **Mode**: amber on **Chords**, violet
+on **Single**, green on **Quick**, coral on **Vintage**. **Direct**: violet on **Full**, amber on **No range**, blue on **Fades**.
 
 | Item | What it does |
 |---|---|
@@ -100,7 +101,7 @@ Each of the six keys has the words of its options: the brighter one is what it d
 | <span class="num">20</span>**MIDI Out** | The notes as MIDI. |
 | <span class="num">21</span>**Keys / Neck** | What the map looks like. It changes nothing in the sound and is saved with the pedalboard. |
 | <span class="num">22</span>**Filter** (Heavy mode) | **Heavy** makes `Range Out` closer to the notes as you play them, for more of the device. Needs Detect on. |
-| <span class="num">23</span>**Mode** | **Chords**, or **Single** for one note at a time: found sooner, and down to the B string of a bass. |
+| <span class="num">23</span>**Mode** | **Chords**, or one note at a time: **Single** finds it sooner, and down to the B string of a bass; **Quick** also starts the octaves down sooner; **Vintage** makes them as the old octave pedals did. |
 | <span class="num">24</span>**Direct** (Direct sound) | What your own sound does on `Out`: **Full**, all of it; **No range**, without the notes of the range; **Fades**, gone when the MIDI note goes out, which leaves the synth alone. |
 | <span class="num">25</span>**Delay** | About how late each output is with these settings, from its soonest note to its latest. The name and the light of a jack are amber while something leaves by it. It only shows. |
 
@@ -152,9 +153,10 @@ last for the lowest. A wide range is not faster, it only has fast notes too. The
 | Red | 30 ms or more | You feel it: use a soft sound on the synth, or **Direct** on **Fades** |
 
 * Your direct sound on `Out` is not delayed, or 7 ms with **Direct** on **No range**. The octaves in it are as late as on `Octave Out`.
+* The octaves down are soonest with **Mode** on **Quick** or **Vintage**. The octave up is as late as before.
 * On `Range Out` the numbers are for the fundamental; the harmonics of `Range Out` join it when the note is
   recognised, a little after the time shown for `MIDI`.
-* `MIDI Out` depends most on **Mode**: **Single** is sooner than **Chords**. Notes in a chord take longer than the numbers say.
+* `MIDI Out` depends most on **Mode**: **Single**, **Quick** and **Vintage** are sooner than **Chords**. Notes in a chord take longer than the numbers say.
 
 These are **estimates**: of a typical pick of each note, measured on a computer with blocks of 128 samples. The
 buffers of your device and the attack of the synth come on top.
@@ -193,7 +195,7 @@ the device.
 **How well it separates, and how fast it hears,** is measured: see
 [the measurements](https://github.com/SrMouraSilva/plugins-lv2/blob/main/tools/midi-test/README.md).
 
-### Chords or Single
+### One note at a time
 
 For a bass line or a solo, set **Mode** to **Single**. The note is found from the period of the sound instead of by the neural network:
 
@@ -206,6 +208,27 @@ For a bass line or a solo, set **Mode** to **Single**. The note is found from th
 It hears one note only. In a chord it is lost: go back to **Chords** for that. Let go of a note before the next one, as strings that
 ring together confuse it too. On guitar solos it sends a few more wrong notes than the network (11 against 6 in 100 on our test
 recordings); on bass lines it makes fewer mistakes.
+
+### Quick and Vintage
+
+Both hear one note at a time as **Single** does, and change the octaves **down** (−1 oct and −2 oct), so they answer your picking sooner:
+
+| Mode | How the octaves down are made | When to use it |
+|---|---|---|
+| **Single** | By the filters, as in Chords | The cleanest start of the note |
+| **Quick** | The start of each note by dividing the frequency of what you play; after some 30 milliseconds the filters take over | Fast lines: the octave is under your fingers, and the note that lasts sounds as in Single |
+| **Vintage** | The whole note by dividing the frequency | The rougher, synth-like octave of the old pedals |
+
+![The Mode key on the pedal, on Quick](images/step-quick.webp)
+
+On notes picked after a silence, the octave takes about 5 milliseconds on a guitar instead of 17 to 24, and about 12 on a bass
+instead of 22 to 30 (measured on a computer).
+
+* The **pick** is rougher than in Single, most of all on the low notes of a bass: the frequency is not yet steady there.
+* The gain is for notes that are **picked**. In Quick, a slide or a hammer-on, which brings no new attack, is as late as in Single.
+* A little more of the notes outside the range gets in, as they are heard until the detector knows them.
+* They need **no Detect**: they listen for the note by themselves.
+* The octave **up**, `Range Out` and MIDI are the same in the three.
 
 ## 6. MIDI
 
@@ -260,7 +283,7 @@ Assign the controls to your device with the buttons of the settings page:
 | Choose what goes out as MIDI | **MIDI notes**, to a footswitch |
 | Switch between chords and a single bass note | **Take**, to a footswitch |
 | Compare the two ways of separating the range | **Heavy mode**, to a footswitch |
-| Go from chords to a solo or a bass line | **Mode**, to a footswitch |
+| Go from chords to a solo or a bass line | **Mode**, to a footswitch: it goes through Chords, Single, Quick and Vintage |
 | Go from your sound to the synth and back | **Direct sound**, to a footswitch: it goes through Full, No range and Fades |
 | Move the split between bass and melody | **Range: highest note**, to a knob |
 | Bring the octave in and out | **-1 octave level**, to a knob or an expression pedal |
@@ -376,6 +399,10 @@ detector misses is not muted. Narrow the range, lower **Harm.**, or mute what yo
 Lower **Sensitivity**, play cleaner (before any drive), and use **Range** instead of **All**. If you play chords, check that
 **Mode** is on **Chords**.
 
+### The octave feels late.
+
+If you play one note at a time, set **Mode** to **Quick**. If you play chords, a higher range is sooner than a low one.
+
 ### Does it add latency?
 
 None to your direct sound on `Out`. `Range Out` and the octaves follow by about 5 to 25 milliseconds. MIDI notes follow by some
@@ -390,13 +417,13 @@ MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: tur
 
 | Item | Value |
 |---|---|
-| Version | v1.0.23 |
+| Version | v1.0.25 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |
-| Range | B0 to E6 (MIDI 23 to 88); the detector hears E1 to E6, and B0 to E6 with Mode on Single |
-| Audio delay | about 5 to 25 ms on Range Out and the octaves; none on the direct sound |
-| MIDI delay | about 42 ms after the pick on a single note (9 in 10 within 58 ms, measured on a computer); more in chords. With Mode on Single: 29 ms (46 ms) |
+| Range | B0 to E6 (MIDI 23 to 88); the detector hears E1 to E6, and B0 to E6 with Mode on Single, Quick or Vintage |
+| Audio delay | about 5 to 25 ms on Range Out and the octaves; about 5 to 15 ms on the octaves down with Mode on Quick or Vintage; none on the direct sound |
+| MIDI delay | about 42 ms after the pick on a single note (9 in 10 within 58 ms, measured on a computer); more in chords. With Mode on Single, Quick or Vintage: 29 ms (46 ms) |
 | Modes of Range Out | Normal, Heavy |
 | Polyphony | 8 notes |
 | Devices | MOD Dwarf, MOD Duo X |

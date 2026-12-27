@@ -87,7 +87,8 @@ typedef enum {
 typedef enum { MIDI_OFF, MIDI_RANGE, MIDI_ALL } MidiNotes;
 // The scale points of `take`, `mode` and `direct_sound`
 typedef enum { TAKE_ALL, TAKE_LOWEST } Take;
-typedef enum { MODE_CHORDS, MODE_SINGLE } Mode;
+// (from Single on, one note at a time: Quick and Vintage make its octaves down sooner)
+typedef enum { MODE_CHORDS, MODE_SINGLE, MODE_QUICK, MODE_VINTAGE } Mode;
 typedef enum { DIRECT_FULL, DIRECT_NO_RANGE, DIRECT_FADES } DirectSound;
 
 // The two threads share the ring (see below) and these two words
@@ -523,6 +524,15 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
 
 // -------------------------------------------------------------------------------------------------------------------
 
+// The note of the detector for one note at a time, as soon as it has an idea of it. 0: none
+static int heard_note(const RangeOctaverMidi *self)
+{
+    for (int note = 1; note < 128; note++)
+        if (self->notes.likely[note])
+            return note;
+    return 0;
+}
+
 static void run(LV2_Handle instance, uint32_t samples)
 {
     RangeOctaverMidi *self = instance;
@@ -546,8 +556,9 @@ static void run(LV2_Handle instance, uint32_t samples)
     self->fixed_velocity = whole(self, PORT_MIDI_VELOCITY, 0.0f, 127.0f);
 
     // The detector runs while something uses it
-    const bool detecting = smart || self->midi_notes != MIDI_OFF;
-    const bool single = whole(self, PORT_MODE, MODE_CHORDS, MODE_SINGLE) == MODE_SINGLE;
+    const Mode mode = (Mode)whole(self, PORT_MODE, MODE_CHORDS, MODE_VINTAGE);
+    const bool single = mode != MODE_CHORDS;
+    const bool detecting = smart || self->midi_notes != MIDI_OFF || mode >= MODE_QUICK;
     if (detecting != self->detecting || single != self->single) {
         self->detecting = detecting;
         self->single = single;
@@ -572,6 +583,8 @@ static void run(LV2_Handle instance, uint32_t samples)
         .notes = smart ? &self->notes : NULL,
         .harmonics = value(self, PORT_HARMONICS, 0.0f, 100.0f) / 100.0f,
         .heavy = value(self, PORT_HEAVY, 0.0f, 1.0f) > 0.5f,
+        .divider = mode == MODE_QUICK ? DIVIDER_START : mode == MODE_VINTAGE ? DIVIDER_WHOLE : DIVIDER_OFF,
+        .heard = mode >= MODE_QUICK ? heard_note(self) : 0,
     };
     const float tone = value(self, PORT_TONE, 100.0f, 4000.0f);
     if (tone != self->tone_hz)
@@ -639,7 +652,7 @@ static void run(LV2_Handle instance, uint32_t samples)
     view->high = high;
     view->playing = lowest;
     view->lowest_only = settings.lowest_only;
-    view->vintage = false;
+    view->vintage = mode == MODE_VINTAGE;
     view->split = value(self, PORT_SPLIT, 0.0f, 1.0f) > 0.5f;
     view->direct = value(self, PORT_DIRECT, SILENT_DB, 12.0f);
     view->down2 = value(self, PORT_DOWN2, SILENT_DB, 12.0f);

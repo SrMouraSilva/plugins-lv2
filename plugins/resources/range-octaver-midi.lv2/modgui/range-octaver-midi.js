@@ -27,14 +27,17 @@ function (event, funcs) {
   const SWITCHES = ['take', 'detection', 'split', 'heavy', 'mode', 'direct_sound'];
   // The keys: what they are called and, for each value of the port from 0 up, its word and its pictogram (24 x 18, drawn with
   // lines). A tap goes to the next value. The cap is dark at the value `dark` and lit at the others. `needs`: the class of an
-  // option that does nothing without the detector, or without MIDI
+  // option that does nothing without the detector, or without MIDI. `dots`, for more than two states: only the one in use is
+  // written, over a dot for each, and each has its colour (`tone`)
   const TOGGLES = {
     detection: { name: 'Detect', dark: 0, options: [
       { word: 'Off', icon: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>' },
       { word: 'On', icon: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' }] },
-    mode: { name: 'Mode', dark: 1, options: [
+    mode: { name: 'Mode', dark: 1, dots: true, options: [
       { word: 'Chords', icon: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>' },
-      { word: 'Single', icon: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' }] },
+      { word: 'Single', icon: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' },
+      { word: 'Quick', tone: 'quick', icon: '<path d="M18 14V1"/><ellipse class="solid" cx="15" cy="14.4" rx="3.6" ry="2.7"/><path d="M2 5h9M4 9.500h7M2 14h5"/>' },
+      { word: 'Vintage', tone: 'vintage', icon: '<path d="M2 9V3h5v12h5V3h5v12h5V9"/>' }] },
     take: { name: 'Take', dark: 1, options: [
       { word: 'All', icon: '<path d="M5 4h14M5 9h14M5 14h14"/>' },
       { word: 'Lowest', icon: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>' }] },
@@ -44,7 +47,6 @@ function (event, funcs) {
     split: { name: 'Octaves', dark: 0, options: [
       { word: 'Out + Oct', icon: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>' },
       { word: 'Oct only', icon: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' }] },
-    // three states, each with its colour (`tone`): only the one in use is written, over a dot for each
     direct_sound: { name: 'Direct', dark: 0, dots: true, options: [
       { word: 'Full', tone: 'full', icon: '<path d="M4 5.5v7"/><path d="M8 2v14"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
       { word: 'No range', tone: 'range', needs: 'needs-notes', icon: '<path d="M4 9h.01M8 9h.01"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
@@ -56,6 +58,8 @@ function (event, funcs) {
     range: [[23, 21], [28, 19], [40, 14], [52, 13], [59, 10], [64, 9], [71, 6], [76, 5], [88, 4]],
     rangeHeavy: [[23, 21], [28, 15], [40, 11], [59, 11], [64, 10], [71, 8], [88, 6]],
     octave: [[23, 17], [40, 15], [52, 14], [59, 10], [64, 9], [71, 6], [88, 4]],
+    // the octaves down of Quick and Vintage: of picked notes, not of pure tones (fast_octave.py), and a guess under E1
+    octaveQuick: [[23, 14], [28, 12], [40, 6], [52, 5], [60, 4], [88, 4]],
     midi: [[39, 109], [40, 49], [47, 49], [54, 44], [66, 41], [80, 39]],
     midiSingle: [[39, 59], [40, 38], [47, 38], [54, 31], [66, 26], [80, 21]],
   };
@@ -175,12 +179,18 @@ function (event, funcs) {
   const delays = (values, low, high, bypassed) => {
     const heard = (symbol) => values[symbol] > SILENT_DB + 0.05;
     const heavy = values.heavy >= 0.5 && values.detection >= 0.5;
-    const octaves = ['down1_level', 'down2_level', 'up1_level'].some(heard);
+    const down = heard('down1_level') || heard('down2_level');
+    const octaves = down || heard('up1_level') ? delayOver(DELAYS.octave, low, high) : null;
+    if (down && values.mode >= 1.5) {
+      const quick = delayOver(DELAYS.octaveQuick, low, high);
+      octaves[0] = Math.min(octaves[0], quick[0]);
+      if (!heard('up1_level')) octaves[1] = quick[1];
+    }
     const notes = values.midi_notes >= 1.5 ? [FIRST_NOTE, LAST_NOTE] : [low, high];
     if (bypassed) return { out: [0, 0], octave: null, range: null, midi: null };
     return {
-      out: heard('direct_level') ? (values.direct_sound === 1 && values.detection >= 0.5 ? [REST_MS, REST_MS] : [0, 0]) : octaves && values.split < 0.5 ? delayOver(DELAYS.octave, low, high) : null,
-      octave: octaves ? delayOver(DELAYS.octave, low, high) : null,
+      out: heard('direct_level') ? (values.direct_sound === 1 && values.detection >= 0.5 ? [REST_MS, REST_MS] : [0, 0]) : values.split < 0.5 ? octaves : null,
+      octave: octaves,
       range: heard('range_level') ? delayOver(heavy ? DELAYS.rangeHeavy : DELAYS.range, low, high) : null,
       midi: values.midi_notes >= 0.5 ? delayOver(values.mode >= 0.5 ? DELAYS.midiSingle : DELAYS.midi, ...notes) : null,
     };
@@ -209,7 +219,7 @@ function (event, funcs) {
       root.classList.toggle('is-bypassed', state.bypass);
       root.classList.toggle('is-deaf', !listening);
       root.classList.toggle('is-mute', values.midi_notes < 0.5);
-      root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5);
+      root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5 && values.mode < 1.5); // (Quick and Vintage listen by themselves)
     });
     el.ends.forEach((end) => {
       setText(end.querySelector('.rom-end-note'), noteName(values[end.getAttribute('data-end')]));

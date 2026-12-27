@@ -113,6 +113,12 @@ ends, its tail needs a new pick to count again. `sensitivity` moves the threshol
 `direct_sound` on *Fades* is in `run()`: a pick is heard there from the power (6 dB over the last 40 ms), opens the direct sound
 within 1 ms, and the note-on that follows closes it (time constant 12 ms); without a note in 120 ms it closes again if another is still out.
 
+With `mode` on *Quick* or *Vintage*, `single.c` listens too, and the octaves down come from `octaver/divider.c`: a low-pass two semitones under the
+top of the range and a frequency divider, with no filter bank before it. A rise of 9 dB inside the range opens it at once; the detector closes it when
+the note is not of the range. In *Quick* it plays until the octave of the bank has half of its level (some 30 ms), and they cross in 10 ms, the bank
+turned the way round that adds up. Both need the detector, so it runs even with `detection` off. How it was found and what it
+gives: RESEARCH.md, 4.11; `fast_octave.py` measures the built plugin beside the prototype.
+
 ### 2.5 `Out` without the range
 
 `direct_sound` on *No range*: the bands of the Heavy filters add up to the input again 6.7 ms late (6 ms of the weights and the low-pass

@@ -80,13 +80,13 @@
    "id": "single",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"mode\"]",
-   "title": "Mode: Chords or Single",
+   "title": "Mode: Chords, Single, Quick or Vintage",
    "kicker": "On the pedalboard",
-   "text": "**Chords** hears several notes at once. **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. See the delay beside the MIDI jack change.",
+   "text": "**Chords** hears several notes at once. **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. **Quick** and **Vintage** also start the octaves down sooner; Vintage has the sound of the old octave pedals. See the delays beside the jacks change.",
    "links": [
     {
-     "label": "Chords or Single",
-     "href": "#chords-or-single"
+     "label": "One note at a time",
+     "href": "#one-note-at-a-time"
     }
    ]
   },
@@ -267,7 +267,7 @@
    "view": "settings",
    "select": ".roms-pill",
    "title": "Keys",
-   "text": "The brighter word is what the key does now (**Direct** writes only the one in use). **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
+   "text": "The brighter word is what the key does now (**Mode** and **Direct** write only the one in use). **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
    "kicker": "Settings page",
    "links": [
     {
