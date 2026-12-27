@@ -3,7 +3,7 @@
     <div class="roms-screen">
       <div class="roms-bar">
         <div class="roms-title">
-          <span class="roms-logo" aria-hidden="true"></span>
+          <svg class="roms-logo" viewBox="0 0 38 38" aria-hidden="true"><path class="in" d="M12.5 3v26H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z"/><path d="M15 9h5v14h2v12h-7zM26.5 9H31a3 3 0 0 1 3 3v20a3 3 0 0 1-3 3h-6.5V23h2z"/></svg>
           <div class="roms-name" role="heading" aria-level="1">Range Octaver <em>MIDI</em></div>
         </div>
 
@@ -26,6 +26,15 @@
         </nav>
 
         <button type="button" class="js-close roms-close">Close</button>
+      </div>
+
+      <!-- About how late each output is with these settings: read-only, on every page -->
+      <div class="roms-delays" role="group" aria-label="Estimated delay of each output">
+        <span class="roms-delays-name" title="From the highest note of the range to the lowest">Est. delay</span>
+        <div class="roms-delay"><small>Out</small><output class="rom-delay" data-delay="out"></output></div>
+        <div class="roms-delay"><small>Octave</small><output class="rom-delay" data-delay="octave"></output></div>
+        <div class="roms-delay"><small>Range</small><output class="rom-delay" data-delay="range"></output></div>
+        <div class="roms-delay"><small>MIDI</small><output class="rom-delay" data-delay="midi"></output></div>
       </div>
 
       <!-- Never scrolls vertically. The script (layoutSettings) spreads the panels below over as many pages as the screen
@@ -74,13 +83,19 @@
               <button type="button" class="rom-view roms-segment" role="radio" aria-checked="true" data-view="0">Keys</button>
               <button type="button" class="rom-view roms-segment" role="radio" aria-checked="false" data-view="1">Neck</button>
             </div>
-            <div class="roms-pill">
-              <button type="button" class="rom-chip roms-chip" data-symbol="lowest_only" aria-pressed="false">Lowest only</button>
-              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="lowest_only" title="Assign Lowest note only to a hardware control (a footswitch)" aria-label="Assign Lowest note only to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
-            </div>
-            <div class="roms-pill">
-              <button type="button" class="rom-chip roms-chip" data-symbol="detection" aria-pressed="true">Detect notes</button>
-              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="detection" title="Assign Note detection to a hardware control (a footswitch)" aria-label="Assign Note detection to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            <div class="roms-toggles">
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip" data-symbol="detection" title="Listen for the notes, to separate them better"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="detection" title="Assign Note detection to a hardware control (a footswitch)" aria-label="Assign Note detection to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip needs-detector" data-symbol="mode" title="Chords, or one note at a time: Single finds it sooner, Quick also starts the octaves down sooner, Vintage makes them as the old pedals did"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="mode" title="Assign Mode to a hardware control (a footswitch)" aria-label="Assign Mode to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip" data-symbol="take" title="All the notes of the range, or only the lowest one playing"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="take" title="Assign Take to a hardware control (a footswitch)" aria-label="Assign Take to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
             </div>
           </div>
         </section>
@@ -107,9 +122,19 @@
               <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="harmonics" aria-label="Harmonics of the notes of the range" />
               <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="harmonics" title="Assign Harmonics to a hardware control (a knob)" aria-label="Assign Harmonics to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
             </div>
-            <div class="roms-pill roms-split">
-              <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false">Split outputs</button>
-              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            <div class="roms-toggles">
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip needs-notes" data-symbol="heavy" title="Range Out closer to the notes as you play them, for more processing"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="heavy" title="Assign Heavy mode to a hardware control (a footswitch)" aria-label="Assign Heavy mode to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip" data-symbol="split" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip" data-symbol="direct_sound" title="Your own sound on Out: all of it, without the notes of the range, or fading when the MIDI note goes out"></button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="direct_sound" title="Assign Direct sound to a hardware control (a footswitch)" aria-label="Assign Direct sound to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
             </div>
           </div>
         </section>
@@ -147,7 +172,7 @@
           <div class="roms-panel-head">
             <span class="roms-eyebrow">MIDI Out</span>
             <h2>Notes for a synth</h2>
-            <p>Notes leave some tens of milliseconds after you pick them.</p>
+            <p>A note leaves once it is recognised: see its delay above. In chords it takes longer.</p>
           </div>
           <div class="roms-controls">
             <div class="roms-field roms-sends-field">

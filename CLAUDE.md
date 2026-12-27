@@ -85,7 +85,7 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   * The other modes are `lt-dsp.c` (C99 with GCC vector extensions so that the Duo builds it), tunings in `lt_tuning`, chosen by
     measurement (`lt-dsp.md`). Built with `-ffast-math -fno-associative-math`: with reassociation the Dwarf's sound depended on the
     block size.
-  * The pedal's brand is "Steven Schulteis + SrMouraSilva" (the user's choice); MOD UI cuts `mod:brand` to 16 characters in its lists.
+  * The pedal's brand is "Steven Schulteis (ported by SrMouraSilva)" (the user's choice); MOD UI cuts `mod:brand` to 16 characters in its lists.
     Credit for the effect is the author's; say so in the manual and the Readme.
   * After any change run `python3 tools/octaver-test/test_light_terrarium.py` (build it and the reference first). Its display widget is
     `src/hmi/terrarium-poly-octave-widgets.c`. It has a custom settings page (voices, mode, saved presets): a control added to the icon
@@ -106,7 +106,10 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   note list in `OctaverSettings` is optional and **without it Range Octaver's output is bit for bit as before** (compare without `-ffast-math`
   after a change); `weights.h` is written by `tools/midi-test/export.py`, never by hand, and the thresholds of `engine.c` are the ones
   `evaluate.py tune` chose for that model. Features come from the same C code in training and in the plugin: changing `features.c` means
-  training again. basic-pitch is only measured against (no code or weights of it). After a change run
+  training again. basic-pitch is only measured against (no code or weights of it). The port `mode` (an enumeration, for more ways to listen) on Single puts `single.c` (YIN, our own code) in the network's place: its rules are
+  chosen with `tools/midi-test/single.py tune`; Quick and Vintage use it too and make the octaves down with `octaver/divider.c` (Quick: only the start of a
+  note, then the filter bank), measured with `fast_octave.py`. What was tried, read and is left is in
+  `tools/midi-test/RESEARCH.md`: read it before an experiment and add every result to it, also the failed ones. After a change run
   `python3 tools/midi-test/test_range_octaver_midi.py` and, for the notes or the model, `evaluate.py` (its README).
 
 * **Kill Switch is one standalone file** (`src/kill-switch.c`, only LV2's core header; its display widget is apart, in `src/hmi/kill-switch-widgets.c`, which only needs the headers of `src/hmi/` that every plugin shares, and draws the endings with the plugin's own `ending_gate`, handed to it).

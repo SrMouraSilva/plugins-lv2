@@ -21,7 +21,9 @@
 typedef struct {
     float on;           // a note starts when its activation reaches this...
     float off;          // ...and ends when it stays below this
-    float onset;        // an onset at least this strong starts a note already above `off`, or strikes a held one again
+    float onset;        // an onset at least this strong starts a note already above `off`
+    float again;        // an onset at least this strong strikes a sounding note again...
+    float rise;         // ...if the level of the note also rose by this (dB)
     int confirm;        // frames in a row a start needs
     int release;        // frames in a row below `off` that end a note
     int retrigger;      // frames at least between two starts of one note
@@ -42,9 +44,10 @@ typedef struct {
 
 void mo_notes_reset(MoNotes *self);
 
-// One frame: `active` and `onset` hold MO_NOTES values from 0 to 1. Writes up to MO_MAX_EVENTS events (the ends before
+// One frame: `active` and `onset` hold MO_NOTES values from 0 to 1, `rise` how much the level of each note rose (dB;
+// NULL: not known, the onset decides alone). Writes up to MO_MAX_EVENTS events (the ends before
 // the starts of the same frame matter to MIDI and come in that order) and returns how many. Real-time safe.
 int mo_notes_step(MoNotes *self, const MoNoteSettings *settings, const float *active, const float *onset,
-                  MoNoteEvent *events);
+                  const float *rise, MoNoteEvent *events);
 
 #endif

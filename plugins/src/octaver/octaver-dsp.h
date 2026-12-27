@@ -16,6 +16,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "divider.h"
+
 // Enough for every tuning that is tried; the default uses about 100 bands
 #define OCTAVER_MAX_BANDS 160
 
@@ -44,6 +46,8 @@ typedef struct {
 // chosen by their frequency alone.
 typedef struct {
     uint8_t sounding[128];   // 1 for each MIDI note that is sounding
+    uint8_t likely[128];     // the same, believed more easily, for `heavy`: there a note too many does no harm unless
+                             // it is at a harmonic of another, and those are only taken when they are in `sounding` too
 } OctaverNotes;
 
 typedef struct {
@@ -56,9 +60,17 @@ typedef struct {
     float up1;
     // With the notes known: a band of the range that carries a harmonic of a note outside it is muted (unless a note of
     // the range sounds there), and in the range at its own pitch (not in the octaves) the harmonics of the notes of the
-    // range are heard too, at this level (0 to 1). NULL: neither. The sound never waits for the notes: a band follows its frequency until they say otherwise.
+    // range are heard too, at `harmonics` (0 to 1). NULL: neither. The sound never waits for the notes: a band follows its
+    // frequency until they say otherwise.
     const OctaverNotes *notes;
     float harmonics;
+    // The range at its own pitch, separated by a filter in each band (note-filter.h) instead of hearing or muting whole
+    // bands: closer to the notes as played, for about half as much processing again
+    bool heavy;
+    // The octaves down of one note at a time, sooner than the bank gives them (divider.h), and the MIDI note that is heard, 0 for
+    // none. DIVIDER_OFF: neither is looked at
+    DividerUse divider;
+    int heard;
 } OctaverSettings;
 
 typedef struct Octaver Octaver;
@@ -68,15 +80,21 @@ OctaverTuning octaver_default_tuning(void);
 // NULL when there is no memory. `tuning` may be NULL for the defaults.
 Octaver *octaver_new(double sample_rate, const OctaverTuning *tuning);
 void octaver_free(Octaver *self);
+// Gets ready to give the range at its own pitch too (`range` of octaver_process_split). Not real-time safe: call it once,
+// after octaver_new. False when there is no memory.
+bool octaver_with_range(Octaver *self);
 void octaver_reset(Octaver *self);
 
 // Real-time safe. `out` receives only the octave voices; it may be the same buffer as `in`. Any block size.
 void octaver_process(Octaver *self, const OctaverSettings *settings, const float *in, float *out, uint32_t samples);
 
 // The same, and `range` receives what was selected as it was played, at its own pitch: the range separated from the rest.
-// `range` may be NULL; it must not be `in` or `out`.
+// `range` may be NULL; it must not be `in` or `out`. It is silent without octaver_with_range.
+// `rest` receives what is left of the input without it: the input, as late as the filters of `heavy` give the range (6.7 ms),
+// minus what they give, whichever way `range` is made. So with `heavy` the two add up to the input. It may be NULL, and costs
+// nothing then; it needs `range`, and must not be one of the others.
 void octaver_process_split(Octaver *self, const OctaverSettings *settings, const float *in, float *out, float *range,
-                           uint32_t samples);
+                           float *rest, uint32_t samples);
 
 // The MIDI note of the lowest note of the range that is playing, 0 when there is none
 int octaver_lowest_note(const Octaver *self);

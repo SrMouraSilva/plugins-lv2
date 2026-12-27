@@ -124,12 +124,16 @@ A **polyphonic octaver that only octaves the notes you choose**, inspired by the
 Range Octaver that **separates the notes of a range** and **sends them as MIDI**. It listens for which notes are playing with a small neural network, after the ideas of Spotify's [basic-pitch](https://github.com/spotify/basic-pitch) (no code or weights of it), causal and made to run on a MOD unit. The sound never waits for it.
 
 * **Range Out**: the notes of the range alone, as played, with their harmonics, about 5 to 14 ms later
-* **MIDI Out**: the notes of the range or all of them, some 45 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
-* The **octaves** of the range (−2, −1, +1) on Octave Out, **Lowest note only**, **Split outputs**, as in Range Octaver
+* **Normal** and **Heavy** modes: Heavy separates the range with a filter in each band, closer to the notes as played, for about half as much audio processing again
+* **MIDI Out**: the notes of the range or all of them, some 42 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
+* **Mode**: *Chords*, or one note at a time with *Single*, *Quick* and *Vintage*. For a bass line or a solo, a detector of our own (YIN) in place of the network: 29 ms, down to the B string of a bass, a small part of the CPU. *Quick* starts the octaves down some 10 to 20 ms sooner, by dividing the frequency until the filters arrive; *Vintage* makes the whole note that way, like the old octave pedals
+* **Direct sound**: *Full*; *No range*, `Out` without the notes of the range (or without the lowest one), 7 ms late; or *Fades*, to cover for the synth until its MIDI note goes out
+* The **octaves** of the range (−2, −1, +1) on Octave Out, **Take** (all the notes or the lowest), **Split outputs**, as in Range Octaver
+* The pedal shows **about how late each output is** with the options selected
 * The detector runs in the LV2 worker, away from the audio thread
 * **Settings page** with every control; 6 factory presets; the display widgets of Range Octaver
 * **Compared with basic-pitch**, on real recordings: [tools/midi-test](./tools/midi-test/README.md) (design, training, measurements, cost and limits). The detector was trained on guitar only ([GuitarSet](https://zenodo.org/records/3371780)), and it makes mistakes
-* Builds for the MOD Dwarf without warnings and passes its tests on those binaries; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
+* Built and tested for the MOD Dwarf before Heavy, Single, Quick, Vintage and No range were added, not since; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
 * [User manual](./plugins/resources/range-octaver-midi.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/range-octaver-midi.lv2/modgui/manual.html)
 
 <img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-demo.webp" alt="Range Octaver MIDI on a pedalboard">
@@ -146,6 +150,7 @@ Polyphonic octaves for MOD units: the effect of [terrarium-poly-octave](https://
 * **Mode**: *Original* (the author's code, unchanged), *Optimized* (the default: sounds the same, rewritten in C), *Fast* (the octave down answers in about 14 ms instead of 22) and *Fastest* (about 11 ms; close notes blur a little more)
 * On a **MOD Dwarf**, with all voices up, one core spends about 17 % in Original, 6 % in Optimized, 4.5 % in Fast and 3.6 % in Fastest (2 to 4 % with the default knobs, but Original). Measured there; **not yet played with an instrument**
 * A **settings page** made for touch, with the voices, the modes, the assignments and the saved presets
+* 6 factory presets: *Deep chords*, *Heavy riff*, *Guitar as a bass*, *Twelve strings*, *Organ* and *Only the octaves*
 * **MOD Duo, Duo X and Dwarf** (and MOD Desktop); the knobs as a display widget where the device has the aLabs HMI widgets
 * [How it is built](./plugins/src/light-terrarium/README.md) and [how the rewritten modes were made and measured](./plugins/src/light-terrarium/lt-dsp.md)
 * [User manual](./plugins/resources/light-terrarium-poly-octave.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/light-terrarium-poly-octave.lv2/modgui/manual.html)

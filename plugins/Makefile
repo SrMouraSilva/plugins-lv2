@@ -71,13 +71,13 @@ build-kill-switch:
 
 # Range Octaver shares no code with the others: the LV2 plugin and its signal processing
 build-range-octaver:
-	$(CC) src/range-octaver.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
+	$(CC) src/range-octaver.c src/octaver/octaver-dsp.c src/octaver/divider.c src/octaver/note-filter.c src/hmi/range-octaver-widgets.c \
 		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER).lv2/$(RANGE_OCTAVER)$(BINARY_EXT)
 
 # Range Octaver MIDI: the processing of Range Octaver, told by a note detector (src/midi-octaver) which notes play
 build-range-octaver-midi:
 	$(CC) src/range-octaver-midi.c src/midi-octaver/features.c src/midi-octaver/model.c src/midi-octaver/notes.c \
-		  src/midi-octaver/engine.c src/octaver/octaver-dsp.c src/hmi/range-octaver-widgets.c \
+		  src/midi-octaver/single.c src/midi-octaver/engine.c src/octaver/octaver-dsp.c src/octaver/divider.c src/octaver/note-filter.c src/hmi/range-octaver-widgets.c \
 		  $(BUILD_C_FLAGS) $(LINK_FLAGS) -lm $(SHARED) -o resources/$(RANGE_OCTAVER_MIDI).lv2/$(RANGE_OCTAVER_MIDI)$(BINARY_EXT)
 
 # Light Terrarium Poly Octave (src/light-terrarium/README.md): the effect of terrarium-poly-octave, from the submodule.

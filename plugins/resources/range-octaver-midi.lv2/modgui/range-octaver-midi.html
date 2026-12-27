@@ -61,10 +61,30 @@
                 </fieldset>
             </div>
 
+            <!-- The keys, by what they change: which notes, Range Out, Out. The script draws each one (TOGGLES): a cap that lights
+                 up, with a pictogram of what it does now and the word of each state -->
             <div class="rom-switches">
-                <button type="button" class="rom-chip" data-symbol="lowest_only" aria-pressed="false" title="Take only the lowest note playing in the range">Lowest only</button>
-                <button type="button" class="rom-chip" data-symbol="detection" aria-pressed="true" title="Listen for the notes, to separate them better">Detect notes</button>
-                <button type="button" class="rom-chip" data-symbol="split" aria-pressed="false" title="The octaves leave only by Octave Out">Split outputs</button>
+                <fieldset class="rom-group rom-group-notes" aria-label="Which notes are taken">
+                    <legend class="rom-group-name">Notes</legend>
+                    <div class="rom-toggles">
+                        <button type="button" class="rom-chip" data-symbol="detection" title="Listen for the notes, to separate them better"></button>
+                        <button type="button" class="rom-chip needs-detector" data-symbol="mode" title="Chords, or one note at a time: Single finds it sooner, Quick also starts the octaves down sooner, Vintage makes them as the old pedals did"></button>
+                        <button type="button" class="rom-chip" data-symbol="take" title="All the notes of the range, or only the lowest one playing"></button>
+                    </div>
+                </fieldset>
+                <fieldset class="rom-group rom-group-range" aria-label="Range Out">
+                    <legend class="rom-group-name">Range Out</legend>
+                    <div class="rom-toggles">
+                        <button type="button" class="rom-chip needs-notes" data-symbol="heavy" title="Range Out closer to the notes as you play them, for more processing"></button>
+                    </div>
+                </fieldset>
+                <fieldset class="rom-group rom-group-out" aria-label="Out">
+                    <legend class="rom-group-name">Out</legend>
+                    <div class="rom-toggles">
+                        <button type="button" class="rom-chip" data-symbol="split" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
+                        <button type="button" class="rom-chip" data-symbol="direct_sound" title="Your own sound on Out: all of it, without the notes of the range, or fading when the MIDI note goes out"></button>
+                    </div>
+                </fieldset>
             </div>
 
             <div class="rom-midi">
@@ -83,11 +103,13 @@
             </div>
         </div>
 
+        <!-- Beside each jack, its name and (read-only) about how late it is with these settings -->
         <div class="rom-side">
-            <span class="rom-jack-label rom-jack-out" aria-hidden="true">Out</span>
-            <span class="rom-jack-label rom-jack-octave" aria-hidden="true">Oct</span>
-            <span class="rom-jack-label rom-jack-range" aria-hidden="true">Range</span>
-            <span class="rom-jack-label rom-jack-midi" aria-hidden="true">MIDI</span>
+            <span class="rom-delay-caption" title="From the highest note of the range to the lowest">Est. delay</span>
+            <div class="rom-jack-label rom-jack-out"><span>Out</span><output class="rom-delay" data-delay="out"></output></div>
+            <div class="rom-jack-label rom-jack-octave"><span>Oct</span><output class="rom-delay" data-delay="octave"></output></div>
+            <div class="rom-jack-label rom-jack-range"><span>Range</span><output class="rom-delay" data-delay="range"></output></div>
+            <div class="rom-jack-label rom-jack-midi"><span>MIDI</span><output class="rom-delay" data-delay="midi"></output></div>
             <div class="rom-stomp">
                 <div class="rom-led on" mod-role="bypass-light"></div>
                 <div class="rom-foot" mod-role="bypass" title="Turn the effect on or off"><span class="rom-cap" aria-hidden="true"></span></div>

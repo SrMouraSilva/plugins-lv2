@@ -12,7 +12,7 @@ void mo_notes_reset(MoNotes *self)
 }
 
 int mo_notes_step(MoNotes *self, const MoNoteSettings *settings, const float *active, const float *onset,
-                  MoNoteEvent *events)
+                  const float *rise, MoNoteEvent *events)
 {
     int n = 0;
 
@@ -35,14 +35,15 @@ int mo_notes_step(MoNotes *self, const MoNoteSettings *settings, const float *ac
         }
     }
 
-    // struck again while sounding
+    // Struck again while sounding. The network alone is unsure of these (another string can light the onset of a note that
+    // rings on), and the level alone too (a note an octave below lifts it): together they are asked for less
     for (int k = 0; k < MO_NOTES; k++) {
         if (!self->sounding[k])
             continue;
-        if (onset[k] < 0.5f * settings->onset) {
+        if (onset[k] < 0.5f * settings->again) {
             self->armed[k] = 1;
-        } else if (onset[k] >= settings->onset && self->armed[k] && self->age[k] >= settings->retrigger
-                   && n + 2 <= MO_MAX_EVENTS) {
+        } else if (onset[k] >= settings->again && (!rise || rise[k] >= settings->rise) && self->armed[k]
+                   && self->age[k] >= settings->retrigger && n + 2 <= MO_MAX_EVENTS) {
             self->armed[k] = 0;
             self->age[k] = 0;
             events[n].note = (uint8_t)k;

@@ -13,7 +13,7 @@
     {"id": "page-mode", "view": "settings", "select": ".ltpos-panel[data-panel=\"mode\"]", "title": "Mode", "chip": "Modes", "kicker": "Settings page",
      "text": "The four modes with what each one does and how long its octaves take. The button beside the title assigns **Mode**."},
     {"id": "page-presets", "view": "settings", "select": ".ltpos-presets-panel", "title": "Saved presets", "chip": "Presets", "kicker": "Settings page",
-     "text": "The presets you save, as in every plugin."}
+     "text": "Six factory presets to start from, and the ones you save."}
   ],
   "tours": [
     {"id": "knobs", "title": "The four voices", "summary": "What each knob adds.",

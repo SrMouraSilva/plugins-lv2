@@ -6,7 +6,7 @@
 //
 // Two paths. The sound goes through the filter bank of Range Octaver (octaver/octaver-dsp.c) in run(), a few
 // milliseconds late. The note detector (midi-octaver/engine.c: a spectrum and a small neural network) runs aside, in
-// the host's LV2 worker thread, so that it never takes time from the audio thread; what it finds comes back some tens of
+// the host's LV2 worker thread (for one note at a time, midi-octaver/single.c instead), so that it never takes time from the audio thread; what it finds comes back some tens of
 // milliseconds later, drives the MIDI output and refines the separation. A late or slow detector costs a refinement,
 // never an audio block. In a host without a worker the detector runs inside run().
 #include <math.h>
@@ -35,10 +35,18 @@
 #define SILENT_DB -60.0f
 // The audio waiting for the detector: a power of two, a third of a second at 48 kHz
 #define RING 16384
-// The detector is asked when this much audio waits (a frame of 10 ms at 48 kHz)
-#define ASK_SAMPLES 480
 // MIDI messages that can wait for the next block
 #define QUEUE 128
+// The direct sound that fades: how the direct sound leaves when its MIDI note has gone out and comes back at the next pick
+#define HAND_DOWN_MS 12.0f
+#define HAND_UP_MS 1.0f
+// A pick: the power of the last HAND_FAST_MS this many times that of the last HAND_SLOW_MS, and over a floor (-50 dBFS)
+#define HAND_FAST_MS 3.0f
+#define HAND_SLOW_MS 40.0f
+#define HAND_RISE 4.0f
+#define HAND_FLOOR 1e-5f
+// The direct sound waits this long for the note of a pick
+#define HAND_WAIT_MS 120.0f
 // The detected notes of the range shown by output ports
 #define SHOWN 6
 
@@ -52,7 +60,7 @@ typedef enum {
     PORT_ENABLED,
     PORT_RANGE_LOW,
     PORT_RANGE_HIGH,
-    PORT_LOWEST_ONLY,
+    PORT_TAKE,
     PORT_DETECTION,
     PORT_HARMONICS,
     PORT_DIRECT,
@@ -70,10 +78,18 @@ typedef enum {
     PORT_MAP_VIEW,             // how the pedal draws the notes: nothing here depends on it
     PORT_LOWEST_NOTE,
     PORT_NOTE_1,
-    PORT_COUNT = PORT_NOTE_1 + SHOWN
+    PORT_HEAVY = PORT_NOTE_1 + SHOWN,   // new ports go at the end: the others are in pedalboards
+    PORT_MODE,
+    PORT_DIRECT_SOUND,
+    PORT_COUNT
 } PortIndex;
 
 typedef enum { MIDI_OFF, MIDI_RANGE, MIDI_ALL } MidiNotes;
+// The scale points of `take`, `mode` and `direct_sound`
+typedef enum { TAKE_ALL, TAKE_LOWEST } Take;
+// (from Single on, one note at a time: Quick and Vintage make its octaves down sooner)
+typedef enum { MODE_CHORDS, MODE_SINGLE, MODE_QUICK, MODE_VINTAGE } Mode;
+typedef enum { DIRECT_FULL, DIRECT_NO_RANGE, DIRECT_FADES } DirectSound;
 
 // The two threads share the ring (see below) and these two words
 #define SHARED_READ(word) __atomic_load_n(&(word), __ATOMIC_ACQUIRE)
@@ -84,6 +100,7 @@ typedef struct {
     uint32_t from, upto;
     uint32_t generation;
     float sensitivity;
+    uint8_t single;            // one note at a time
     uint8_t reset;             // what came before is not what comes now
 } Request;
 
@@ -91,7 +108,7 @@ typedef struct {
 typedef struct {
     uint32_t generation;
     uint32_t count;
-    MoEvent events[MO_MAX_EVENTS];
+    MoEvent events[MO_MAX_EMITTED];
 } Reply;
 
 typedef struct {
@@ -103,6 +120,14 @@ typedef struct {
     float direct, range_gain;
     float octave_in_main;      // 0 when split off
     float on;                  // 0 bypassed, 1 on
+    float without_range;       // 0: the direct sound is the input, 1: the input without the range
+    // the direct sound handed over to the synth
+    float hand;                // its gain: 1 heard, 0 handed over
+    float hand_down, hand_up, hand_fast, hand_slow; // one-pole coefficients
+    float power_fast, power_slow;
+    bool hand_armed;
+    int hand_wait;             // samples left in which the note of a pick may come
+    int sent;                  // MIDI notes sounding
     float tone_hz;
     float b0, a1, a2;
     float z1, z2;
@@ -116,12 +141,15 @@ typedef struct {
     // buffer is full, and one lost would stop the detector for good)
     float ring[RING];
     uint32_t written, asked;
+    uint32_t frame;            // samples of a frame of the detector
+    uint32_t next_frame;       // where in the ring's count the next frame that was not asked for is complete
     uint32_t done;             // shared: written by the worker
     uint32_t lost;             // shared: an answer with notes could not be sent
     bool busy;                 // a request is with the worker
     bool restart;              // the next request starts the detector afresh
     bool rewind;               // and the ring starts again, once nothing reads it
     bool detecting;
+    bool single;
     uint32_t generation;       // of the notes: answers of an older one are ignored
     LV2_Worker_Respond_Function respond;
     LV2_Worker_Respond_Handle respond_handle;
@@ -163,17 +191,22 @@ static LV2_Handle instantiate(const LV2_Descriptor *descriptor, double rate, con
         return NULL;
     self->octaver = octaver_new(rate, NULL);
     self->engine = mo_engine_new(rate);
-    if (!self->octaver || !self->engine) {
+    if (!self->octaver || !self->engine || !octaver_with_range(self->octaver)) {
         octaver_free(self->octaver);
         mo_engine_free(self->engine);
         free(self);
         return NULL;
     }
     self->schedule = schedule;
+    self->frame = self->next_frame = mo_engine_frame_samples(self->engine, false);
     lv2_atom_forge_init(&self->forge, map);
     self->midi_event = map->map(map->handle, LV2_MIDI__MidiEvent);
     self->sample_rate = (float)rate;
     self->ramp = 1.0f - expf(-1000.0f / (5.0f * (float)rate)); // 5 ms
+    self->hand_down = 1.0f - expf(-1000.0f / (HAND_DOWN_MS * (float)rate));
+    self->hand_up = 1.0f - expf(-1000.0f / (HAND_UP_MS * (float)rate));
+    self->hand_fast = 1.0f - expf(-1000.0f / (HAND_FAST_MS * (float)rate));
+    self->hand_slow = 1.0f - expf(-1000.0f / (HAND_SLOW_MS * (float)rate));
     range_octaver_widgets_init(&self->widgets, features);
     return self;
 }
@@ -192,6 +225,11 @@ static void activate(LV2_Handle instance)
     self->direct = self->range_gain = 0.0f;
     self->octave_in_main = 0.0f;
     self->on = 0.0f;
+    self->without_range = 0.0f;
+    self->hand = 1.0f;
+    self->power_fast = self->power_slow = 0.0f;
+    self->hand_armed = true;
+    self->hand_wait = self->sent = 0;
     self->tone_hz = 0.0f;
     self->z1 = self->z2 = 0.0f;
     self->generation++;
@@ -253,7 +291,7 @@ static void send_note(RangeOctaverMidi *self, int note)
     const bool inside = note >= self->low && note <= self->high;
     bool wanted = self->enabled && self->notes.sounding[note] && out >= 0 && out <= 127
         && (self->midi_notes == MIDI_ALL || (self->midi_notes == MIDI_RANGE && inside));
-    // "Lowest note only" holds for the notes of the range sent as MIDI too
+    // "Lowest" holds for the notes of the range sent as MIDI too
     if (wanted && self->midi_notes == MIDI_RANGE && self->lowest_only)
         for (int lower = self->low; lower < note && wanted; lower++)
             wanted = !self->notes.sounding[lower];
@@ -261,14 +299,18 @@ static void send_note(RangeOctaverMidi *self, int note)
     if (self->sent_channel[note]
         && (!wanted || self->sent_note[note] != out || self->sent_channel[note] != self->channel)) {
         const uint8_t channel = (uint8_t)(self->sent_channel[note] - 1);
-        if (queue_midi(self, (uint8_t)(0x80 | channel), self->sent_note[note], 0))
+        if (queue_midi(self, (uint8_t)(0x80 | channel), self->sent_note[note], 0)) {
             self->sent_channel[note] = 0;
+            self->sent--;
+        }
     }
     if (wanted && !self->sent_channel[note]) {
         const int velocity = self->fixed_velocity ? self->fixed_velocity : self->velocity[note];
         if (queue_midi(self, (uint8_t)(0x90 | (self->channel - 1)), (uint8_t)out, (uint8_t)(velocity ? velocity : 1))) {
             self->sent_channel[note] = (uint8_t)self->channel;
             self->sent_note[note] = (uint8_t)out;
+            self->sent++;
+            self->hand_wait = 0;
         }
     }
 }
@@ -278,6 +320,10 @@ static void apply(RangeOctaverMidi *self, const MoEvent *events, int count)
 {
     for (int i = 0; i < count; i++) {
         const int note = events[i].note & 127;
+        if (events[i].likely) {
+            self->notes.likely[note] = events[i].on;
+            continue;
+        }
         self->notes.sounding[note] = events[i].on;
         if (events[i].on)
             self->velocity[note] = events[i].velocity;
@@ -350,6 +396,7 @@ static LV2_Worker_Status work(LV2_Handle instance, LV2_Worker_Respond_Function r
     self->work_generation = request.generation;
     if (request.reset)
         mo_engine_reset(self->engine);
+    mo_engine_single(self->engine, request.single);
     mo_engine_sensitivity(self->engine, request.sensitivity);
     for (uint32_t at = request.from; at != request.upto;) {
         const uint32_t index = at % RING;
@@ -370,10 +417,39 @@ static LV2_Worker_Status work_response(LV2_Handle instance, uint32_t size, const
     if (size < offsetof(Reply, events) || size > sizeof(reply))
         return LV2_WORKER_ERR_UNKNOWN;
     memcpy(&reply, body, size);
-    if (reply.generation == self->generation && self->detecting && reply.count <= MO_MAX_EVENTS
+    if (reply.generation == self->generation && self->detecting && reply.count <= MO_MAX_EMITTED
         && size >= offsetof(Reply, events) + sizeof(MoEvent) * reply.count)
         apply(self, reply.events, (int)reply.count);
     return LV2_WORKER_SUCCESS;
+}
+
+// 0 for what would stay in the followers for ever (not a number, infinite). Looked at as bits: with -ffast-math the
+// compiler assumes such values do not exist
+static inline float usable(float x)
+{
+    uint32_t bits;
+    memcpy(&bits, &x, sizeof(bits));
+    return (bits & 0x7fffffffu) < 0x47800000u ? x : 0.0f; // |x| < 65536
+}
+
+// The gain of the direct sound when it covers for the synth: heard from a pick until the MIDI note of it goes out, and
+// whenever no note is out. It hears the picks itself, at once: the detector is what it covers for
+static inline float hand_over(RangeOctaverMidi *self, float x, bool wanted)
+{
+    const float y = usable(x), power = y * y + 1e-18f;
+    self->power_fast += self->hand_fast * (power - self->power_fast);
+    self->power_slow += self->hand_slow * (power - self->power_slow);
+    if (self->power_fast < 0.5f * HAND_RISE * self->power_slow) {
+        self->hand_armed = true;
+    } else if (self->hand_armed && self->power_fast > HAND_RISE * self->power_slow && self->power_fast > HAND_FLOOR) {
+        self->hand_armed = false;
+        self->hand_wait = (int)(HAND_WAIT_MS * self->sample_rate / 1000.0f);
+    }
+    if (self->hand_wait > 0)
+        self->hand_wait--;
+    const bool away = wanted && self->sent > 0 && self->hand_wait == 0;
+    self->hand += away ? self->hand_down * (0.0f - self->hand) : self->hand_up * (1.0f - self->hand);
+    return self->hand;
 }
 
 // Hands the audio of this block to the detector and asks it for the notes
@@ -386,6 +462,7 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
             forget_notes(self);
             self->restart = false;
         }
+        mo_engine_single(self->engine, self->single);
         mo_engine_sensitivity(self->engine, sensitivity);
         mo_engine_process(self->engine, in, samples, apply_inline, self);
         return;
@@ -403,6 +480,7 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
     }
     if (!self->busy && self->rewind) {
         self->written = self->asked = 0;
+        self->next_frame = self->frame;
         done = 0;
         SHARED_WRITE(self->done, 0u); // nobody else writes it now
         self->rewind = false;
@@ -420,8 +498,10 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
         self->ring[(self->written + i) % RING] = in[i];
     self->written += samples;
 
-    // while a rewind is still due, what is in the ring is about to be dropped
-    if (!self->busy && !self->rewind && self->written - self->asked >= ASK_SAMPLES) {
+    // The detector is asked as soon as a frame is complete, not when a frame's worth of audio waits: blocks and frames do
+    // not end together, and the notes would come up to a frame later. (The difference is signed: the count wraps.)
+    // While a rewind is still due, what is in the ring is about to be dropped
+    if (!self->busy && !self->rewind && (int32_t)(self->written - self->next_frame) >= 0) {
         if (self->restart)
             forget_notes(self);
         const Request request = {
@@ -429,17 +509,29 @@ static void detect(RangeOctaverMidi *self, const float *in, uint32_t samples)
             .upto = self->written,
             .generation = self->generation,
             .sensitivity = sensitivity,
+            .single = self->single,
             .reset = self->restart,
         };
         if (self->schedule->schedule_work(self->schedule->handle, sizeof(request), &request) == LV2_WORKER_SUCCESS) {
             self->busy = true;
             self->restart = false;
             self->asked = self->written;
+            while ((int32_t)(self->written - self->next_frame) >= 0)
+                self->next_frame += self->frame;
         }
     }
 }
 
 // -------------------------------------------------------------------------------------------------------------------
+
+// The note of the detector for one note at a time, as soon as it has an idea of it. 0: none
+static int heard_note(const RangeOctaverMidi *self)
+{
+    for (int note = 1; note < 128; note++)
+        if (self->notes.likely[note])
+            return note;
+    return 0;
+}
 
 static void run(LV2_Handle instance, uint32_t samples)
 {
@@ -455,7 +547,7 @@ static void run(LV2_Handle instance, uint32_t samples)
     const int high = whole(self, PORT_RANGE_HIGH, 23.0f, 88.0f);
 
     self->enabled = enabled;
-    self->lowest_only = value(self, PORT_LOWEST_ONLY, 0.0f, 1.0f) > 0.5f;
+    self->lowest_only = whole(self, PORT_TAKE, TAKE_ALL, TAKE_LOWEST) == TAKE_LOWEST;
     self->low = low < high ? low : high;
     self->high = low < high ? high : low;
     self->midi_notes = (MidiNotes)whole(self, PORT_MIDI_NOTES, MIDI_OFF, MIDI_ALL);
@@ -464,9 +556,13 @@ static void run(LV2_Handle instance, uint32_t samples)
     self->fixed_velocity = whole(self, PORT_MIDI_VELOCITY, 0.0f, 127.0f);
 
     // The detector runs while something uses it
-    const bool detecting = smart || self->midi_notes != MIDI_OFF;
-    if (detecting != self->detecting) {
+    const Mode mode = (Mode)whole(self, PORT_MODE, MODE_CHORDS, MODE_VINTAGE);
+    const bool single = mode != MODE_CHORDS;
+    const bool detecting = smart || self->midi_notes != MIDI_OFF || mode >= MODE_QUICK;
+    if (detecting != self->detecting || single != self->single) {
         self->detecting = detecting;
+        self->single = single;
+        self->frame = mo_engine_frame_samples(self->engine, single);
         self->restart = self->rewind = true;
         forget_notes(self);
     }
@@ -486,6 +582,9 @@ static void run(LV2_Handle instance, uint32_t samples)
         .up1 = gain_of(self, PORT_UP1),
         .notes = smart ? &self->notes : NULL,
         .harmonics = value(self, PORT_HARMONICS, 0.0f, 100.0f) / 100.0f,
+        .heavy = value(self, PORT_HEAVY, 0.0f, 1.0f) > 0.5f,
+        .divider = mode == MODE_QUICK ? DIVIDER_START : mode == MODE_VINTAGE ? DIVIDER_WHOLE : DIVIDER_OFF,
+        .heard = mode >= MODE_QUICK ? heard_note(self) : 0,
     };
     const float tone = value(self, PORT_TONE, 100.0f, 4000.0f);
     if (tone != self->tone_hz)
@@ -496,13 +595,21 @@ static void run(LV2_Handle instance, uint32_t samples)
     const float on = enabled ? 1.0f : 0.0f;
     const float direct = enabled ? gain_of(self, PORT_DIRECT) : 1.0f;
     const float range_gain = enabled ? gain_of(self, PORT_RANGE_LEVEL) : 0.0f;
+    const DirectSound direct_sound = (DirectSound)whole(self, PORT_DIRECT_SOUND, DIRECT_FULL, DIRECT_FADES);
+    const bool covering = enabled && direct_sound == DIRECT_FADES;
+    // (without the notes there is only their fundamentals to take out: the sound stays whole)
+    const float without_range = enabled && smart && direct_sound == DIRECT_NO_RANGE ? 1.0f : 0.0f;
     const float in_main = enabled && value(self, PORT_SPLIT, 0.0f, 1.0f) <= 0.5f ? 1.0f : 0.0f;
 
-    float dry[CHUNK], octaves[CHUNK], separated[CHUNK];
+    float dry[CHUNK], octaves[CHUNK], separated[CHUNK], rest[CHUNK];
     for (uint32_t start = 0; start < samples; start += CHUNK) {
         const uint32_t size = samples - start < CHUNK ? samples - start : CHUNK;
         memcpy(dry, in + start, sizeof(float) * size);
-        octaver_process_split(self->octaver, &settings, dry, octaves, separated, size);
+        // computed while it is heard: the filters it needs are not free
+        const bool with_rest = without_range > 0.0f || self->without_range > 0.0005f;
+        if (!with_rest)
+            self->without_range = 0.0f;
+        octaver_process_split(self->octaver, &settings, dry, octaves, separated, with_rest ? rest : NULL, size);
 
         for (uint32_t i = 0; i < size; i++) {
             // tone, as a transposed direct form II (b = b0 * (1, 2, 1))
@@ -516,8 +623,13 @@ static void run(LV2_Handle instance, uint32_t samples)
             self->octave_in_main += self->ramp * (in_main - self->octave_in_main);
             self->on += self->ramp * (on - self->on);
 
+            float own = dry[i];
+            if (with_rest) {
+                self->without_range += self->ramp * (without_range - self->without_range);
+                own += self->without_range * (rest[i] - own);
+            }
             const float wet = low_passed * self->on;
-            out[start + i] = dry[i] * self->direct + wet * self->octave_in_main;
+            out[start + i] = own * self->direct * hand_over(self, dry[i], covering) + wet * self->octave_in_main;
             octave_out[start + i] = wet;
             range_out[start + i] = separated[i] * self->range_gain;
         }
@@ -540,7 +652,7 @@ static void run(LV2_Handle instance, uint32_t samples)
     view->high = high;
     view->playing = lowest;
     view->lowest_only = settings.lowest_only;
-    view->vintage = false;
+    view->vintage = mode == MODE_VINTAGE;
     view->split = value(self, PORT_SPLIT, 0.0f, 1.0f) > 0.5f;
     view->direct = value(self, PORT_DIRECT, SILENT_DB, 12.0f);
     view->down2 = value(self, PORT_DOWN2, SILENT_DB, 12.0f);

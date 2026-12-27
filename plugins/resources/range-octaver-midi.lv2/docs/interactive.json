@@ -57,16 +57,16 @@
   {
    "id": "lowest",
    "view": "pedalboard",
-   "select": ".rom-chip[data-symbol=\"lowest_only\"]",
-   "title": "Lowest only",
+   "select": ".rom-chip[data-symbol=\"take\"]",
+   "title": "Take: All or Lowest",
    "kicker": "On the pedalboard",
-   "text": "Of the notes in the range, only the **lowest one playing** is taken, in the audio and in MIDI (Range)."
+   "text": "**All** the notes of the range are taken, or only the **Lowest** one playing, in the audio and in MIDI (Range)."
   },
   {
    "id": "detect",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"detection\"]",
-   "title": "Detect notes",
+   "title": "Detect",
    "kicker": "On the pedalboard",
    "text": "Listens for the notes to separate them better: their harmonics join them, and those of other notes are muted.",
    "links": [
@@ -77,12 +77,72 @@
    ]
   },
   {
+   "id": "single",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"mode\"]",
+   "title": "Mode: Chords, Single, Quick or Vintage",
+   "kicker": "On the pedalboard",
+   "text": "**Chords** hears several notes at once. **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. **Quick** and **Vintage** also start the octaves down sooner; Vintage has the sound of the old octave pedals. See the delays beside the jacks change.",
+   "links": [
+    {
+     "label": "One note at a time",
+     "href": "#one-note-at-a-time"
+    }
+   ]
+  },
+  {
+   "id": "fade",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"direct_sound\"]",
+   "title": "Direct: Full, No range or Fades",
+   "kicker": "On the pedalboard",
+   "text": "What your own sound does on `Out`; each state has its colour. **Full**: all of it. **No range**: without the notes of the range, 7 ms late. **Fades**: heard until the MIDI note goes out, then it leaves **the synth alone**.",
+   "links": [
+    {
+     "label": "Out without the range",
+     "href": "#out-without-the-range"
+    },
+    {
+     "label": "Fade to synth",
+     "href": "#fade-to-synth"
+    }
+   ]
+  },
+  {
+   "id": "heavy",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"heavy\"]",
+   "title": "Filter: Normal or Heavy",
+   "kicker": "On the pedalboard",
+   "text": "**Heavy** makes `Range Out` closer to the notes as you play them, for more of the device. The octaves and MIDI are the same in both.",
+   "links": [
+    {
+     "label": "Normal and Heavy",
+     "href": "#normal-and-heavy"
+    }
+   ]
+  },
+  {
    "id": "split",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"split\"]",
-   "title": "Split outputs",
+   "title": "Octaves: Out + Oct or Oct only",
    "kicker": "On the pedalboard",
-   "text": "`Out` keeps only your direct sound; the octaves leave by **Octave Out**."
+   "text": "Which jacks the octaves leave by: **Out + Oct** is both, and on **Oct only** `Out` keeps just your direct sound."
+  },
+  {
+   "id": "delay",
+   "view": "pedalboard",
+   "select": ".rom-delay",
+   "title": "Delay",
+   "kicker": "On the pedalboard",
+   "text": "About how late each output is **with the options you have selected**, from the highest note of the range to the lowest: low notes take longer. The light of a jack is on while something leaves by it.",
+   "links": [
+    {
+     "label": "How late each output is",
+     "href": "#how-late-each-output-is"
+    }
+   ]
   },
   {
    "id": "sends",
@@ -206,8 +266,8 @@
    "id": "s-options",
    "view": "settings",
    "select": ".roms-pill",
-   "title": "Switches",
-   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Split outputs** keeps the octaves off `Out`.",
+   "title": "Keys",
+   "text": "The brighter word is what the key does now (**Mode** and **Direct** write only the one in use). **Detect** listens for the notes, **Mode** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
    "kicker": "Settings page",
    "links": [
     {
@@ -281,7 +341,7 @@
        "tap": ".rom-chip[data-symbol=\"split\"]"
       }
      ],
-     "text": "Turn on **Split outputs**: `Out` keeps your direct sound only."
+     "text": "Set **Octaves** to **Oct only**: `Out` keeps your direct sound only."
     }
    ]
   },
@@ -310,10 +370,10 @@
      "title": "One note per chord",
      "do": [
       {
-       "tap": ".rom-chip[data-symbol=\"lowest_only\"]"
+       "tap": ".rom-chip[data-symbol=\"take\"]"
       }
      ],
-     "text": "Turn on **Lowest only**: one note at a time reaches the synth."
+     "text": "Set **Take** to **Lowest**: one note at a time reaches the synth."
     },
     {
      "title": "Connect the synth",

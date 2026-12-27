@@ -56,11 +56,13 @@
     "release_ms": 50
   },
   "net-d2": {
+    "again": 0.7,
     "confirm_ms": 0,
-    "off": 0.48,
-    "on": 0.8,
+    "off": 0.51,
+    "on": 0.85,
     "onset": 0.85,
-    "release_ms": 20
+    "release_ms": 20,
+    "rise": 3
   },
   "net-d5": {
     "confirm_ms": 0,

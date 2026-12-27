@@ -5,6 +5,7 @@ function (event, funcs) {
   // have the same classes on both.
 
   const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const BLACK_KEYS = { 1: -0.12, 3: 0.04, 6: -0.12, 8: -0.04, 10: 0.12 };   // how far each is from the line between its white keys
   const FIRST_NOTE = 23;                       // B0, the limits of range_low and range_high in the TTL
   const LAST_NOTE = 88;                        // E6
   const SILENT_DB = -60;
@@ -23,7 +24,49 @@ function (event, funcs) {
     sensitivity: { min: 0, max: 100, value: 50, step: 1 },          // only on the settings page
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
-  const SWITCHES = ['lowest_only', 'detection', 'split'];
+  const SWITCHES = ['take', 'detection', 'split', 'heavy', 'mode', 'direct_sound'];
+  // The keys: what they are called and, for each value of the port from 0 up, its word and its pictogram (24 x 18, drawn with
+  // lines). A tap goes to the next value. The cap is dark at the value `dark` and lit at the others. `needs`: the class of an
+  // option that does nothing without the detector, or without MIDI. `dots`, for more than two states: only the one in use is
+  // written, over a dot for each, and each has its colour (`tone`)
+  const TOGGLES = {
+    detection: { name: 'Detect', dark: 0, options: [
+      { word: 'Off', icon: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>' },
+      { word: 'On', icon: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' }] },
+    mode: { name: 'Mode', dark: 1, dots: true, options: [
+      { word: 'Chords', icon: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>' },
+      { word: 'Single', icon: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' },
+      { word: 'Quick', tone: 'quick', icon: '<path d="M18 14V1"/><ellipse class="solid" cx="15" cy="14.4" rx="3.6" ry="2.7"/><path d="M2 5h9M4 9.500h7M2 14h5"/>' },
+      { word: 'Vintage', tone: 'vintage', icon: '<path d="M2 9V3h5v12h5V3h5v12h5V9"/>' }] },
+    take: { name: 'Take', dark: 1, options: [
+      { word: 'All', icon: '<path d="M5 4h14M5 9h14M5 14h14"/>' },
+      { word: 'Lowest', icon: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>' }] },
+    heavy: { name: 'Filter', dark: 0, options: [
+      { word: 'Normal', icon: '<path d="M2 15c5 0 5-11 10-11s5 11 10 11"/>' },
+      { word: 'Heavy', icon: '<path d="M2 15h2l2-11 2 11h2l2-11 2 11h2l2-11 2 11h2"/>' }] },
+    split: { name: 'Octaves', dark: 0, options: [
+      { word: 'Out + Oct', icon: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>' },
+      { word: 'Oct only', icon: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' }] },
+    direct_sound: { name: 'Direct', dark: 0, dots: true, options: [
+      { word: 'Full', tone: 'full', icon: '<path d="M4 5.5v7"/><path d="M8 2v14"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
+      { word: 'No range', tone: 'range', needs: 'needs-notes', icon: '<path d="M4 9h.01M8 9h.01"/><path d="M12 4v10"/><path d="M16 2.5v13"/><path d="M20 6v6"/>' },
+      { word: 'Fades', tone: 'synth', needs: 'needs-midi', icon: '<path d="M4 2v14"/><path d="M8 3.5v11"/><path d="M12 5.25v7.5"/><path d="M16 7v4"/><path d="M20 8.995v0.01"/>' }] },
+  };
+  // How late each output is, in ms, measured with tools/midi-test/delays.py (the audio) and latency.py (MIDI, on a computer):
+  // [note, delay], and in between a straight line. For MIDI under E2, a bass
+  const DELAYS = {
+    range: [[23, 21], [28, 19], [40, 14], [52, 13], [59, 10], [64, 9], [71, 6], [76, 5], [88, 4]],
+    rangeHeavy: [[23, 21], [28, 15], [40, 11], [59, 11], [64, 10], [71, 8], [88, 6]],
+    octave: [[23, 17], [40, 15], [52, 14], [59, 10], [64, 9], [71, 6], [88, 4]],
+    // the octaves down of Quick and Vintage: of picked notes, not of pure tones (fast_octave.py), and a guess under E1
+    octaveQuick: [[23, 14], [28, 12], [40, 6], [52, 5], [60, 4], [88, 4]],
+    midi: [[39, 109], [40, 49], [47, 49], [54, 44], [66, 41], [80, 39]],
+    midiSingle: [[39, 59], [40, 38], [47, 38], [54, 31], [66, 26], [80, 21]],
+  };
+  const REST_MS = 7;                           // Out without the range waits for the filters that take it out
+  const DELAY_LINE_MS = 110;                   // the right end of the line under a delay
+  const HEARD_LATE_MS = 30;                    // from here a delay is felt by whoever plays
+  const HARDLY_LATE_MS = 20;                   // and up to here hardly anyone notices it
   const HEARD = 6;                             // the output ports note_1 to note_6
   const SHOWN_NAMES = 3;                       // names that fit the readout
   const TRANSPOSE_LIMIT = 36;
@@ -108,6 +151,54 @@ function (event, funcs) {
   };
 
   // ---------------------------------------------------------------------------
+  // About how late each output is with these settings: { out, octave, range, midi }, each [soonest, latest] in ms over the
+  // notes it may carry, or null when nothing leaves there
+
+  const delayAt = (points, note) => {
+    if (note <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const [from, before] = points[i - 1];
+      const [to, after] = points[i];
+      if (note <= to) return before + ((after - before) * (note - from)) / (to - from);
+    }
+    return points[points.length - 1][1];
+  };
+
+  // From the soonest note of the range to the latest, never a mean: a wide range would hide its slow low notes in it
+  const delayOver = (points, low, high) => {
+    let soonest = Infinity;
+    let latest = 0;
+    for (let note = low; note <= high; note++) {
+      const ms = Math.round(delayAt(points, note));
+      soonest = Math.min(soonest, ms);
+      latest = Math.max(latest, ms);
+    }
+    return [soonest, latest];
+  };
+
+  const delays = (values, low, high, bypassed) => {
+    const heard = (symbol) => values[symbol] > SILENT_DB + 0.05;
+    const heavy = values.heavy >= 0.5 && values.detection >= 0.5;
+    const down = heard('down1_level') || heard('down2_level');
+    const octaves = down || heard('up1_level') ? delayOver(DELAYS.octave, low, high) : null;
+    if (down && values.mode >= 1.5) {
+      const quick = delayOver(DELAYS.octaveQuick, low, high);
+      octaves[0] = Math.min(octaves[0], quick[0]);
+      if (!heard('up1_level')) octaves[1] = quick[1];
+    }
+    const notes = values.midi_notes >= 1.5 ? [FIRST_NOTE, LAST_NOTE] : [low, high];
+    if (bypassed) return { out: [0, 0], octave: null, range: null, midi: null };
+    return {
+      out: heard('direct_level') ? (values.direct_sound === 1 && values.detection >= 0.5 ? [REST_MS, REST_MS] : [0, 0]) : values.split < 0.5 ? octaves : null,
+      octave: octaves,
+      range: heard('range_level') ? delayOver(heavy ? DELAYS.rangeHeavy : DELAYS.range, low, high) : null,
+      midi: values.midi_notes >= 0.5 ? delayOver(values.mode >= 0.5 ? DELAYS.midiSingle : DELAYS.midi, ...notes) : null,
+    };
+  };
+
+  const delayText = ([soonest, latest]) => (latest === 0 ? '0 ms' : soonest === latest ? `\u2248 ${latest} ms` : `${soonest}\u2013${latest} ms`);
+
+  // ---------------------------------------------------------------------------
   // Drawing
 
   const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
@@ -127,6 +218,8 @@ function (event, funcs) {
       root.setAttribute('data-view', neck ? 'neck' : 'keys');
       root.classList.toggle('is-bypassed', state.bypass);
       root.classList.toggle('is-deaf', !listening);
+      root.classList.toggle('is-mute', values.midi_notes < 0.5);
+      root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5 && values.mode < 1.5); // (Quick and Vintage listen by themselves)
     });
     el.ends.forEach((end) => {
       setText(end.querySelector('.rom-end-note'), noteName(values[end.getAttribute('data-end')]));
@@ -151,7 +244,31 @@ function (event, funcs) {
     el.notes.forEach((note) => setText(note, playing.length ? `${names}${playing.length > SHOWN_NAMES ? ' \u2026' : ''}` : '\u2013'));
     el.sends.forEach((button) => button.setAttribute('aria-checked', isOn(Number(button.getAttribute('data-notes')) === values.midi_notes)));
     el.semitones.forEach((output) => setText(output, `${values.midi_transpose > 0 ? '+' : ''}${values.midi_transpose}`));
-    el.switches.forEach((button) => button.setAttribute('aria-pressed', isOn(values[button.getAttribute('data-symbol')] >= 0.5)));
+    el.switches.forEach((button) => {
+      const symbol = button.getAttribute('data-symbol');
+      const { name, dark, options } = TOGGLES[symbol];
+      const now = clamp(Math.round(values[symbol]), 0, options.length - 1);
+      button.setAttribute('data-lit', isOn(now !== dark));
+      button.setAttribute('data-tone', options[now].tone || '');
+      button.setAttribute('aria-label', `${name}: ${options[now].word}`);
+      Array.from(button.querySelectorAll('[data-option]')).forEach((part) => {
+        part.classList.toggle('is-now', Number(part.getAttribute('data-option')) === now);
+      });
+    });
+
+    const late = delays(values, low, high, state.bypass);
+    el.delays.forEach((output) => {
+      const range = late[output.getAttribute('data-delay')];
+      const [soonest, latest] = range || [0, 0];
+      setText(output, range ? delayText(range) : 'off');
+      // the colour is the one of the latest note
+      output.setAttribute('data-late', !range ? 'off' : latest <= HARDLY_LATE_MS ? 'hardly' : latest < HEARD_LATE_MS ? 'some' : 'heard');
+      output.style.setProperty('--soonest', `${(100 * Math.min(soonest / DELAY_LINE_MS, 1)).toFixed(1)}%`);
+      // (at least a visible dot, also when the notes are 1 ms apart)
+      output.style.setProperty('--latest', `${latest ? (100 * Math.min(Math.max(latest, soonest + 4) / DELAY_LINE_MS, 1)).toFixed(1) : 0}%`);
+      // the light of the jack: something leaves by it
+      output.parentNode.classList.toggle('is-live', !!range);
+    });
 
     el.knobs.forEach((knob) => {
       const symbol = knob.getAttribute('data-symbol');
@@ -247,7 +364,7 @@ function (event, funcs) {
   };
 
   // The map: the nearer end of the range goes to the note under the finger, and follows it
-  const assignMap = (event, { map, keyRow, positions }) => {
+  const assignMap = (event, { map, keyRow, keys, positions }) => {
     const state = () => event.data.state;
     const noteAt = (e) => {
       if (state().values.map_view >= 0.5) {
@@ -260,8 +377,17 @@ function (event, funcs) {
         }
         return STRINGS[string] + fret;
       }
+      // as on a keyboard: a black key where there is one, and the white key under it below its end
+      const under = (key) => {
+        const box = key.getBoundingClientRect();
+        return e.clientX >= box.left && e.clientX < box.right && (!key.classList.contains('black') || e.clientY < box.bottom);
+      };
+      const black = keys.findIndex((key) => key.classList.contains('black') && under(key));
+      if (black >= 0) return FIRST_NOTE + black;
       const box = keyRow.getBoundingClientRect();
-      return clamp(FIRST_NOTE + Math.floor(((e.clientX - box.left) / box.width) * (LAST_NOTE - FIRST_NOTE + 1)), FIRST_NOTE, LAST_NOTE);
+      const whites = keys.filter((key) => !key.classList.contains('black'));
+      const white = clamp(Math.floor(((e.clientX - box.left) / box.width) * whites.length), 0, whites.length - 1);
+      return FIRST_NOTE + keys.indexOf(whites[white]);
     };
 
     keepToItself(map);
@@ -304,7 +430,7 @@ function (event, funcs) {
     });
     click(el.switches, (button) => {
       const symbol = button.getAttribute('data-symbol');
-      set(event, symbol, values()[symbol] >= 0.5 ? 0 : 1);
+      set(event, symbol, (Math.round(values()[symbol]) + 1) % TOGGLES[symbol].options.length);
     });
     if (el.page) assignPage(event);
   };
@@ -545,21 +671,30 @@ function (event, funcs) {
     scheduleLayout(event);
   };
 
-  // One key for each note of the range of the ports, with the names of the E strings under them; and the neck: a cell
+  // A keyboard with one key for each note of the range of the ports (the black ones over the white ones, where a piano has
+  // them), with the names of the E strings under their keys; and the neck: a cell
   // for each position, string by string, with the numbers of some frets under it
   const buildMap = (root) => {
     const keyRow = root.querySelector('.rom-keys');
     const marks = root.querySelector('.rom-marks');
     keyRow.textContent = '';
     marks.textContent = '';
+    let whites = 0;                            // white keys so far: where a key starts, in widths of a white key
     for (let note = FIRST_NOTE; note <= LAST_NOTE; note++) {
+      const shift = BLACK_KEYS[note % 12];
       const key = document.createElement('span');
-      key.className = `rom-key${NOTES[note % 12].length > 1 ? ' black' : ''}`;
+      key.className = `rom-key${shift === undefined ? '' : ' black'}`;
+      key.style.setProperty('--at', shift === undefined ? whites : whites + shift);
       keyRow.appendChild(key);
-      const mark = document.createElement('span');
-      mark.textContent = note % 12 === 4 ? noteName(note) : '';
-      marks.appendChild(mark);
+      if (note % 12 === 4) {
+        const mark = document.createElement('span');
+        mark.textContent = noteName(note);
+        mark.style.setProperty('--at', whites);
+        marks.appendChild(mark);
+      }
+      if (shift === undefined) whites++;
     }
+    [keyRow, marks].forEach((row) => row.style.setProperty('--whites', whites));
     const neck = root.querySelector('.rom-neck');
     const frets = root.querySelector('.rom-frets');
     neck.textContent = '';
@@ -591,6 +726,16 @@ function (event, funcs) {
     };
   };
 
+  const buildToggle = (button) => {
+    const { name, options, dots } = TOGGLES[button.getAttribute('data-symbol')];
+    const parts = (make) => options.map((option, value) => make(option, value)).join('');
+    button.classList.toggle('rom-chip-dots', !!dots);
+    button.innerHTML = `<span class="rom-toggle-name">${name}</span><span class="rom-key-cap">`
+      + parts(({ icon }, value) => `<svg class="rom-icon" data-option="${value}" viewBox="0 0 24 18" aria-hidden="true">${icon}</svg>`)
+      + parts(({ word, needs }, value) => `<span class="rom-word ${needs || ''}" data-option="${value}">${word}</span>`)
+      + (dots ? `<span class="rom-dots">${parts((option, value) => `<i data-option="${value}"></i>`)}</span>` : '') + '</span>';
+  };
+
   const cacheElements = (event) => {
     const icon = event.icon.find('.range-octaver-midi')[0];
     // the settings window may hold the page as its only element, or inside it
@@ -611,12 +756,14 @@ function (event, funcs) {
       ends: all('.rom-end[data-end]'),
       knobs: all('.rom-knob'),
       switches: all('.rom-chip'),
+      delays: all('.rom-delay'),
       sliders: all('.roms-slider'),
       channelSteps: all('.roms-channel-step'),
       channel: page && page.querySelector('.roms-channel'),
       rangeText: page && page.querySelector('.roms-range-text'),
       page: page && findPage(page),
     };
+    event.data.el.switches.forEach(buildToggle);
   };
 
   // ---------------------------------------------------------------------------

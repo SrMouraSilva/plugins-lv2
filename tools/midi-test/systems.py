@@ -151,16 +151,13 @@ def dsp(take):
 def net(model_path):
     """The causal model of model.py, trained by train.py."""
     import torch
-    from model import NoteModel
-    saved = torch.load(model_path, map_location="cpu", weights_only=True)
-    model = NoteModel()
-    model.load_state_dict(saved["model"])
-    model.eval()
+    from model import load_model
+    model = load_model(model_path)
 
     def run(take):
-        spectrum, times = features(take.audio())
+        spectrum, times, rise = features(take.audio(), with_rise=True)
         with torch.no_grad():
             out = torch.sigmoid(model(torch.from_numpy(spectrum).permute(1, 0, 2)[None]))[0].numpy()
-        return out[0], out[1], times + NET_PROCESSING
+        return out[0], out[1], times + NET_PROCESSING, rise
 
     return run

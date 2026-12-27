@@ -7,11 +7,23 @@
         "rest": -34.608,
         "si_sdr": -3.105
       },
+      "dsp h0 heavy": {
+        "delay_ms": 6.688,
+        "kept": -4.812,
+        "rest": -34.583,
+        "si_sdr": -2.425
+      },
       "dsp h100": {
         "delay_ms": 15.5,
         "kept": -0.574,
         "rest": -34.608,
         "si_sdr": 3.42
+      },
+      "dsp h100 heavy": {
+        "delay_ms": 8.74,
+        "kept": -0.772,
+        "rest": -34.589,
+        "si_sdr": 5.914
       },
       "frequency": {
         "delay_ms": 12.812,
@@ -26,16 +38,28 @@
         "si_sdr": 3.455
       },
       "net-d2 h0": {
-        "delay_ms": 12.771,
+        "delay_ms": 12.49,
         "kept": -3.922,
         "rest": -34.608,
         "si_sdr": -3.31
       },
+      "net-d2 h0 heavy": {
+        "delay_ms": 6.688,
+        "kept": -4.679,
+        "rest": -34.583,
+        "si_sdr": -2.254
+      },
       "net-d2 h100": {
-        "delay_ms": 18.292,
-        "kept": -0.641,
+        "delay_ms": 18.281,
+        "kept": -0.642,
         "rest": -34.608,
-        "si_sdr": 3.384
+        "si_sdr": 3.056
+      },
+      "net-d2 h100 heavy": {
+        "delay_ms": 10.969,
+        "kept": -0.714,
+        "rest": -34.589,
+        "si_sdr": 6.626
       },
       "oracle h0": {
         "delay_ms": 12.781,
@@ -43,11 +67,23 @@
         "rest": -34.608,
         "si_sdr": -2.788
       },
+      "oracle h0 heavy": {
+        "delay_ms": 6.688,
+        "kept": -4.697,
+        "rest": -34.644,
+        "si_sdr": -1.892
+      },
       "oracle h100": {
         "delay_ms": 10.24,
         "kept": -0.281,
         "rest": -34.608,
         "si_sdr": 5.936
+      },
+      "oracle h100 heavy": {
+        "delay_ms": 6.688,
+        "kept": -0.403,
+        "rest": -34.681,
+        "si_sdr": 12.112
       }
     },
     "E2-B2": {
@@ -57,11 +93,23 @@
         "rest": -41.116,
         "si_sdr": -6.973
       },
+      "dsp h0 heavy": {
+        "delay_ms": 6.76,
+        "kept": -8.145,
+        "rest": -37.604,
+        "si_sdr": -6.266
+      },
       "dsp h100": {
         "delay_ms": 24.927,
         "kept": -1.325,
         "rest": -41.116,
         "si_sdr": 2.589
+      },
+      "dsp h100 heavy": {
+        "delay_ms": 20.333,
+        "kept": -1.141,
+        "rest": -37.601,
+        "si_sdr": 4.986
       },
       "frequency": {
         "delay_ms": 19.979,
@@ -81,11 +129,23 @@
         "rest": -41.116,
         "si_sdr": -6.973
       },
+      "net-d2 h0 heavy": {
+        "delay_ms": 6.75,
+        "kept": -8.159,
+        "rest": -37.601,
+        "si_sdr": -6.26
+      },
       "net-d2 h100": {
         "delay_ms": 27.177,
-        "kept": -1.252,
+        "kept": -1.253,
         "rest": -41.116,
-        "si_sdr": 2.009
+        "si_sdr": 2.117
+      },
+      "net-d2 h100 heavy": {
+        "delay_ms": 23.823,
+        "kept": -1.05,
+        "rest": -37.601,
+        "si_sdr": 5.035
       },
       "oracle h0": {
         "delay_ms": 19.979,
@@ -93,11 +153,23 @@
         "rest": -41.116,
         "si_sdr": -6.973
       },
+      "oracle h0 heavy": {
+        "delay_ms": 6.667,
+        "kept": -8.088,
+        "rest": -37.602,
+        "si_sdr": -6.177
+      },
       "oracle h100": {
         "delay_ms": 12.552,
         "kept": -0.907,
         "rest": -41.116,
         "si_sdr": 4.033
+      },
+      "oracle h100 heavy": {
+        "delay_ms": 6.698,
+        "kept": -0.696,
+        "rest": -37.601,
+        "si_sdr": 9.811
       }
     },
     "E2-E3": {
@@ -107,11 +179,23 @@
         "rest": -38.635,
         "si_sdr": -5.162
       },
+      "dsp h0 heavy": {
+        "delay_ms": 6.688,
+        "kept": -6.578,
+        "rest": -37.44,
+        "si_sdr": -4.489
+      },
       "dsp h100": {
         "delay_ms": 21.125,
         "kept": -1.278,
         "rest": -38.635,
         "si_sdr": 2.307
+      },
+      "dsp h100 heavy": {
+        "delay_ms": 12.938,
+        "kept": -0.98,
+        "rest": -37.44,
+        "si_sdr": 4.86
       },
       "frequency": {
         "delay_ms": 17.479,
@@ -131,11 +215,23 @@
         "rest": -38.635,
         "si_sdr": -5.162
       },
+      "net-d2 h0 heavy": {
+        "delay_ms": 6.688,
+        "kept": -6.631,
+        "rest": -37.44,
+        "si_sdr": -4.602
+      },
       "net-d2 h100": {
-        "delay_ms": 21.062,
-        "kept": -1.308,
+        "delay_ms": 21.708,
+        "kept": -1.303,
         "rest": -38.635,
-        "si_sdr": 1.942
+        "si_sdr": 1.636
+      },
+      "net-d2 h100 heavy": {
+        "delay_ms": 6.729,
+        "kept": -0.927,
+        "rest": -37.44,
+        "si_sdr": 5.672
       },
       "oracle h0": {
         "delay_ms": 17.479,
@@ -143,11 +239,23 @@
         "rest": -38.635,
         "si_sdr": -5.162
       },
+      "oracle h0 heavy": {
+        "delay_ms": 6.646,
+        "kept": -6.719,
+        "rest": -37.462,
+        "si_sdr": -4.568
+      },
       "oracle h100": {
         "delay_ms": 11.51,
         "kept": -0.971,
         "rest": -38.635,
         "si_sdr": 4.14
+      },
+      "oracle h100 heavy": {
+        "delay_ms": 6.688,
+        "kept": -0.615,
+        "rest": -37.472,
+        "si_sdr": 10.782
       }
     }
   },
@@ -168,11 +276,18 @@
         "out_db": -28.781
       },
       "net-d2 h0": {
-        "clean": 82.554,
-        "false": 2.804,
-        "hit": 98.95,
-        "in_db": 0.356,
-        "out_db": -29.233
+        "clean": 82.457,
+        "false": 2.787,
+        "hit": 98.827,
+        "in_db": 0.352,
+        "out_db": -29.259
+      },
+      "net-d2 h100": {
+        "clean": 82.472,
+        "false": 2.603,
+        "hit": 98.775,
+        "in_db": 0.351,
+        "out_db": -29.315
       },
       "oracle h0": {
         "clean": 82.809,
@@ -204,6 +319,13 @@
         "in_db": -0.376,
         "out_db": -56.908
       },
+      "net-d2 h100": {
+        "clean": 88.425,
+        "false": 0.781,
+        "hit": 100.0,
+        "in_db": -0.379,
+        "out_db": -56.898
+      },
       "oracle h0": {
         "clean": 88.455,
         "false": 0.758,
@@ -233,6 +355,13 @@
         "hit": 100.0,
         "in_db": -0.252,
         "out_db": -46.799
+      },
+      "net-d2 h100": {
+        "clean": 89.005,
+        "false": 3.468,
+        "hit": 100.0,
+        "in_db": -0.255,
+        "out_db": -46.788
       },
       "oracle h0": {
         "clean": 88.984,
