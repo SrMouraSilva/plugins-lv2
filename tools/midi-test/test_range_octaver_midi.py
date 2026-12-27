@@ -120,7 +120,7 @@ class Midi(unittest.TestCase):
             def change(p, start):
                 if random.random() < 0.03:
                     name = random.choice(["enabled", "midi_notes", "midi_channel", "midi_transpose", "range_low",
-                                          "range_high", "detection", "lowest_only"])
+                                          "range_high", "detection", "lowest_only", "single_note", "hand_over", "heavy"])
                     _, _, low, high = next(port for port in p.ports if port[0] == name)
                     p.set(**{name: int(random.integers(low, high + 1))})
                 if random.random() < 0.002:
@@ -180,6 +180,83 @@ class Midi(unittest.TestCase):
 
 # measured: found 0.858, frame 0.801, latency 43 ms
 LIMITS = {"found": 0.80, "frame": 0.76, "latency_ms": 70.0}
+
+
+class SingleNote(unittest.TestCase):
+    """The switch for one note at a time (single.c), and the direct sound that covers for the synth."""
+
+    def play(self, signal, rate=48000, **controls):
+        plugin = Plugin(rate, midi_notes=2, range_low=23, range_high=88, single_note=1, **controls)
+        plugin.run(signal)
+        return plugin
+
+    def test_every_note_from_the_b_string_of_a_bass(self):
+        for note in (23, 25, 28, 33, 40, 52, 64, 76, 88):
+            for worker in (0, None):
+                plugin = self.play(pluck(note, seconds=0.7, length=1.4), worker=worker)
+                self.assertEqual([n for _, n in started(plugin)], [note])
+                self.assertEqual(plugin.sounding(), set())
+                late = (started(plugin)[0][0] / RATE - 0.2) * 1000
+                self.assertLess(late, 105 if note < 28 else 80 if note < 40 else 50, note)
+
+    def test_sooner_than_the_network(self):
+        for note in (40, 45, 52, 64):
+            plugin = Plugin(midi_notes=2, range_low=23, range_high=88)
+            plugin.run(pluck(note))
+            self.assertLess(started(self.play(pluck(note)))[0][0], started(plugin)[0][0] - 0.005 * RATE, note)
+
+    def test_a_line_is_one_note_at_a_time(self):
+        line = [40, 43, 45, 45, 47, 52]
+        signal = sum(pluck(note, seconds=0.28, at=0.2 + 0.3 * i, length=2.5) for i, note in enumerate(line))
+        plugin = self.play(signal)
+        self.assertEqual([n for _, n in started(plugin)], line)
+        sounding = 0
+        for _, status, *_ in plugin.midi:
+            sounding += 1 if status & 0xF0 == ON else -1
+            self.assertLessEqual(sounding, 1)
+
+    def test_velocity_follows_the_level(self):
+        found = [[m[3] for m in self.play(pluck(45, level=level)).midi if m[1] & 0xF0 == ON][0] for level in (0.01, 0.2)]
+        self.assertLess(found[0], found[1] - 20, found)
+
+    def test_changing_the_detector_ends_the_notes(self):
+        plugin = Plugin()
+        signal = pluck(45, seconds=1.5, length=1.4)
+        plugin.run(signal[: int(0.6 * RATE)])
+        self.assertEqual(len(plugin.sounding()), 1)
+        plugin.set(single_note=1)
+        plugin.run(signal[int(0.6 * RATE): int(0.603 * RATE)])
+        self.assertEqual(plugin.sounding(), set())
+        plugin.run(signal[int(0.603 * RATE):])
+        self.assertEqual(started(plugin)[-1][1], 45)
+
+    def test_range_out_has_the_harmonics(self):
+        signal = pluck(45, seconds=0.8)
+        f = float(measure.hz(45))
+        for heavy in (0, 1):
+            _, _, separated = Plugin(range_low=40, range_high=52, heavy=heavy, single_note=1).run(signal)
+            for k in (1, 2, 3):
+                self.assertGreater(measure.db(power(separated, k * f) / power(signal, k * f)), -6, f"partial {k}")
+
+    def test_the_direct_sound_covers_for_the_synth(self):
+        """All of it until the note goes out, almost nothing after, and all of the next pick at once."""
+        signal = pluck(45, seconds=0.5, length=1.6) + pluck(50, seconds=0.5, at=0.75, length=1.6)
+        for single in (0, 1):
+            plugin = Plugin(hand_over=1, single_note=single, down1_level=-60, range_low=40, range_high=52)
+            out = plugin.run(signal)[0]
+            starts = [time for time, _ in started(plugin)]
+            self.assertEqual([n for _, n in started(plugin)], [45, 50])
+            level = lambda x, a, b: np.sqrt(np.mean(x[int(a): int(b)] ** 2))
+            for pick, note in zip((0.2 * RATE, 0.75 * RATE), starts):
+                self.assertGreater(level(out, pick + 0.004 * RATE, note) / level(signal, pick + 0.004 * RATE, note), 0.9)
+                quiet = note + 0.08 * RATE, pick + 0.4 * RATE
+                self.assertLess(level(out, *quiet) / level(signal, *quiet), 0.03)
+            self.assertLess(np.abs(np.diff(out)).max(), 1.2 * np.abs(np.diff(signal)).max())
+
+    def test_nothing_covers_without_midi(self):
+        signal = pluck(45)
+        reference = Plugin(midi_notes=0).run(signal)[0]
+        self.assertTrue(np.array_equal(reference, Plugin(midi_notes=0, hand_over=1).run(signal)[0]))
 
 
 class Sound(unittest.TestCase):
@@ -250,47 +327,49 @@ class Sound(unittest.TestCase):
 
     def test_notes_do_not_wait_for_more_than_a_block(self):
         """With a worker that is quick, a note comes at most a block after the detector could tell it, whatever the block."""
-        def first_note(rate, signal, worker, block):
-            plugin = Plugin(rate, worker=worker, midi_notes=2, range_low=28, range_high=88)
+        def first_note(rate, signal, worker, block, single):
+            plugin = Plugin(rate, worker=worker, midi_notes=2, single_note=single, range_low=28, range_high=88)
             plugin.run(signal, block=block)
             return next(time for time, status, *_ in plugin.midi if status & 0xF0 == ON)
 
-        for rate in (44100, 48000, 96000):
+        for rate, single in ((44100, 0), (48000, 0), (96000, 0), (44100, 1), (48000, 1)):
             for at in (0.2, 0.2137, 0.2291):
                 signal = pluck(45, at=at, length=0.6)
-                soonest = first_note(rate, signal, None, 16)
+                soonest = first_note(rate, signal, None, 16, single)
                 for block in (32, 64, 128, 256, 512):
-                    with self.subTest(rate=rate, at=at, block=block):
-                        self.assertLessEqual(first_note(rate, signal, 0, block) - soonest, block + 16)
+                    with self.subTest(rate=rate, at=at, block=block, single=single):
+                        self.assertLessEqual(first_note(rate, signal, 0, block, single) - soonest, block + 16)
 
     def test_in_place_any_block_any_rate(self):
         for rate, heavy in ((44100, 0), (48000, 0), (96000, 0), (44100, 1), (48000, 1), (96000, 1)):
             signal = pluck(45)
-            reference = Plugin(rate, worker=None, heavy=heavy).run(signal, block=64)
-            same = Plugin(rate, worker=None, heavy=heavy).run(signal, block=64, in_place=True)
+            more = dict(heavy=heavy, single_note=heavy, hand_over=heavy)
+            reference = Plugin(rate, worker=None, **more).run(signal, block=64)
+            same = Plugin(rate, worker=None, **more).run(signal, block=64, in_place=True)
             for a, b in zip(reference, same):
                 self.assertTrue(np.array_equal(a, b))
             for block in (1, 17, 4096):
-                for a in Plugin(rate, heavy=heavy).run(signal, block=block):
+                for a in Plugin(rate, **more).run(signal, block=block):
                     self.assertTrue(np.isfinite(a).all())
 
     def test_bad_input(self):
-        for heavy in (0, 1):
-            with self.subTest(heavy=heavy):
+        for heavy, single in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            with self.subTest(heavy=heavy, single=single):
                 signal = pluck(45)
                 signal[5000:5100] = np.nan
                 signal[9000] = np.inf
-                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy)
+                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy, single_note=single, hand_over=single)
                 outputs = plugin.run(signal)
                 self.assertTrue(all(np.isfinite(o[12000:]).all() for o in outputs[1:]))
                 _, octaves, separated = plugin.run(pluck(45))
                 self.assertTrue(np.isfinite(octaves).all() and np.isfinite(separated).all())
                 self.assertGreater(np.abs(separated).max(), 0.01)
+                self.assertIn(45, {n for _, n in started(plugin)})
 
     def test_silence(self):
-        for heavy in (0, 1):
-            with self.subTest(heavy=heavy):
-                plugin = Plugin(midi_notes=2, heavy=heavy)
+        for heavy, single in ((0, 0), (1, 0), (0, 1)):
+            with self.subTest(heavy=heavy, single=single):
+                plugin = Plugin(midi_notes=2, heavy=heavy, single_note=single)
                 outputs = plugin.run(np.zeros(3 * RATE))
                 self.assertEqual(plugin.midi, [])
                 self.assertTrue(all(np.abs(o).max() < 1e-6 for o in outputs))

@@ -126,11 +126,13 @@ Range Octaver that **separates the notes of a range** and **sends them as MIDI**
 * **Range Out**: the notes of the range alone, as played, with their harmonics, about 5 to 14 ms later
 * **Normal** and **Heavy** modes: Heavy separates the range with a filter in each band, closer to the notes as played, for about half as much audio processing again
 * **MIDI Out**: the notes of the range or all of them, some 42 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
+* **Single note**: for a bass line or a solo, a detector of our own (YIN) in place of the network: 29 ms, down to the B string of a bass, a small part of the CPU
+* **Fade to synth**: the direct sound covers for the synth until its MIDI note goes out
 * The **octaves** of the range (−2, −1, +1) on Octave Out, **Lowest note only**, **Split outputs**, as in Range Octaver
 * The detector runs in the LV2 worker, away from the audio thread
 * **Settings page** with every control; 6 factory presets; the display widgets of Range Octaver
 * **Compared with basic-pitch**, on real recordings: [tools/midi-test](./tools/midi-test/README.md) (design, training, measurements, cost and limits). The detector was trained on guitar only ([GuitarSet](https://zenodo.org/records/3371780)), and it makes mistakes
-* Built and tested for the MOD Dwarf before the Heavy mode was added, not since; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
+* Built and tested for the MOD Dwarf before the Heavy and Single note modes were added, not since; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
 * [User manual](./plugins/resources/range-octaver-midi.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/range-octaver-midi.lv2/modgui/manual.html)
 
 <img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-demo.webp" alt="Range Octaver MIDI on a pedalboard">

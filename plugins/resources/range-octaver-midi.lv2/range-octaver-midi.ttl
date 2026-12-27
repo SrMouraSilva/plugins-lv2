@@ -1,8 +1,8 @@
 # Port indices: 0 in, 1 out, 2 octave_out, 3 range_out, 4 midi_out, 5 enabled, 6 range_low, 7 range_high, 8
 # lowest_only, 9 detection, 10 harmonics, 11 direct_level, 12 range_level, 13 down1_level, 14 down2_level, 15
 # up1_level, 16 tone, 17 split, 18 midi_notes, 19 midi_channel, 20 midi_transpose, 21 midi_velocity, 22 sensitivity,
-# 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6, 31 heavy. Keep
-# PortIndex in src/range-octaver-midi.c in step.
+# 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6, 31 heavy, 32
+# single_note, 33 hand_over. Keep PortIndex in src/range-octaver-midi.c in step.
 @prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
 @prefix atom:   <http://lv2plug.in/ns/ext/atom#> .
 @prefix midi:   <http://lv2plug.in/ns/ext/midi#> .
@@ -100,10 +100,10 @@ plug:group_midi
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 11 ;
+    lv2:microVersion 13 ;
 
     rdfs:comment """
-Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. It works best first in the chain, with a clean signal.
+Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. For one note at a time there is a quicker detector, and your own sound can cover for the synth until its note comes. It works best first in the chain, with a clean signal.
 """ ;
 
     lv2:port
@@ -597,4 +597,28 @@ Range Octaver MIDI separates the notes of a range from the rest of a guitar or b
         lv2:maximum 1 ;
         lv2:portProperty lv2:toggled , lv2:integer ;
         pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 32 ;
+        lv2:symbol "single_note" ;
+        lv2:name "Single note" ;
+        rdfs:comment "For playing one note at a time: a bass line, a solo. The note is found from the period of the sound instead of by the neural network: sooner, down to the B string of a five-string bass, and with less processing. It cannot tell chords: turn it off for them. It is used by MIDI Out and by Note detection. Assign it to a footswitch." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_range
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 33 ;
+        lv2:symbol "hand_over" ;
+        lv2:name "Fade to synth" ;
+        rdfs:comment "Hides the delay of MIDI. When you pick, your direct sound is heard on Out at once; when the MIDI note goes out it fades and leaves the synth alone, and it comes back when no note is out. Made for one note at a time: in a chord every pick brings all of your sound back. It does nothing while MIDI notes is Off." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_midi
     ] .

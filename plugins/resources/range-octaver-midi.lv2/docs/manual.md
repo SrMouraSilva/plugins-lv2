@@ -93,6 +93,8 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 | <span class="num">20</span>**MIDI Out** | The notes as MIDI. |
 | <span class="num">21</span>**Keys / Neck** | What the map looks like. It changes nothing in the sound and is saved with the pedalboard. |
 | <span class="num">22</span>**Heavy** | `Range Out` closer to the notes as you play them, for more of the device. Needs Detect notes. |
+| <span class="num">23</span>**Single note** | For one note at a time: found sooner, and down to the B string of a bass. Not for chords. |
+| <span class="num">24</span>**Fade to synth** | Your direct sound is heard until the MIDI note goes out, then the synth alone. |
 
 ## 3. Interactive manual
 
@@ -150,6 +152,20 @@ the device.
 **How well it separates, and how fast it hears,** is measured: see
 [the measurements](https://github.com/SrMouraSilva/plugins-lv2/blob/main/tools/midi-test/README.md).
 
+### Single note
+
+For a bass line or a solo, turn **Single note** on. The note is found from the period of the sound instead of by the neural network:
+
+* **sooner**: about 29 milliseconds after the pick instead of 42, on notes alone;
+* **lower**: down to **B0**, the B string of a five-string bass; the network starts at E1;
+* **lighter**: the detector takes a small part of what the network takes.
+
+![The Single note button on the pedal](images/step-single.webp)
+
+It hears one note only. In a chord it is lost: turn it off to play chords. Let go of a note before the next one, as strings that
+ring together confuse it too. On guitar solos it sends a few more wrong notes than the network (11 against 6 in 100 on our test
+recordings); on bass lines it makes fewer mistakes.
+
 ## 6. MIDI
 
 * A note is sent **some tens of milliseconds after you pick it** (see the Specifications): a computer needs to hear a few
@@ -164,6 +180,17 @@ the device.
 
 It **will make mistakes**: an extra note an octave or a fifth away, a quiet note missed, a fast phrase blurred. It is much
 better on clean, clearly picked notes.
+
+### Fade to synth
+
+A MIDI note leaves a little after the pick, and the synth starts late. **Fade to synth** covers that moment: you hear your
+direct sound on `Out` as soon as you pick, and when the MIDI note goes out it fades and leaves the synth alone. It comes back
+at once with the next pick, and when no note is out.
+
+![The Fade to synth button on the pedal](images/step-fade.webp)
+
+Use it with **Single note** and mix `Out` with the synth. In a chord, every pick brings all of your sound back. Notes that are not sent
+as MIDI (outside the range, with **Range**) are never faded, unless they sound with one that is.
 
 ## 7. The settings page
 
@@ -192,6 +219,8 @@ Assign the controls to your device with the buttons of the settings page:
 | Choose what goes out as MIDI | **MIDI notes**, to a footswitch |
 | Switch between chords and a single bass note | **Lowest note only**, to a footswitch |
 | Compare the two ways of separating the range | **Heavy mode**, to a footswitch |
+| Go from chords to a solo or a bass line | **Single note**, to a footswitch |
+| Go from your sound to the synth and back | **Fade to synth**, to a footswitch |
 | Move the split between bass and melody | **Range: highest note**, to a knob |
 | Bring the octave in and out | **-1 octave level**, to a knob or an expression pedal |
 | Bring the separated notes in and out | **Range Out level**, to a knob or an expression pedal |
@@ -283,6 +312,7 @@ note or two while you play them.
 ### Play the synth softly in
 
 MIDI notes arrive a little after the pick. A synth sound with a soft attack, or one doubled with your own sound, hides it.
+For a single line, use **Single note** and **Fade to synth**.
 
 ## 12. Questions & answers
 
@@ -302,7 +332,8 @@ detector misses is not muted. Narrow the range, lower **Harm.**, or mute what yo
 
 ### MIDI sends notes I did not play.
 
-Lower **Sensitivity**, play cleaner (before any drive), and use **Range** instead of **All**.
+Lower **Sensitivity**, play cleaner (before any drive), and use **Range** instead of **All**. If you play chords, check that
+**Single note** is off.
 
 ### Does it add latency?
 
@@ -318,13 +349,13 @@ MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: tur
 
 | Item | Value |
 |---|---|
-| Version | v1.0.11 |
+| Version | v1.0.13 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |
-| Range | B0 to E6 (MIDI 23 to 88); the detector hears E1 to E6 |
+| Range | B0 to E6 (MIDI 23 to 88); the detector hears E1 to E6, and B0 to E6 with Single note |
 | Audio delay | about 5 to 25 ms on Range Out and the octaves; none on the direct sound |
-| MIDI delay | about 42 ms after the pick on a single note (9 in 10 within 58 ms, measured on a computer); more in chords |
+| MIDI delay | about 42 ms after the pick on a single note (9 in 10 within 58 ms, measured on a computer); more in chords. With Single note: 29 ms (46 ms) |
 | Modes of Range Out | Normal, Heavy |
 | Polyphony | 8 notes |
 | Devices | MOD Dwarf, MOD Duo X |

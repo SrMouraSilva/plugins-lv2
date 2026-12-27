@@ -83,6 +83,10 @@
               <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="detection" title="Assign Note detection to a hardware control (a footswitch)" aria-label="Assign Note detection to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
             </div>
             <div class="roms-pill">
+              <button type="button" class="rom-chip roms-chip needs-detector" data-symbol="single_note" aria-pressed="false" title="For one note at a time: found sooner, and down to the B string of a bass">Single note</button>
+              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="single_note" title="Assign Single note to a hardware control (a footswitch)" aria-label="Assign Single note to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            </div>
+            <div class="roms-pill">
               <button type="button" class="rom-chip roms-chip needs-notes" data-symbol="heavy" aria-pressed="false" title="Range Out closer to the notes as you play them, for more processing">Heavy mode</button>
               <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="heavy" title="Assign Heavy mode to a hardware control (a footswitch)" aria-label="Assign Heavy mode to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
             </div>
@@ -106,14 +110,20 @@
               <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="range_level" aria-label="Range Out level" />
               <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="range_level" title="Assign Range Out level to a hardware control (a knob or an expression pedal)" aria-label="Assign Range Out level to a hardware control (a knob or an expression pedal)"><span class="roms-assign-state" aria-hidden="true"></span></button>
             </div>
-            <div class="roms-control needs-notes" data-control="harmonics">
-              <div class="roms-control-head"><span>Harmonics</span><output></output></div>
-              <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="harmonics" aria-label="Harmonics of the notes of the range" />
-              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="harmonics" title="Assign Harmonics to a hardware control (a knob)" aria-label="Assign Harmonics to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
-            </div>
-            <div class="roms-pill roms-split">
-              <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false">Split outputs</button>
-              <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+            <div class="roms-row">
+              <div class="roms-control needs-notes" data-control="harmonics">
+                <div class="roms-control-head"><span>Harmonics</span><output></output></div>
+                <input type="range" class="roms-slider" min="0" max="1000" step="1" data-symbol="harmonics" aria-label="Harmonics of the notes of the range" />
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="harmonics" title="Assign Harmonics to a hardware control (a knob)" aria-label="Assign Harmonics to a hardware control (a knob)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false">Split outputs</button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
+              <div class="roms-pill">
+                <button type="button" class="rom-chip roms-chip needs-midi" data-symbol="hand_over" aria-pressed="false" title="Your direct sound until the MIDI note goes out, then the synth alone">Fade to synth</button>
+                <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="hand_over" title="Assign Fade to synth to a hardware control (a footswitch)" aria-label="Assign Fade to synth to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
+              </div>
             </div>
           </div>
         </section>

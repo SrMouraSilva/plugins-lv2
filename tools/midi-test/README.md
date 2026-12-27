@@ -33,7 +33,8 @@ in ─┬─► run() (audio thread): filter bank ──► Range Out, Octave Ou
 | `midi-octaver/features.c` | Audio to one spectrum frame every 10 ms |
 | `midi-octaver/model.c`, `weights.h` | The network, one frame at a time |
 | `midi-octaver/notes.c` | Network output to note starts and ends |
-| `midi-octaver/engine.c` | The three above as one detector, and the velocity |
+| `midi-octaver/single.c` | The other detector, for one note at a time (section 2.4) |
+| `midi-octaver/engine.c` | The detectors behind one door, and the velocity |
 
 ### 2.1 The audio path
 
@@ -101,6 +102,17 @@ tried**.
 * If the worker falls a third of a second behind, the same happens.
 * Without the worker feature the detector runs inside `run()`, in lumps of one frame.
 
+### 2.4 One note at a time
+
+The port `single_note` puts `midi-octaver/single.c` in the place of the spectrum and the network. It is YIN (de Cheveigné and
+Kawahara, 2002), written from the paper: at 9.6 kHz, every 5 ms, the sound of the last 15 ms is compared with its past, and
+the first dip of the normalised difference under 0.15 is the period. A note starts when three looks in a row agree (ten if nothing
+was picked: a slide or a passing sound is not a new note), and it is struck again when the level rises 6 dB. After a note
+ends, its tail needs a new pick to count again. `sensitivity` moves the threshold and the level under which there is silence.
+
+`hand_over` (*Fade to synth*) is in `run()`: a pick is heard there from the power (6 dB over the last 40 ms), opens the direct sound
+within 1 ms, and the note-on that follows closes it (time constant 12 ms); without a note in 120 ms it closes again if another is still out.
+
 ## 3. Training
 
 ```bash
@@ -160,6 +172,15 @@ thresholds) and *live* (every 23 ms a window ending now, read some milliseconds 
 | C3 to B3 | 120 of 120 | 44 ms | 58 ms |
 | C4 to B4 | 149 of 150 | 41 ms | 54 ms |
 | C5 and up | 75 of 75 | 39 ms | 58 ms |
+
+With **Single note**, the same notes (`latency.py --single`):
+
+| MIDI, notes alone | heard | median | 90 % within |
+|---|---|---|---|
+| E2 to B2 | 33 of 33 | 38 ms | 59 ms |
+| C3 to B3 | 120 of 120 | 31 ms | 47 ms |
+| C4 to B4 | 149 of 150 | 26 ms | 39 ms |
+| C5 and up | 75 of 75 | 21 ms | 30 ms |
 
 The host's own buffers and the time a slower processor takes come on top. Notes alone are the easy case.
 
@@ -293,6 +314,22 @@ and −0.3 dB in the three ranges of section 5.3).
 What is still missed on the electric guitar: notes under 80 ms (24 % found; 79 % of those over 300 ms are), notes above E5 (26 %) and
 chords of six notes (32 %).
 
+### 5.6 One note at a time
+
+Real playing (`single.py`), the rules chosen on every other solo of GuitarSet player 04:
+
+| | detector | F1, 1 s | F1, 100 ms | right, of the notes sent | frame F1 | latency | 9 in 10 within |
+|---|---|---|---|---|---|---|---|
+| Solos of GuitarSet 05 | network | 0.950 | 0.920 | 94 % | 0.806 | 41 ms | 60 ms |
+| | **one note** | 0.924 | 0.910 | 89 % | 0.855 | **16 ms** | 58 ms |
+| Electric bass, 17 lines | network | 0.857 | 0.371 | 84 % | 0.616 | 109 ms | 170 ms |
+| | **one note** | **0.898** | 0.833 | 86 % | 0.739 | **59 ms** | 97 ms |
+| Chords of GuitarSet 05 | network | 0.875 | 0.797 | 93 % | 0.816 | 52 ms | 550 ms |
+| | one note | 0.153 | 0.109 | 33 % | 0.135 | 49 ms | 766 ms |
+
+(Latency from the annotation, which for the bass is before the sound: compare the two rows, do not read it as such.) The notes from B0 to
+D#1 were only tried on synthetic strings and slowed-down guitar.
+
 ## 6. Cost
 
 Measured on one performance core of an Apple M1, as a share of real time, on guitar audio at 48 kHz:
@@ -304,6 +341,7 @@ Measured on one performance core of an Apple M1, as a share of real time, on gui
 | The same, Heavy | 1.01 % |
 | Spectrum of the detector (worker) | 0.66 % |
 | Network, 1.08 million multiplications a frame (worker) | 0.86 % |
+| With Single note, in place of the last two (worker) | 0.07 % |
 
 The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range.
 

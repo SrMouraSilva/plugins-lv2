@@ -28,8 +28,8 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | Weights for short and struck-again notes only | **queued** | – |
 | Hearing the end of a note sooner | studied | not for the audio; a small gain for MIDI, mixed on real playing |
 | Only the sound after the pick | studied | large possible gain in polyphony, too many wrong notes as it is |
-| YIN for one note at a time | studied | worth it for single notes only; useless in chords |
-| Hiding the latency of the synth | studied | possible with the direct sound, for single lines |
+| YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
+| Hiding the latency of the synth | in the plugin: **Fade to synth**, off by default | the direct sound is heard until the note goes out |
 | Guessing a note before the network says it | studied | large gain in easy mixtures, but it leaks; not as it is |
 
 **Never checked on a real unit:** sound, latency and CPU on a MOD Dwarf. Every CPU figure here is from an Apple M1.
@@ -226,10 +226,24 @@ new notes: 9 to 19 % of the notes of a range start while another of it sounds. I
 
 ### 4.7 What to do with it
 
-1. **Single-note mode**: YIN, the B string, and a fade from the direct sound. Clear gain, small cost, no training.
+1. **Single-note mode**: YIN, the B string, and a fade from the direct sound. **Done** (4.8).
 2. **What the pick added, as an input of the network**, and train again with 3 seeds. The largest possible gain in polyphony.
 3. **A stricter early guess** for the Heavy filter. Up to 5 dB are there, if it can be made not to leak.
 4. The rule for damped strings, by register, for MIDI only.
+
+### 4.8 The single-note mode, built
+
+`midi-octaver/single.c`; numbers in the README (2.4, 5.1, 5.6). What was learnt on the way, on the solos of player 04:
+
+* With the rules of the study (4.4) it was fast but nervous: 74 % of the notes it sent were right. What helped: asking for ten looks in a row
+  when nothing was picked, and not letting the tail of a note that ended start it again. 84 % after that.
+* The optimum is flat: no value of the tuning moves the score by more than 0.015 around the chosen one. Of ties, the quicker was taken.
+* Most of the wrong notes that are left are at the change of a note, a semitone or two away (slides the annotation counts as one note), or an
+  octave away.
+* The gain is not the same everywhere: 11 ms on notes alone from E2 to B2 and 18 ms from C5 up; only 8 ms on one synthetic note (E3).
+
+Left to try: a real five-string bass; the likely note of the first look as a source for the Heavy filter; and telling a chord from a note to
+choose the detector by itself (the study says YIN alone cannot).
 
 ## 5. What was read
 

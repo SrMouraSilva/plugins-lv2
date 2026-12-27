@@ -72,7 +72,8 @@ const ROM_PINS = [['.rom-playing', 1, 0], ['.rom-end[data-end="range_low"]', 0, 
   ['.rom-knob[data-symbol="down1_level"]', 1, .72], ['.rom-knob[data-symbol="tone"]', 1, .72], ['.rom-chip[data-symbol="lowest_only"]'],
   ['.rom-chip[data-symbol="detection"]'], ['.rom-chip[data-symbol="split"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1],
   ['.mod-input', .9, 1.4], ['.mod-output', .62, .5], ['.mod-output:nth-child(2)', .62, .5], ['.mod-output:nth-child(3)', .62, .5],
-  ['.mod-output:last-child', .62, .5], ['.rom-views', 1, 0], ['.rom-chip[data-symbol="heavy"]']];
+  ['.mod-output:last-child', .62, .5], ['.rom-views', 1, 0], ['.rom-chip[data-symbol="heavy"]'],
+  ['.rom-chip[data-symbol="single_note"]'], ['.rom-chip[data-symbol="hand_over"]']];
 
 export const shots = {
   'range-octaver-midi': [
@@ -93,6 +94,15 @@ export const shots = {
     // Note detection
     icon('step-detect.webp', '.range-octaver-midi', {
       setup: ROM_PLAYING, highlight: ['.rom-chip[data-symbol="detection"]'], finger: '.rom-chip[data-symbol="detection"]',
+    }),
+    // One note at a time, and the direct sound that covers for the synth
+    icon('step-single.webp', '.range-octaver-midi', {
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'single_note', value: 1 })`], highlight: ['.rom-chip[data-symbol="single_note"]'],
+      finger: '.rom-chip[data-symbol="single_note"]',
+    }),
+    icon('step-fade.webp', '.range-octaver-midi', {
+      setup: [...ROM_PLAYING, `send({ type: 'change', symbol: 'hand_over', value: 1 })`], highlight: ['.rom-chip[data-symbol="hand_over"]'],
+      finger: '.rom-chip[data-symbol="hand_over"]',
     }),
     // Normal and Heavy
     icon('step-heavy.webp', '.range-octaver-midi', {

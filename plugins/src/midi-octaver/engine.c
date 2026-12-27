@@ -8,6 +8,7 @@
 #include "features.h"
 #include "model.h"
 #include "notes.h"
+#include "single.h"
 
 // The thresholds chosen on the validation recordings (tools/midi-test/evaluate.py tune; results/settings.json)
 #define SETTINGS_ON 0.85f
@@ -28,6 +29,9 @@
 #define VELOCITY_RANGE_DB 40.0f
 
 struct MoEngine {
+    MoSingle *alone;            // the detector for one note at a time...
+    bool single;                // ...when it is the one in use
+    int likely_alone;           // the note of its second list, 0 none
     MoFeatures *features;
     MoModel *model;
     MoNotes notes, likely;
@@ -42,7 +46,8 @@ MoEngine *mo_engine_new(double sample_rate)
         return NULL;
     self->features = mo_features_new(sample_rate);
     self->model = mo_model_new();
-    if (!self->features || !self->model) {
+    self->alone = mo_single_new(sample_rate, NULL);
+    if (!self->features || !self->model || !self->alone) {
         mo_engine_free(self);
         return NULL;
     }
@@ -56,6 +61,7 @@ void mo_engine_free(MoEngine *self)
         return;
     mo_features_free(self->features);
     mo_model_free(self->model);
+    mo_single_free(self->alone);
     free(self);
 }
 
@@ -65,11 +71,21 @@ void mo_engine_reset(MoEngine *self)
     mo_model_reset(self->model);
     mo_notes_reset(&self->notes);
     mo_notes_reset(&self->likely);
+    mo_single_reset(self->alone);
+    self->likely_alone = 0;
 }
 
-uint32_t mo_engine_frame_samples(const MoEngine *self)
+void mo_engine_single(MoEngine *self, bool single)
 {
-    return mo_features_frame_samples(self->features);
+    if (single == self->single)
+        return;
+    self->single = single;
+    mo_engine_reset(self);
+}
+
+uint32_t mo_engine_frame_samples(const MoEngine *self, bool single)
+{
+    return single ? mo_single_step_samples(self->alone) : mo_features_frame_samples(self->features);
 }
 
 void mo_engine_sensitivity(MoEngine *self, float sensitivity)
@@ -90,6 +106,14 @@ void mo_engine_sensitivity(MoEngine *self, float sensitivity)
     self->likely_settings.on = self->likely_settings.onset = powf(LIKELY_ON, power);
     self->likely_settings.off = powf(LIKELY_OFF, power);
     self->likely_settings.again = 2.0f; // never: a note struck again is still there
+    mo_single_sensitivity(self->alone, s);
+}
+
+// (of a level in dBFS)
+static uint8_t velocity_at(float db)
+{
+    const float share = (db - SOFTEST_DB) / VELOCITY_RANGE_DB;
+    return (uint8_t)(20.0f + 107.0f * (share > 0.0f ? (share < 1.0f ? share : 1.0f) : 0.0f));
 }
 
 // How hard the note was played, from the level of its first harmonics in the spectrum
@@ -105,8 +129,31 @@ static uint8_t velocity_of(const MoEngine *self, int note)
     }
     // a frame value is relative to the reference: 1 at its level, 0 fifty dB below
     const float db = mo_features_reference(self->features) + (loudest - 1.0f) * 50.0f;
-    const float share = (db - SOFTEST_DB) / VELOCITY_RANGE_DB;
-    return (uint8_t)(20.0f + 107.0f * (share > 0.0f ? (share < 1.0f ? share : 1.0f) : 0.0f));
+    return velocity_at(db);
+}
+
+static void process_single(MoEngine *self, const float *in, uint32_t samples, MoEmit emit, void *context)
+{
+    MoSingleEvent found[MO_SINGLE_EVENTS];
+    MoEvent events[MO_SINGLE_EVENTS + 2];
+    while (samples > 0) {
+        int count = 0;
+        const uint32_t taken = mo_single_process(self->alone, in, samples, found, &count);
+        in += taken;
+        samples -= taken;
+        for (int i = 0; i < count; i++)
+            events[i] = (MoEvent){found[i].note, found[i].on, found[i].on ? velocity_at(found[i].level_db) : 0, 0};
+        const int likely = mo_single_likely(self->alone);
+        if (likely != self->likely_alone) {
+            if (self->likely_alone)
+                events[count++] = (MoEvent){(uint8_t)self->likely_alone, 0, 0, 1};
+            if (likely)
+                events[count++] = (MoEvent){(uint8_t)likely, 1, 0, 1};
+            self->likely_alone = likely;
+        }
+        if (count > 0)
+            emit(context, events, count);
+    }
 }
 
 void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit emit, void *context)
@@ -115,6 +162,10 @@ void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit
     MoNoteEvent found[MO_MAX_EVENTS];
     MoEvent events[MO_MAX_EMITTED];
 
+    if (self->single) {
+        process_single(self, in, samples, emit, context);
+        return;
+    }
     while (samples > 0) {
         int ready = 0;
         const uint32_t taken = mo_features_process(self->features, in, samples, self->frame, &ready);

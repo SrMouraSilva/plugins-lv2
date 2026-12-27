@@ -77,6 +77,34 @@
    ]
   },
   {
+   "id": "single",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"single_note\"]",
+   "title": "Single note",
+   "kicker": "On the pedalboard",
+   "text": "For **one note at a time**: a bass line, a solo. The note is found sooner, and down to the B string of a bass. Turn it off for chords.",
+   "links": [
+    {
+     "label": "Single note",
+     "href": "#single-note"
+    }
+   ]
+  },
+  {
+   "id": "fade",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"hand_over\"]",
+   "title": "Fade to synth",
+   "kicker": "On the pedalboard",
+   "text": "Your direct sound is heard until the MIDI note goes out, then it fades and leaves **the synth alone**.",
+   "links": [
+    {
+     "label": "Fade to synth",
+     "href": "#fade-to-synth"
+    }
+   ]
+  },
+  {
    "id": "heavy",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"heavy\"]",
@@ -221,7 +249,7 @@
    "view": "settings",
    "select": ".roms-pill",
    "title": "Switches",
-   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Heavy mode** makes `Range Out` closer to what you play, for more of the device; **Split outputs** keeps the octaves off `Out`.",
+   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Heavy mode** makes `Range Out` closer to what you play, for more of the device; **Single note** finds one note at a time, sooner; **Split outputs** keeps the octaves off `Out`; **Fade to synth** fades your direct sound when the MIDI note goes out.",
    "kicker": "Settings page",
    "links": [
     {

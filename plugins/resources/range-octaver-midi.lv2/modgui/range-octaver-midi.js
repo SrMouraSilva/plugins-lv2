@@ -23,7 +23,7 @@ function (event, funcs) {
     sensitivity: { min: 0, max: 100, value: 50, step: 1 },          // only on the settings page
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
-  const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy'];
+  const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy', 'single_note', 'hand_over'];
   const HEARD = 6;                             // the output ports note_1 to note_6
   const SHOWN_NAMES = 3;                       // names that fit the readout
   const TRANSPOSE_LIMIT = 36;
@@ -127,6 +127,8 @@ function (event, funcs) {
       root.setAttribute('data-view', neck ? 'neck' : 'keys');
       root.classList.toggle('is-bypassed', state.bypass);
       root.classList.toggle('is-deaf', !listening);
+      root.classList.toggle('is-mute', values.midi_notes < 0.5);
+      root.classList.toggle('is-idle', !listening && values.midi_notes < 0.5);
     });
     el.ends.forEach((end) => {
       setText(end.querySelector('.rom-end-note'), noteName(values[end.getAttribute('data-end')]));

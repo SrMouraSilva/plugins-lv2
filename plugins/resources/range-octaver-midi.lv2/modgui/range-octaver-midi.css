@@ -22,7 +22,7 @@
   --rom-amber-ink: #241500;
 
   --rom-width: 580px;
-  --rom-height: 456px;
+  --rom-height: 498px;
 
   font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
@@ -439,7 +439,7 @@
 
 .rom-switches {
   display: grid;
-  grid-template-columns: 1.1fr 1.15fr 0.7fr 1.25fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 
@@ -541,7 +541,9 @@
 .rom-transpose { grid-template-columns: auto 40px 40px 40px; column-gap: 6px; }
 
 /* what needs the notes is faded while they are not listened for */
-.range-octaver-midi.is-deaf .needs-notes { opacity: 0.45; }
+.range-octaver-midi.is-deaf .needs-notes,
+.range-octaver-midi.is-idle .needs-detector,
+.range-octaver-midi.is-mute .needs-midi { opacity: 0.45; }
 
 
 /* ---------------------------------------------------------------------------------------------------------------------
@@ -1240,7 +1242,8 @@
 }
 
 .roms .roms-chip { height: 44px; padding: 0 16px; border-radius: 14px; font-size: 12px; white-space: nowrap; }
-.roms .roms-split { align-self: start; justify-self: start; }
+.roms .roms-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.roms .roms-row > .roms-control { flex: 1 1 240px; }
 
 /* The sliders and the other controls: as many columns as there is room for */
 .roms-controls {
@@ -1333,7 +1336,9 @@
 .roms-stepper { display: grid; grid-template-columns: 48px 56px 48px; align-items: center; gap: 4px; }
 .roms .roms-stepper output { display: block; color: var(--rs-text); font-size: 20px; font-weight: 800; text-align: center; }
 
-.roms.is-deaf .needs-notes { opacity: 0.45; }
+.roms.is-deaf .needs-notes,
+.roms.is-idle .needs-detector,
+.roms.is-mute .needs-midi { opacity: 0.45; }
 
 /* Narrow */
 .roms[data-w="s"] .roms-glance { gap: 14px; }
