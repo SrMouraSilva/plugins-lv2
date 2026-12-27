@@ -68,7 +68,8 @@ typedef enum {
     PORT_MAP_VIEW,             // how the pedal draws the notes: nothing here depends on it
     PORT_LOWEST_NOTE,
     PORT_NOTE_1,
-    PORT_COUNT = PORT_NOTE_1 + SHOWN
+    PORT_HEAVY = PORT_NOTE_1 + SHOWN,   // new ports go at the end: the others are in pedalboards
+    PORT_COUNT
 } PortIndex;
 
 typedef enum { MIDI_OFF, MIDI_RANGE, MIDI_ALL } MidiNotes;
@@ -496,6 +497,7 @@ static void run(LV2_Handle instance, uint32_t samples)
         .up1 = gain_of(self, PORT_UP1),
         .notes = smart ? &self->notes : NULL,
         .harmonics = value(self, PORT_HARMONICS, 0.0f, 100.0f) / 100.0f,
+        .heavy = value(self, PORT_HEAVY, 0.0f, 1.0f) > 0.5f,
     };
     const float tone = value(self, PORT_TONE, 100.0f, 4000.0f);
     if (tone != self->tone_hz)

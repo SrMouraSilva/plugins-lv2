@@ -192,28 +192,45 @@ class Sound(unittest.TestCase):
 
     def test_range_out_holds_the_range(self):
         signal = pluck(45, seconds=0.8) + pluck(68, seconds=0.8)
-        plugin = Plugin(range_low=40, range_high=52)
-        _, _, separated = plugin.run(signal)
         f_in, f_out = float(measure.hz(45)), float(measure.hz(68))
-        for k in (1, 2, 3):
-            self.assertGreater(measure.db(power(separated, k * f_in) / power(signal, k * f_in)), -6, f"partial {k}")
-        # the other note is a semitone from the fourth harmonic of the note of the range, which is heard: -23 dB there
-        for k, limit in ((1, -20), (2, -25)):
-            self.assertLess(measure.db(power(separated, k * f_out) / power(signal, k * f_out)), limit, f"other {k}")
+        for heavy in (0, 1):
+            _, _, separated = Plugin(range_low=40, range_high=52, heavy=heavy).run(signal)
+            for k in (1, 2, 3):
+                self.assertGreater(measure.db(power(separated, k * f_in) / power(signal, k * f_in)), -6, f"partial {k}")
+            # the other note is a semitone from the fourth harmonic of the note of the range, which is heard: -23 dB there
+            for k, limit in ((1, -20), (2, -25)):
+                self.assertLess(measure.db(power(separated, k * f_out) / power(signal, k * f_out)), limit, f"other {k}")
 
     def test_range_out_is_the_note_as_played(self):
-        """A note of the range and one outside it whose harmonics fall near: the range is close to its note alone. (It was 7
-        to 8.2 dB before Range Out had a filter for each band.)"""
+        """A note of the range and one outside it whose harmonics fall near: the range is close to its note alone, the more so
+        in the heavy mode."""
         for inside, outside in ((45, 68), (45, 61), (43, 59), (47, 64)):
             wanted = pluck(inside, seconds=1.2)
-            _, _, separated = Plugin(range_low=40, range_high=52).run(wanted + pluck(outside, seconds=1.2))
-            estimate, reference, _ = separation.aligned(separated, wanted)
-            self.assertGreater(separation.si_sdr(estimate, reference), 9.2, f"{inside} with {outside}")
+            for heavy, limit in ((0, 6.5), (1, 9.2)):
+                plugin = Plugin(range_low=40, range_high=52, heavy=heavy)
+                _, _, separated = plugin.run(wanted + pluck(outside, seconds=1.2))
+                estimate, reference, _ = separation.aligned(separated, wanted)
+                self.assertGreater(separation.si_sdr(estimate, reference), limit, f"{inside} with {outside}, heavy {heavy}")
+
+    def test_heavy_changes_only_range_out_and_without_a_click(self):
+        signal = pluck(45, seconds=1.0, length=1.4) + pluck(68, seconds=1.0, length=1.4)
+
+        def switch(plugin, start):
+            plugin.set(heavy=start // 6400 % 2)
+
+        plugins = [Plugin(range_low=40, range_high=52) for _ in range(2)]
+        plugins.append(Plugin(range_low=40, range_high=52, heavy=1))
+        runs = [plugin.run(signal, each_block=switch if i == 1 else None) for i, plugin in enumerate(plugins)]
+        for plugin, run in zip(plugins[1:], runs[1:]):
+            self.assertEqual(plugin.midi, plugins[0].midi)
+            self.assertTrue(np.array_equal(run[0], runs[0][0]) and np.array_equal(run[1], runs[0][1]))
+        steps = [np.abs(np.diff(run[2])).max() for run in runs]
+        self.assertLess(steps[1], 1.3 * max(steps[0], steps[2]))
 
     def test_harmonics_need_detection(self):
         signal = pluck(45, seconds=0.8)
         f = float(measure.hz(45))
-        for changes in (dict(detection=0), dict(harmonics=0)):
+        for changes in (dict(detection=0), dict(harmonics=0), dict(detection=0, heavy=1), dict(harmonics=0, heavy=1)):
             _, _, separated = Plugin(range_low=40, range_high=47, **changes).run(signal)
             self.assertGreater(measure.db(power(separated, f) / power(signal, f)), -4, changes)
             self.assertLess(measure.db(power(separated, 3 * f) / power(signal, 3 * f)), -25, changes)
@@ -247,35 +264,39 @@ class Sound(unittest.TestCase):
                         self.assertLessEqual(first_note(rate, signal, 0, block) - soonest, block + 16)
 
     def test_in_place_any_block_any_rate(self):
-        for rate in (44100, 48000, 96000):
+        for rate, heavy in ((44100, 0), (48000, 0), (96000, 0), (44100, 1), (48000, 1), (96000, 1)):
             signal = pluck(45)
-            reference = Plugin(rate, worker=None).run(signal, block=64)
-            same = Plugin(rate, worker=None).run(signal, block=64, in_place=True)
+            reference = Plugin(rate, worker=None, heavy=heavy).run(signal, block=64)
+            same = Plugin(rate, worker=None, heavy=heavy).run(signal, block=64, in_place=True)
             for a, b in zip(reference, same):
                 self.assertTrue(np.array_equal(a, b))
             for block in (1, 17, 4096):
-                for a in Plugin(rate).run(signal, block=block):
+                for a in Plugin(rate, heavy=heavy).run(signal, block=block):
                     self.assertTrue(np.isfinite(a).all())
 
     def test_bad_input(self):
-        signal = pluck(45)
-        signal[5000:5100] = np.nan
-        signal[9000] = np.inf
-        plugin = Plugin(harmonics=100, up1_level=0, down2_level=0)
-        outputs = plugin.run(signal)
-        self.assertTrue(all(np.isfinite(o[12000:]).all() for o in outputs[1:]))
-        _, octaves, separated = plugin.run(pluck(45))
-        self.assertTrue(np.isfinite(octaves).all() and np.isfinite(separated).all())
-        self.assertGreater(np.abs(separated).max(), 0.01)
+        for heavy in (0, 1):
+            with self.subTest(heavy=heavy):
+                signal = pluck(45)
+                signal[5000:5100] = np.nan
+                signal[9000] = np.inf
+                plugin = Plugin(harmonics=100, up1_level=0, down2_level=0, heavy=heavy)
+                outputs = plugin.run(signal)
+                self.assertTrue(all(np.isfinite(o[12000:]).all() for o in outputs[1:]))
+                _, octaves, separated = plugin.run(pluck(45))
+                self.assertTrue(np.isfinite(octaves).all() and np.isfinite(separated).all())
+                self.assertGreater(np.abs(separated).max(), 0.01)
 
     def test_silence(self):
-        plugin = Plugin(midi_notes=2)
-        outputs = plugin.run(np.zeros(3 * RATE))
-        self.assertEqual(plugin.midi, [])
-        self.assertTrue(all(np.abs(o).max() < 1e-6 for o in outputs))
-        noise = (np.random.default_rng(1).standard_normal(3 * RATE) * 1e-4).astype(np.float32)
-        plugin.run(noise)
-        self.assertEqual(plugin.midi, [], "a quiet hiss makes notes")
+        for heavy in (0, 1):
+            with self.subTest(heavy=heavy):
+                plugin = Plugin(midi_notes=2, heavy=heavy)
+                outputs = plugin.run(np.zeros(3 * RATE))
+                self.assertEqual(plugin.midi, [])
+                self.assertTrue(all(np.abs(o).max() < 1e-6 for o in outputs))
+                noise = (np.random.default_rng(1).standard_normal(3 * RATE) * 1e-4).astype(np.float32)
+                plugin.run(noise)
+                self.assertEqual(plugin.midi, [], "a quiet hiss makes notes")
 
 
 if __name__ == "__main__":

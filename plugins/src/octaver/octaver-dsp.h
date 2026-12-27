@@ -44,7 +44,7 @@ typedef struct {
 // chosen by their frequency alone.
 typedef struct {
     uint8_t sounding[128];   // 1 for each MIDI note that is sounding
-    uint8_t likely[128];     // the same, believed more easily, for the range output: there a note too many does no harm unless
+    uint8_t likely[128];     // the same, believed more easily, for `heavy`: there a note too many does no harm unless
                              // it is at a harmonic of another, and those are only taken when they are in `sounding` too
 } OctaverNotes;
 
@@ -56,12 +56,15 @@ typedef struct {
     float down2;             // linear gains of the voices
     float down1;
     float up1;
-    // With the notes known: a band of the range that carries a harmonic of a note outside it is muted in the octaves
-    // (unless a note of the range sounds there), and the range at its own pitch is separated by the harmonics of the notes
-    // (note-filter.h), those of the notes of the range being heard at this level (0 to 1). NULL: neither. The sound never
-    // waits for the notes: a band follows its frequency until they say otherwise.
+    // With the notes known: a band of the range that carries a harmonic of a note outside it is muted (unless a note of
+    // the range sounds there), and in the range at its own pitch (not in the octaves) the harmonics of the notes of the
+    // range are heard too, at `harmonics` (0 to 1). NULL: neither. The sound never waits for the notes: a band follows its
+    // frequency until they say otherwise.
     const OctaverNotes *notes;
     float harmonics;
+    // The range at its own pitch, separated by a filter in each band (note-filter.h) instead of hearing or muting whole
+    // bands: closer to the notes as played, for about half as much processing again
+    bool heavy;
 } OctaverSettings;
 
 typedef struct Octaver Octaver;

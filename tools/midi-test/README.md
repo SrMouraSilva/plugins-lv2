@@ -43,11 +43,13 @@ in the range. A band no note explains keeps that choice, so a note the detector 
 unless a note of the range sounds there. They are made without the harmonics of the notes of the range: with them, more of
 the other notes came through (3.5 % to 8.6 % of the notes outside E2–E3 octaved).
 
-**Range Out** (`octaver/note-filter.c`) does more, since what it should sound like is known:
+**Range Out** has two modes (the port `heavy`). In **Normal** a band is heard or muted as a whole, the harmonics of the notes of the range
+included, and the bands are added with the phase each one adds at its measured frequency taken out. **Heavy**
+(`octaver/note-filter.c`) does more, since what Range Out should sound like is known:
 
 1. **Fixed weights.** The bands are added with complex weights fitted once (least squares, when the plugin starts) so that
-   all of them together give the input back 6 ms later. Before, each band was turned by the phase it adds at the frequency it
-   measured; the attack, where that measure is not settled, came out wrong and late.
+   all of them together give the input back 6 ms later. In Normal the attack, where the frequency of a band is not settled yet,
+   comes out wrong and late.
 2. **Whose power is it?** The first eight harmonics of every likely note are placed, and their powers fitted to the powers of
    the bands (eight multiplicative steps, from a note whose harmonics lose 6 dB each).
 3. **A filter in each band** over its present and its past (three taps, 5 ms apart), recomputed every 5 ms: the one that best
@@ -55,7 +57,7 @@ the other notes came through (3.5 % to 8.6 % of the notes outside E2–E3 octave
    band apart; they only look back, so they add no delay. A harmonic two notes share is let through in part. The level of
    the 2nd and higher harmonics is the `harmonics` port.
 
-The filter goes by a **second list of notes**, with lower thresholds (0.5 to start, 0.3 to go on, instead of 0.85 and 0.51):
+The two are mixed for 20 ms when the port changes, and only the one in use is computed. The filter goes by a **second list of notes**, with lower thresholds (0.5 to start, 0.3 to go on, instead of 0.85 and 0.51):
 for MIDI a wrong note is worse than a late one, here a note that does not sound just gets no power. The exception is a
 note at a harmonic of another (the detector often lights the twelfth for a moment), which would take a part of that harmonic: it
 only counts when the MIDI list has it too.
@@ -223,14 +225,14 @@ comes out anyway; `kept`: level of notes all in the range.
 | E2 to E3 | −4.6 | **5.7** (1.6) | 4.9 | 10.8 (4.1) |
 | C3 to B3 | −3.1 | **6.6** (3.1) | 5.9 | 12.1 (5.9) |
 
-In brackets, before Range Out had a filter for each band (section 2.1). `kept` goes from −6…−8 dB (the fundamental alone) to
+Heavy, and in brackets Normal (section 2.1). `kept` goes from −6…−8 dB (the fundamental alone) to
 −0.4…−1.1 dB (the whole note). `rest` is −35 to −38 dB with every method: **knowing the notes does not make the rejection of
 other notes better**; the rule by frequency already does it. What the notes give is the tone of the notes of the range, and
 which part of a shared band is theirs. Notes that come 45 ms late cost almost nothing (0 to 0.4 dB); 90 ms late, 3 dB. Most of what
 separates the detector from perfect notes is when a note starts and ends, not which note it is.
 
 Real playing (`playing.py`: GuitarSet, player 05): the level of the partials of the annotated notes in Range Out against the
-input, before and after.
+input, Normal → Heavy.
 
 | Range | fundamentals of the range | harmonics 2 to 4 of the range | of these, above −12 dB | other notes, above −12 dB |
 |---|---|---|---|---|
@@ -296,15 +298,15 @@ Measured on one performance core of an Apple M1, as a share of real time, on gui
 | Part | Share of a core |
 |---|---|
 | Range Octaver, range E2 to B2 (for scale) | 0.23 % |
-| Filter bank with notes, Range Out and octaves, range E1 to E6, six notes (audio thread) | 1.35 % |
+| Filter bank with notes, Range Out and octaves, range E1 to E6, six notes, Normal (audio thread) | 0.64 % |
+| The same, Heavy | 1.01 % |
 | Spectrum of the detector (worker) | 0.66 % |
 | Network, 1.08 million multiplications a frame (worker) | 0.86 % |
 
-The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range, and for
-the filters of Range Out (0.89 % before they were there).
+The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range.
 
 **On the MOD devices this was not measured.** Range Octaver takes 1 to 2 points of DSP load on a Dwarf; by that ratio the
-audio thread of this plugin would take about 6 to 12 points, and the worker 6 to 20 % of another core. The MOD Duo is not
+audio thread of this plugin would take about 4 to 8 points in Normal and 6 to 12 in Heavy, and the worker 6 to 20 % of another core. The MOD Duo is not
 expected to keep up with the detector. Memory: under 1 MB. For comparison, basic-pitch as published takes about 28 ms of
 two cores of the same M1 for each question about the latest audio, asked here every 23 ms.
 

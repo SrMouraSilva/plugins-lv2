@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """What Range Out keeps and what it lets through on real playing, with the built plugin.
 
-    python3 tools/midi-test/playing.py                            # the plugin built in plugins/resources
+    python3 tools/midi-test/playing.py                            # the plugin built in plugins/resources, in its two modes
     python3 tools/midi-test/playing.py path/to/another.so         # and another build of it, to compare
 
 GuitarSet, player 05 (not in the training), the first 20 s of every third take. There is no recording of the range alone to
@@ -35,9 +35,9 @@ def power(x, frequency):
 
 
 def judge(job):
-    take, binary, low, high = job
+    take, binary, low, high, heavy = job
     audio = take.audio()[: 20 * RATE]
-    separated = Plugin(binary=binary, worker=4, range_low=low, range_high=high, harmonics=100).run(audio)[2]
+    separated = Plugin(binary=binary, worker=4, range_low=low, range_high=high, harmonics=100, heavy=heavy).run(audio)[2]
     found = {kind: [] for kind in KINDS}
     for start in range(0, len(audio) - SIZE - DELAY, SIZE):
         a, b = start / RATE, (start + SIZE) / RATE
@@ -60,10 +60,10 @@ def judge(job):
 def main():
     takes = data.guitarset((data.TEST_PLAYER,))[::3]
     with ProcessPoolExecutor(3) as pool:
-        for binary in (str(BINARY), *sys.argv[1:]):
-            print(f"{binary}\n| Range | partials | median | a tenth below | above -12 dB |\n|---|---|---|---|---|")
+        for binary, heavy in [(b, h) for b in (str(BINARY), *sys.argv[1:]) for h in (0, 1)]:
+            print(f"{binary}, {'heavy' if heavy else 'normal'}\n| Range | partials | median | a tenth below | above -12 dB |\n|---|---|---|---|---|")
             for name, (low, high) in RANGES.items():
-                parts = list(pool.map(judge, [(take, binary, low, high) for take in takes]))
+                parts = list(pool.map(judge, [(take, binary, low, high, heavy) for take in takes]))
                 for kind in KINDS:
                     v = np.concatenate([p[kind] for p in parts])
                     print(f"| {name} | {kind} ({len(v)}) | {np.median(v):.1f} dB | {np.percentile(v, 10):.1f} dB | "

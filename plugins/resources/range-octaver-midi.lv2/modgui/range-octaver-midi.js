@@ -23,7 +23,7 @@ function (event, funcs) {
     sensitivity: { min: 0, max: 100, value: 50, step: 1 },          // only on the settings page
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
-  const SWITCHES = ['lowest_only', 'detection', 'split'];
+  const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy'];
   const HEARD = 6;                             // the output ports note_1 to note_6
   const SHOWN_NAMES = 3;                       // names that fit the readout
   const TRANSPOSE_LIMIT = 36;

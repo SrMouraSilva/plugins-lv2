@@ -439,7 +439,7 @@
 
 .rom-switches {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.1fr 1.15fr 0.7fr 1.25fr;
   gap: 8px;
 }
 
@@ -541,7 +541,7 @@
 .rom-transpose { grid-template-columns: auto 40px 40px 40px; column-gap: 6px; }
 
 /* what needs the notes is faded while they are not listened for */
-.range-octaver-midi.is-deaf .rom-control.needs-notes { opacity: 0.45; }
+.range-octaver-midi.is-deaf .needs-notes { opacity: 0.45; }
 
 
 /* ---------------------------------------------------------------------------------------------------------------------

@@ -47,16 +47,16 @@ MIXTURES = 120                      # for each range
 LIKELY = {"on": 0.5, "onset": 0.5, "off": 0.3, "again": 2.0}
 
 
-def process(audio, low, high, notes=None, harmonics=0.0, likely=None):
+def process(audio, low, high, notes=None, harmonics=0.0, likely=None, heavy=True):
     """(octave output, range output). `notes`: (known from, known until, pitch) in seconds, or None. `likely`: the same for
-    the list the filter of the range goes by (`notes` when it is not given)."""
+    the list the filter of the range goes by (`notes` when it is not given). `heavy`: with those filters, or the normal mode."""
     lib = octaver.library()
     dsp = octaver.Dsp(RATE)
     assert lib.octaver_with_range(dsp.handle)
     audio = np.ascontiguousarray(audio, np.float32)
     octaves, separated = np.zeros_like(audio), np.zeros_like(audio)
     known = octaver.Notes()
-    settings = octaver.Settings(low, high, False, False, 0.0, 1.0, 0.0, None, harmonics)
+    settings = octaver.Settings(low, high, False, False, 0.0, 1.0, 0.0, None, harmonics, heavy)
     changes = []
     if notes is not None:
         settings.notes = ctypes.pointer(known)
@@ -191,7 +191,7 @@ def main():
     methods = [("frequency", None, 0.0)]
     for name in args.detectors:
         detector = Detector(name, settings)
-        methods += [(f"{name} h{int(100 * h)}", detector, h) for h in args.harmonics]
+        methods += [(f"{name} h{int(100 * h)}{mode}", detector, h) for h in args.harmonics for mode in ("", " heavy")]
 
     def store(part, range_name, method, values):
         results.setdefault(part, {}).setdefault(range_name, {})[method] = {k: round(float(v), 3) for k, v in values.items()}
@@ -212,12 +212,13 @@ def main():
                     out = []
                     for take in (both, others, wanted):
                         found = likely = None
+                        heavy = method.endswith("heavy")
                         if detector is not None:
                             key = (detector.name, take.name)
                             if key not in known:
                                 known[key] = detector.of_mixture(take)
                             found, likely = known[key]
-                        out.append(process(take.audio(), low, high, found, harmonics, likely)[1])
+                        out.append(process(take.audio(), low, high, found, harmonics, likely, heavy)[1])
                     estimate, reference, lag = aligned(out[0], wanted.audio())
                     sdr.append(si_sdr(estimate, reference))
                     delay.append(lag * 1000)

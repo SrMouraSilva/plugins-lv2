@@ -1,8 +1,8 @@
 # Port indices: 0 in, 1 out, 2 octave_out, 3 range_out, 4 midi_out, 5 enabled, 6 range_low, 7 range_high, 8
 # lowest_only, 9 detection, 10 harmonics, 11 direct_level, 12 range_level, 13 down1_level, 14 down2_level, 15
 # up1_level, 16 tone, 17 split, 18 midi_notes, 19 midi_channel, 20 midi_transpose, 21 midi_velocity, 22 sensitivity,
-# 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6. Keep PortIndex in
-# src/range-octaver-midi.c in step.
+# 23 map_view, 24 lowest_note, 25 note_1, 26 note_2, 27 note_3, 28 note_4, 29 note_5, 30 note_6, 31 heavy. Keep
+# PortIndex in src/range-octaver-midi.c in step.
 @prefix lv2:    <http://lv2plug.in/ns/lv2core#> .
 @prefix atom:   <http://lv2plug.in/ns/ext/atom#> .
 @prefix midi:   <http://lv2plug.in/ns/ext/midi#> .
@@ -100,7 +100,7 @@ plug:group_midi
     # Raise the micro version whenever the modgui changes (MOD UI caches it for a year, keyed by this version)
     lv2:majorVersion 1 ;
     lv2:minorVersion 0 ;
-    lv2:microVersion 9 ;
+    lv2:microVersion 11 ;
 
     rdfs:comment """
 Range Octaver MIDI separates the notes of a range from the rest of a guitar or bass and sends them as MIDI. Set the lowest and the highest note of the range: Range Out carries those notes alone, as you play them, Octave Out gives them octaves below or above, and MIDI Out tells a synth which notes they are. A small neural network listens for the notes, after the ideas of Spotify's basic-pitch, and helps the separation: the sound never waits for it, MIDI notes follow some tens of milliseconds after the pick. It works best first in the chain, with a clean signal.
@@ -585,4 +585,16 @@ Range Octaver MIDI separates the notes of a range from the rest of a guitar or b
         lv2:minimum 0 ;
         lv2:maximum 127 ;
         lv2:portProperty lv2:integer
+    ] ,
+    [
+        a lv2:InputPort , lv2:ControlPort ;
+        lv2:index 31 ;
+        lv2:symbol "heavy" ;
+        lv2:name "Heavy mode" ;
+        rdfs:comment "How Range Out separates the notes. Off, the normal mode: each narrow band of the sound is heard or muted. On: a small filter in each band keeps what belongs to the notes of the range and cancels the rest, so the notes come out closer to how you played them, for more processing (about half as much again). It needs Note detection to be of use; the octaves and MIDI are the same in both modes. Assign it to a footswitch to compare." ;
+        lv2:default 0 ;
+        lv2:minimum 0 ;
+        lv2:maximum 1 ;
+        lv2:portProperty lv2:toggled , lv2:integer ;
+        pg:group plug:group_range
     ] .

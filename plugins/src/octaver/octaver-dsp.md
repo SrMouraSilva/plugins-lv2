@@ -218,3 +218,15 @@ mode. Final defaults: leak 2.1 %, hit 99.4 % on 12 recordings; delay about 17 ms
 * A mode that removes the selected notes from the direct sound ("drop" instead of "add") would need a reconstruction of
   the range good enough to subtract.
 * Low latency mode: wider or fewer-stage bands, perhaps only for the upper bands; measure with `tools/octaver-test`.
+
+## The range at its own pitch
+
+`octaver_process_split` also gives the notes of the range as played (Range Out of *Range Octaver MIDI*; Range Octaver does not
+use it). `octaver_with_range` gets it ready. Two ways, chosen by `OctaverSettings.heavy`:
+
+* **normal**: the bands are heard or muted as for the octaves, plus those that carry a harmonic of a note of the range, and are
+  added with the phase each one adds at its measured frequency taken out;
+* **heavy** ([`note-filter.c`](note-filter.c)): fixed weights fitted at start-up add the bands up to the input 6 ms late, and each
+  band goes through a filter over its present and its past (three taps, 5 ms apart), computed from the harmonics of the likely notes.
+
+Design and measurements: [`tools/midi-test`](../../../tools/midi-test/README.md), sections 2.1 and 5.3.

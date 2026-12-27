@@ -25,7 +25,8 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .
 
 <http://srmourasilva.github.io/plugins/range-octaver-midi#preset-separate-low-strings>
     a pset:Preset ;
@@ -48,7 +49,8 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .
 
 <http://srmourasilva.github.io/plugins/range-octaver-midi#preset-bass-amp-split>
     a pset:Preset ;
@@ -71,7 +73,8 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .
 
 <http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-bass>
     a pset:Preset ;
@@ -94,7 +97,8 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value -12 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .
 
 <http://srmourasilva.github.io/plugins/range-octaver-midi#preset-midi-all>
     a pset:Preset ;
@@ -117,7 +121,8 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .
 
 <http://srmourasilva.github.io/plugins/range-octaver-midi#preset-lowest-note>
     a pset:Preset ;
@@ -140,4 +145,5 @@
         [ lv2:symbol "midi_channel" ; pset:value 1 ] ,
         [ lv2:symbol "midi_transpose" ; pset:value 0 ] ,
         [ lv2:symbol "midi_velocity" ; pset:value 0 ] ,
-        [ lv2:symbol "sensitivity" ; pset:value 50 ] .
+        [ lv2:symbol "sensitivity" ; pset:value 50 ] ,
+        [ lv2:symbol "heavy" ; pset:value 0 ] .

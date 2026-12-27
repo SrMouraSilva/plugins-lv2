@@ -77,6 +77,20 @@
    ]
   },
   {
+   "id": "heavy",
+   "view": "pedalboard",
+   "select": ".rom-chip[data-symbol=\"heavy\"]",
+   "title": "Heavy",
+   "kicker": "On the pedalboard",
+   "text": "`Range Out` **closer to the notes as you play them**, for more of the device. Off is the normal mode. The octaves and MIDI are the same in both.",
+   "links": [
+    {
+     "label": "Normal and Heavy",
+     "href": "#normal-and-heavy"
+    }
+   ]
+  },
+  {
    "id": "split",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"split\"]",
@@ -207,7 +221,7 @@
    "view": "settings",
    "select": ".roms-pill",
    "title": "Switches",
-   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Split outputs** keeps the octaves off `Out`.",
+   "text": "**Lowest only** takes one note at a time; **Detect notes** listens for the notes to separate them better; **Heavy mode** makes `Range Out` closer to what you play, for more of the device; **Split outputs** keeps the octaves off `Out`.",
    "kicker": "Settings page",
    "links": [
     {

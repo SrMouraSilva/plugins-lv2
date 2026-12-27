@@ -92,6 +92,7 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 | <span class="num">19</span>**Range Out** | The notes of the range alone, at their own pitch. |
 | <span class="num">20</span>**MIDI Out** | The notes as MIDI. |
 | <span class="num">21</span>**Keys / Neck** | What the map looks like. It changes nothing in the sound and is saved with the pedalboard. |
+| <span class="num">22</span>**Heavy** | `Range Out` closer to the notes as you play them, for more of the device. Needs Detect notes. |
 
 ## 3. Interactive manual
 
@@ -127,6 +128,21 @@ The separation works in two steps.
 
 So the very start of a note is round, and its tone opens as it is recognised. A note the detector misses still goes through by
 its fundamental.
+
+### Normal and Heavy
+
+`Range Out` can separate the notes in two ways. They change nothing in the octaves or in MIDI.
+
+| Mode | How it separates | When to use it |
+|---|---|---|
+| **Normal** (Heavy off) | Each narrow band of the sound is heard or muted as a whole | On a full pedalboard, or when you only use the octaves or MIDI |
+| **Heavy** | Each band gets a small filter that keeps what belongs to the notes of the range and cancels the rest, even when two notes share the band | When `Range Out` is what you listen to: the notes keep more of their tone and attack |
+
+![The Heavy button on the pedal](images/step-heavy.webp)
+
+On recordings of real playing, the harmonics of the notes of the range come out 4 to 7 dB too low in Normal and about 1 dB too
+low in Heavy. The part of the plugin that makes the sound takes about half as much again (measured on a computer, not on a
+MOD unit). If your pedalboard is near its limit, stay in Normal.
 
 Turn **Detect notes** off to have only the first step. With **MIDI** also Off, the detector rests and the plugin takes less of
 the device.
@@ -175,6 +191,7 @@ Assign the controls to your device with the buttons of the settings page:
 | Turn the effect on and off | **Bypass** (the **On** footswitch of the pedal), to a footswitch |
 | Choose what goes out as MIDI | **MIDI notes**, to a footswitch |
 | Switch between chords and a single bass note | **Lowest note only**, to a footswitch |
+| Compare the two ways of separating the range | **Heavy mode**, to a footswitch |
 | Move the split between bass and melody | **Range: highest note**, to a knob |
 | Bring the octave in and out | **-1 octave level**, to a knob or an expression pedal |
 | Bring the separated notes in and out | **Range Out level**, to a knob or an expression pedal |
@@ -275,7 +292,8 @@ Check that the note is inside the range (amber on the map), that the **Range** k
 
 ### Range Out sounds dull.
 
-Turn **Detect notes** on and **Harm.** up. Without the detector only the fundamental of each note goes through.
+Turn **Detect notes** on and **Harm.** up. Without the detector only the fundamental of each note goes through. Then try
+**Heavy**, which keeps more of the harmonics.
 
 ### I hear a little of the other notes.
 
@@ -294,19 +312,20 @@ tens of milliseconds.
 ### Can it overload my device?
 
 The detector runs apart from the audio: if the device is too busy, notes come late or are missed, and the sound goes on. On a
-MOD Duo it may not keep up.
+MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: turn it off if you hear dropouts.
 
 ## 13. Specifications
 
 | Item | Value |
 |---|---|
-| Version | v1.0.9 |
+| Version | v1.0.11 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |
 | Range | B0 to E6 (MIDI 23 to 88); the detector hears E1 to E6 |
 | Audio delay | about 5 to 25 ms on Range Out and the octaves; none on the direct sound |
-| MIDI delay | about 45 ms after the pick on a single note (9 in 10 within 62 ms, measured on a computer); more in chords |
+| MIDI delay | about 42 ms after the pick on a single note (9 in 10 within 58 ms, measured on a computer); more in chords |
+| Modes of Range Out | Normal, Heavy |
 | Polyphony | 8 notes |
 | Devices | MOD Dwarf, MOD Duo X |
 | Display widgets | Range, Neck, Voices (MOD Dwarf and Duo X with the aLabs HMI widgets) |

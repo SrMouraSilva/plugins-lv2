@@ -124,12 +124,13 @@ A **polyphonic octaver that only octaves the notes you choose**, inspired by the
 Range Octaver that **separates the notes of a range** and **sends them as MIDI**. It listens for which notes are playing with a small neural network, after the ideas of Spotify's [basic-pitch](https://github.com/spotify/basic-pitch) (no code or weights of it), causal and made to run on a MOD unit. The sound never waits for it.
 
 * **Range Out**: the notes of the range alone, as played, with their harmonics, about 5 to 14 ms later
-* **MIDI Out**: the notes of the range or all of them, some 45 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
+* **Normal** and **Heavy** modes: Heavy separates the range with a filter in each band, closer to the notes as played, for about half as much audio processing again
+* **MIDI Out**: the notes of the range or all of them, some 42 ms after the pick on a single note (measured on a computer); channel, transpose, velocity, sensitivity
 * The **octaves** of the range (−2, −1, +1) on Octave Out, **Lowest note only**, **Split outputs**, as in Range Octaver
 * The detector runs in the LV2 worker, away from the audio thread
 * **Settings page** with every control; 6 factory presets; the display widgets of Range Octaver
 * **Compared with basic-pitch**, on real recordings: [tools/midi-test](./tools/midi-test/README.md) (design, training, measurements, cost and limits). The detector was trained on guitar only ([GuitarSet](https://zenodo.org/records/3371780)), and it makes mistakes
-* Builds for the MOD Dwarf without warnings and passes its tests on those binaries; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
+* Built and tested for the MOD Dwarf before the Heavy mode was added, not since; **not yet tried on a MOD unit**, and not expected to keep up on the MOD Duo
 * [User manual](./plugins/resources/range-octaver-midi.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/range-octaver-midi.lv2/modgui/manual.html)
 
 <img src="./plugins/resources/range-octaver-midi.lv2/docs/images/range-octaver-midi-demo.webp" alt="Range Octaver MIDI on a pedalboard">
