@@ -269,6 +269,38 @@ class Modes(unittest.TestCase):
                 self.assertLess(db(minimum[stopped].max() / linear[0]), -68)
 
 
+def factory_presets():
+    """What presets.ttl sets: {label: {control: value}}."""
+    blocks = (BINARY.parent / "presets.ttl").read_text().split("a pset:Preset")[1:]
+    return {re.search(r'rdfs:label "([^"]+)"', block)[1]:
+            {name: float(value) for name, value in re.findall(r'lv2:symbol "(\w+)" ; pset:value (-?[\d.]+)', block)}
+            for block in blocks}
+
+
+class Presets(unittest.TestCase):
+    def test_each_lists_every_control_and_is_in_the_manifest(self):
+        manifest = (BINARY.parent / "manifest.ttl").read_text()
+        presets = factory_presets()
+        self.assertEqual(list(presets), re.findall(r'rdfs:label "([^"]+)"', manifest))
+        self.assertEqual(re.findall(r"#preset-[\w-]+", (BINARY.parent / "presets.ttl").read_text()),
+                         re.findall(r"#preset-[\w-]+", manifest))
+        for label, controls in presets.items():
+            with self.subTest(preset=label):
+                self.assertEqual(set(controls), set(CONTROLS) - {"enabled"})
+
+    @unittest.skipUnless(HAS_RECORDINGS, "python3 tools/octaver-test/fetch_audio.py")
+    def test_they_are_about_as_loud_as_the_guitar(self):
+        excerpts = [take.audio[len(take.audio) // 3:][:8 * RATE] for take in takes()]
+        for label, controls in factory_presets().items():
+            with self.subTest(preset=label):
+                changes = []
+                for x in excerpts:
+                    out = Plugin(**controls).run(x)[RATE // 4:]
+                    changes.append(db(np.sqrt(np.mean(out ** 2) / np.mean(x[RATE // 4:] ** 2))))
+                    self.assertLess(db(np.abs(out).max() / np.abs(x).max()), 6, "peak (dB)")
+                self.assertLess(abs(np.median(changes)), 3, "level (dB)")
+
+
 class Host(unittest.TestCase):
     SIGNAL = chord([40, 52], seconds=1.0, amplitude=0.2)
 

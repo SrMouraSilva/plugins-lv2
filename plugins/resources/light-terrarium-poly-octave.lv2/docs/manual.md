@@ -83,7 +83,7 @@ with everything to play and to assign.
 
 * **Voices**: the four levels as sliders.
 * **Mode**: the four modes, with what each does and how long its octaves take.
-* **Saved presets**: save and load your settings.
+* **Saved presets**: load one of the six [factory presets](#7-factory-presets), or save and load your own.
 * On a small screen the page is split: use the **arrows** or the dots of the top bar, or swipe. **Close** leaves it.
 
 To put a control on a footswitch or a knob of your device, tap the **button with three sliders** beside it, choose the
@@ -113,7 +113,24 @@ plugin works the same without them.
 
 ![The states of Knobs](images/light-terrarium-poly-octave-voices-states.webp)
 
-## 7. Questions & answers
+## 7. Factory presets
+
+Load them in **Saved presets**, on the settings page, and turn the knobs from there.
+
+| Preset | Voices | Mode | For |
+|---|---|---|---|
+| **Deep chords** | Dry 0.0, Down 2 −5.5, Down 1 0.0 dB | Optimized | Both lower octaves under your chords |
+| **Guitar as a bass** | Down 1 +8.0 dB | Fast | Only the octave below: a bass line on the guitar |
+| **Heavy riff** | Dry 0.0, Down 1 +5.3 dB | Fast | A loud octave below that follows a riff closely |
+| **Only the octaves** | Down 2 −5.5, Down 1 +2.7, Up 1 +8.0 dB | Optimized | All the octaves without the guitar: try a reverb after it |
+| **Organ** | Dry −5.5, Down 2 −5.5, Down 1 +2.7, Up 1 +10.6 dB | Optimized | Every voice at once, for held chords |
+| **Twelve strings** | Dry 0.0, Up 1 +8.0 dB | Optimized | The octave above, in the manner of a 12-string guitar |
+
+A voice that is not listed is off. **Up 1** is turned up more than the others because its voice comes out weaker. On average,
+the presets play about as loud as your guitar.
+A preset also sets the mode, so choose yours again after loading one if you prefer another.
+
+## 8. Questions & answers
 
 ### I want only some notes to get the octave.
 
@@ -131,11 +148,11 @@ times less of the processor. Keep **Optimized** for playing, and use **Original*
 That is how the original effect sounds: its equaliser takes the octaves down by about 11 dB above 140 Hz and lifts the
 lows.
 
-## 8. Specifications
+## 9. Specifications
 
 | Item | Value |
 |---|---|
-| Version | v0.0.13 |
+| Version | v0.0.15 |
 | Audio | 1 input, 1 output |
 | Voices | −2, −1 and +1 octave, and the direct sound |
 | Modes | Original and Optimized (80 filter bands), Fast (56), Fastest (40) |
@@ -143,4 +160,5 @@ lows.
 | Devices | MOD Duo, MOD Duo X, MOD Dwarf |
 | Original project | schult/terrarium-poly-octave, commit bc7ddf3, MIT License, Steven Schulteis |
 | Maintainer | Paulo Mateus |
+| Factory presets | 6 |
 | Display widget | Knobs |

@@ -1,4 +1,5 @@
 @prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave>
@@ -6,3 +7,39 @@
     lv2:binary <light-terrarium-poly-octave.so> ;
     rdfs:seeAlso <light-terrarium-poly-octave.ttl> ,
                  <modgui.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-deep-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Deep chords" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-heavy-riff>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Heavy riff" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-guitar-as-bass>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Guitar as a bass" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-twelve-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Twelve strings" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-organ>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Organ" ;
+    rdfs:seeAlso <presets.ttl> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-only-octaves>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Only the octaves" ;
+    rdfs:seeAlso <presets.ttl> .

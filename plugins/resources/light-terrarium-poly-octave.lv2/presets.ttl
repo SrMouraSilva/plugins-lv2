@@ -1,0 +1,71 @@
+# Factory presets: each one lists every control port (but the bypass). The levels were chosen by measuring the output on real
+# recordings of a guitar: about as loud as the guitar itself. Up 1 is above the middle because its voice comes out weaker
+@prefix lv2:  <http://lv2plug.in/ns/lv2core#> .
+@prefix pset: <http://lv2plug.in/ns/ext/presets#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-deep-chords>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Deep chords" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0.5 ] ,
+        [ lv2:symbol "down2" ; pset:value 0.4 ] ,
+        [ lv2:symbol "down1" ; pset:value 0.5 ] ,
+        [ lv2:symbol "up1" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 1 ] .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-heavy-riff>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Heavy riff" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0.5 ] ,
+        [ lv2:symbol "down2" ; pset:value 0 ] ,
+        [ lv2:symbol "down1" ; pset:value 0.6 ] ,
+        [ lv2:symbol "up1" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 2 ] .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-guitar-as-bass>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Guitar as a bass" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0 ] ,
+        [ lv2:symbol "down2" ; pset:value 0 ] ,
+        [ lv2:symbol "down1" ; pset:value 0.65 ] ,
+        [ lv2:symbol "up1" ; pset:value 0 ] ,
+        [ lv2:symbol "mode" ; pset:value 2 ] .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-twelve-strings>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Twelve strings" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0.5 ] ,
+        [ lv2:symbol "down2" ; pset:value 0 ] ,
+        [ lv2:symbol "down1" ; pset:value 0 ] ,
+        [ lv2:symbol "up1" ; pset:value 0.65 ] ,
+        [ lv2:symbol "mode" ; pset:value 1 ] .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-organ>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Organ" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0.4 ] ,
+        [ lv2:symbol "down2" ; pset:value 0.4 ] ,
+        [ lv2:symbol "down1" ; pset:value 0.55 ] ,
+        [ lv2:symbol "up1" ; pset:value 0.7 ] ,
+        [ lv2:symbol "mode" ; pset:value 1 ] .
+
+<http://srmourasilva.github.io/plugins/light-terrarium-poly-octave#preset-only-octaves>
+    a pset:Preset ;
+    lv2:appliesTo <http://srmourasilva.github.io/plugins/light-terrarium-poly-octave> ;
+    rdfs:label "Only the octaves" ;
+    lv2:port
+        [ lv2:symbol "dry" ; pset:value 0 ] ,
+        [ lv2:symbol "down2" ; pset:value 0.4 ] ,
+        [ lv2:symbol "down1" ; pset:value 0.55 ] ,
+        [ lv2:symbol "up1" ; pset:value 0.65 ] ,
+        [ lv2:symbol "mode" ; pset:value 1 ] .

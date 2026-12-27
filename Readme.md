@@ -150,6 +150,7 @@ Polyphonic octaves for MOD units: the effect of [terrarium-poly-octave](https://
 * **Mode**: *Original* (the author's code, unchanged), *Optimized* (the default: sounds the same, rewritten in C), *Fast* (the octave down answers in about 14 ms instead of 22) and *Fastest* (about 11 ms; close notes blur a little more)
 * On a **MOD Dwarf**, with all voices up, one core spends about 17 % in Original, 6 % in Optimized, 4.5 % in Fast and 3.6 % in Fastest (2 to 4 % with the default knobs, but Original). Measured there; **not yet played with an instrument**
 * A **settings page** made for touch, with the voices, the modes, the assignments and the saved presets
+* 6 factory presets: *Deep chords*, *Heavy riff*, *Guitar as a bass*, *Twelve strings*, *Organ* and *Only the octaves*
 * **MOD Duo, Duo X and Dwarf** (and MOD Desktop); the knobs as a display widget where the device has the aLabs HMI widgets
 * [How it is built](./plugins/src/light-terrarium/README.md) and [how the rewritten modes were made and measured](./plugins/src/light-terrarium/lt-dsp.md)
 * [User manual](./plugins/resources/light-terrarium-poly-octave.lv2/docs/manual.md); the device opens the HTML version, [manual.html](./plugins/resources/light-terrarium-poly-octave.lv2/modgui/manual.html)
