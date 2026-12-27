@@ -60,7 +60,7 @@
    "select": ".rom-chip[data-symbol=\"lowest_only\"]",
    "title": "Take: All or Lowest",
    "kicker": "On the pedalboard",
-   "text": "Of the notes in the range, **Lowest** takes only the lowest one playing, in the audio and in MIDI (Range)."
+   "text": "Lit, **All** the notes of the range are taken. Dark, only the **Lowest** one playing, in the audio and in MIDI (Range)."
   },
   {
    "id": "detect",
@@ -82,7 +82,7 @@
    "select": ".rom-chip[data-symbol=\"single_note\"]",
    "title": "Playing: Chords or Single",
    "kicker": "On the pedalboard",
-   "text": "**Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. See the delay beside the MIDI jack change.",
+   "text": "Lit, it expects **Chords**. Dark, **Single** is for one note at a time: a bass line, a solo. The note is found sooner, and down to the B string of a bass. See the delay beside the MIDI jack change.",
    "links": [
     {
      "label": "Single note",
@@ -122,9 +122,9 @@
    "id": "split",
    "view": "pedalboard",
    "select": ".rom-chip[data-symbol=\"split\"]",
-   "title": "Octaves: Mixed or Split",
+   "title": "Octaves: Out + Oct or Oct only",
    "kicker": "On the pedalboard",
-   "text": "On **Split**, `Out` keeps only your direct sound; the octaves leave by **Octave Out**."
+   "text": "Which jacks the octaves leave by: **Out + Oct** is both, and on **Oct only** `Out` keeps just your direct sound."
   },
   {
    "id": "delay",
@@ -132,7 +132,7 @@
    "select": ".rom-delay",
    "title": "Delay",
    "kicker": "On the pedalboard",
-   "text": "About how late each output is **with the options you have selected**. Change **Playing** or the range and watch it.",
+   "text": "About how late each output is **with the options you have selected**, from the highest note of the range to the lowest: low notes take longer. The light of a jack is on while something leaves by it.",
    "links": [
     {
      "label": "How late each output is",
@@ -337,7 +337,7 @@
        "tap": ".rom-chip[data-symbol=\"split\"]"
       }
      ],
-     "text": "Set **Octaves** to **Split**: `Out` keeps your direct sound only."
+     "text": "Set **Octaves** to **Oct only**: `Out` keeps your direct sound only."
     }
    ]
   },

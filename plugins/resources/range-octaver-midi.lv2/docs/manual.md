@@ -68,13 +68,14 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <span class="pin" style="--x:49.0%;--y:72.0%">22</span>
 <span class="pin" style="--x:26.8%;--y:72.0%">23</span>
 <span class="pin" style="--x:71.6%;--y:72.0%">24</span>
-<span class="pin" style="--x:77.5%;--y:60.6%">25</span>
+<span class="pin" style="--x:75.8%;--y:60.6%">25</span>
 </div>
 <figcaption>Range Octaver MIDI with the range E2 to E3, hearing an E2 and a B2.</figcaption>
 </figure>
 
-The six keys light up in amber when they are on. Each has the word of its two states, the brighter one being what it does now; tap
-anywhere on the key to change it.
+Each of the six keys has the word of its two states: the brighter one is what it does now, and a tap anywhere on the key changes to
+the other. **Playing** is lit on **Chords** and **Take** on **All**. On a footswitch the light is the other way round for these two: they are the
+parameters *Single note* and *Lowest note only*, lit when only one note is taken.
 
 | Item | What it does |
 |---|---|
@@ -89,12 +90,12 @@ anywhere on the key to change it.
 | <span class="num">9</span>**Tone** | A low-pass filter on the octaves only, from 100 Hz (dark) to 4 kHz (open). |
 | <span class="num">10</span>**Take** (Lowest note only) | **All** the notes of the range, or only the **Lowest** one playing, in the audio and in MIDI (Range). |
 | <span class="num">11</span>**Detect** (Note detection) | **On** listens for the notes, to separate them better. |
-| <span class="num">12</span>**Octaves** (Split outputs) | **Mixed**: in `Out` too. **Split**: they leave only by `Octave Out`. |
+| <span class="num">12</span>**Octaves** (Split outputs) | Which jacks the octaves leave by. **Out + Oct**: `Out` and `Octave Out`. **Oct only**: `Octave Out` alone. |
 | <span class="num">13</span>**MIDI** | What `MIDI Out` sends: **Off**, the notes of the **Range**, or **All** that are heard. |
 | <span class="num">14</span>**Transpose** | Semitones added to the MIDI notes, from −36 to +36. |
 | <span class="num">15</span>**On** | The footswitch and its light (MOD's bypass). Off, `Out` is your input, the other outputs are silent and the MIDI notes end. |
 | <span class="num">16</span>**In** | The audio input. |
-| <span class="num">17</span>**Out** | Your direct sound, with the octaves unless **Octaves** is on Split. |
+| <span class="num">17</span>**Out** | Your direct sound, with the octaves unless **Octaves** is on Oct only. |
 | <span class="num">18</span>**Octave Out** | The octaves alone, always. |
 | <span class="num">19</span>**Range Out** | The notes of the range alone, at their own pitch. |
 | <span class="num">20</span>**MIDI Out** | The notes as MIDI. |
@@ -102,7 +103,7 @@ anywhere on the key to change it.
 | <span class="num">22</span>**Filter** (Heavy mode) | **Heavy** makes `Range Out` closer to the notes as you play them, for more of the device. Needs Detect on. |
 | <span class="num">23</span>**Playing** (Single note) | **Chords**, or **Single** for one note at a time: found sooner, and down to the B string of a bass. |
 | <span class="num">24</span>**Direct** (Fade to synth) | Your direct sound **Stays**, or **Fades** when the MIDI note goes out and leaves the synth alone. |
-| <span class="num">25</span>**Delay** | About how late each output is with these settings, beside its jack. It only shows. |
+| <span class="num">25</span>**Delay** | About how late each output is with these settings, from its soonest note to its latest. The name and the light of a jack are amber while something leaves by it. It only shows. |
 
 ## 3. Interactive manual
 
@@ -114,7 +115,7 @@ only the interface answers.
 
 ## 4. The four outputs
 
-| Output | What leaves by it | With **Octaves** on **Split** |
+| Output | What leaves by it | With **Octaves** on **Oct only** |
 |---|---|---|
 | `Out` | Your sound (the **Direct** knob) and the octaves | Your sound alone |
 | `Octave Out` | The octaves of the range alone | The same |
@@ -122,26 +123,28 @@ only the interface answers.
 | `MIDI Out` | The notes, as MIDI | The same |
 
 **A bass amp for your low strings:** set the range to **E2 to B2**, connect `Range Out` or `Octave Out` to the bass amp and
-`Out` to your guitar amp, and set **Octaves** to **Split**.
+`Out` to your guitar amp, and set **Octaves** to **Oct only**.
 
 `Out` always has your whole sound: the range is not taken out of it.
 
 ### How late each output is
 
-The pedal writes it beside each jack, and the settings page under its top bar, for the options you have selected:
+The pedal writes it beside each jack, and the settings page under its top bar, for the options you have selected.
+It goes from the soonest note of your range to the latest: **low notes take longer**, so the first number is for the highest note and the
+last for the lowest. A wide range is not faster, it only has fast notes too. The colour is the one of the latest note:
 
-| Colour | Delay | What you notice |
+| Colour | Latest note | What you notice |
 |---|---|---|
 | Green | up to 20 ms | Hardly anything |
 | White | 21 to 29 ms | A little, on fast picking |
 | Red | 30 ms or more | You feel it: use a soft sound on the synth, or **Direct** on **Fades** |
 
-* `Out` is not delayed.
-* `Range Out` and `Octave Out` are later on low notes. The number is for the fundamental; the harmonics of `Range Out` join it when the note is
+* Your direct sound on `Out` is not delayed. The octaves in it are as late as on `Octave Out`.
+* On `Range Out` the numbers are for the fundamental; the harmonics of `Range Out` join it when the note is
   recognised, a little after the time shown for `MIDI`.
-* `MIDI Out` depends most on **Playing**: **Single** is sooner than **Chords**. Low notes take longer, and so do notes in a chord.
+* `MIDI Out` depends most on **Playing**: **Single** is sooner than **Chords**. Notes in a chord take longer than the numbers say.
 
-These are **estimates**: averages for the notes a guitar has in your range, measured on a computer with blocks of 128 samples. The
+These are **estimates**: of a typical pick of each note, measured on a computer with blocks of 128 samples. The
 buffers of your device and the attack of the synth come on top.
 
 ## 5. Note detection
@@ -375,7 +378,7 @@ MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: tur
 
 | Item | Value |
 |---|---|
-| Version | v1.0.17 |
+| Version | v1.0.19 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |

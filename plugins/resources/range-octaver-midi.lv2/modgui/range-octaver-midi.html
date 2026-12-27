@@ -68,8 +68,8 @@
                     <legend class="rom-group-name">Notes</legend>
                     <div class="rom-toggles">
                         <button type="button" class="rom-chip" data-symbol="detection" aria-pressed="true" aria-label="Note detection" title="Listen for the notes, to separate them better"></button>
-                        <button type="button" class="rom-chip needs-detector" data-symbol="single_note" aria-pressed="false" aria-label="Single note" title="For one note at a time: found sooner, and down to the B string of a bass"></button>
-                        <button type="button" class="rom-chip" data-symbol="lowest_only" aria-pressed="false" aria-label="Lowest note only" title="Take only the lowest note playing in the range"></button>
+                        <button type="button" class="rom-chip needs-detector" data-symbol="single_note" aria-pressed="true" aria-label="Chords" title="Lit: chords. Dark: one note at a time, found sooner and down to the B string of a bass"></button>
+                        <button type="button" class="rom-chip" data-symbol="lowest_only" aria-pressed="true" aria-label="All the notes of the range" title="Lit: every note of the range. Dark: only the lowest one playing"></button>
                     </div>
                 </fieldset>
                 <fieldset class="rom-group rom-group-range" aria-label="Range Out">
@@ -81,7 +81,7 @@
                 <fieldset class="rom-group rom-group-out" aria-label="Out">
                     <legend class="rom-group-name">Out</legend>
                     <div class="rom-toggles">
-                        <button type="button" class="rom-chip" data-symbol="split" aria-pressed="false" aria-label="Split outputs" title="The octaves leave only by Octave Out"></button>
+                        <button type="button" class="rom-chip" data-symbol="split" aria-pressed="false" aria-label="Octaves only by Octave Out" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
                         <button type="button" class="rom-chip needs-midi" data-symbol="hand_over" aria-pressed="false" aria-label="Fade to synth" title="Your direct sound until the MIDI note goes out, then the synth alone"></button>
                     </div>
                 </fieldset>
@@ -105,7 +105,7 @@
 
         <!-- Beside each jack, its name and (read-only) about how late it is with these settings -->
         <div class="rom-side">
-            <span class="rom-delay-caption">Delay</span>
+            <span class="rom-delay-caption" title="From the highest note of the range to the lowest">Est. delay</span>
             <div class="rom-jack-label rom-jack-out"><span>Out</span><output class="rom-delay" data-delay="out"></output></div>
             <div class="rom-jack-label rom-jack-octave"><span>Oct</span><output class="rom-delay" data-delay="octave"></output></div>
             <div class="rom-jack-label rom-jack-range"><span>Range</span><output class="rom-delay" data-delay="range"></output></div>

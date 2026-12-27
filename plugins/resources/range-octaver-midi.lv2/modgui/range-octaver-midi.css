@@ -210,28 +210,54 @@
   touch-action: none;
 }
 
+/* A keyboard: the script says where each key starts (--at) and how many white ones there are (--whites). The line around
+   a key is the dark of the map */
 .rom-keys,
 .rom-marks {
-  display: grid;
-  grid-template-columns: repeat(66, minmax(0, 1fr));
+  display: block;
+  position: relative;
   pointer-events: none;
 }
 
 /* Both views take the same room, so the pedal does not change its size with them */
-.rom-keys { height: 78px; column-gap: 1px; }
+.rom-keys { height: 78px; }
 
 .rom-key {
-  display: block;
-  border-radius: 1px 1px 2px 2px;
-  background: #6b5d94;
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100% / var(--whites));
+  box-sizing: border-box;
+  width: calc(100% / var(--whites));
+  height: 100%;
+  border: solid var(--rom-deep, #1a1230);
+  border-width: 0 0.5px;
+  border-radius: 0 0 3px 3px;
+  background: #8073a8;
 }
 
-.rom-key.black { height: 62%; background: #3d3060; }
-.rom-key.in { background: var(--rom-amber); }
-.rom-key.black.in { background: #c27f0e; }
-.rom-key.playing { background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8); }
+.rom-key.black {
+  z-index: 1;
+  width: calc(66% / var(--whites));
+  margin-left: calc(-33% / var(--whites));
+  height: 62%;
+  border-width: 0 1px 1px;
+  background: #2f2450;
+}
 
-.rom-marks { height: 14px; padding-top: 2px; }
+.rom-key.in { background: var(--rom-amber); }
+.rom-key.black.in { background: #8f5a04; }
+.rom-key.playing,
+.rom-key.black.playing { z-index: 2; background: #fff; box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.8); }
+.rom-key.black.playing { z-index: 3; }
+
+.rom-marks { height: 14px; }
+.rom-marks > span {
+  position: absolute;
+  top: 2px;
+  left: calc((var(--at) + 0.5) * 100% / var(--whites));
+  transform: translateX(-50%);
+}
+.rom-marks > span:last-child { transform: translateX(-70%); }   /* at the edge of the map */
 
 /* The neck: six strings (thicker going down) crossing the frets; the notes of the range are dots on them */
 .range-octaver-midi[data-view="keys"] .rom-neck,
@@ -549,7 +575,27 @@
   color: #a99dcb;
 }
 
-/* How late an output is: text and a thin line that grows with it (full at 60 ms). Read-only, so flat */
+/* The light of a jack: lit, with its name, while something leaves by it */
+.rom-jack-label > span::before,
+.roms-delay small::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: #1c1433;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.rom-jack-label.is-live,
+.roms .roms-delay.is-live small { color: var(--rom-amber, #ffb02e); }
+.rom-jack-label.is-live > span::before,
+.roms-delay.is-live small::before { background: var(--rom-amber, #ffb02e); box-shadow: 0 0 6px 1px rgba(255, 176, 46, 0.75); }
+
+/* How late an output is, from its soonest note to its latest: text, and the same stretch on a thin line (110 ms long).
+   Read-only, so flat */
 .range-octaver-midi .rom-delay {
   display: block;
   margin-top: 1px;
@@ -562,27 +608,27 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rom-delay { --late: 0; --late-ink: #8fe3c0; }                                /* hardly anyone notices it */
+.rom-delay { --soonest: 0%; --latest: 0%; --late-ink: #8fe3c0; }               /* hardly anyone notices it */
 .rom-delay[data-late="some"] { --late-ink: var(--rom-text, #f6f3fc); }
 .rom-delay[data-late="heard"] { --late-ink: #ff9d8f; }                         /* felt by whoever plays */
 .rom-delay[data-late="off"] { --late-ink: #a598c9; }
 
 .rom-delay::after {
+  --track: rgba(255, 255, 255, 0.16);
   content: "";
   display: block;
   height: 3px;
   margin-top: 3px;
   border-radius: 2px;
-  background: linear-gradient(var(--late-ink), var(--late-ink)) 0 0 / calc(var(--late) * 100%) 100% no-repeat, rgba(255, 255, 255, 0.16);
-  transition: background-size 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  background: linear-gradient(90deg, var(--track) var(--soonest), var(--late-ink) var(--soonest), var(--late-ink) var(--latest), var(--track) var(--latest));
 }
 
-.range-octaver-midi .rom-delay::after { width: 58px; margin-left: auto; }
+.range-octaver-midi .rom-delay::after { width: 70px; margin-left: auto; }
 
 /* Beside the jacks: MOD UI gives each output 56 px and 13 px under it, the first starting at the column's top */
 .rom-jack-out { top: 54px; }
-.rom-jack-octave { top: 123px; color: var(--rom-amber); }
-.rom-jack-range { top: 192px; color: var(--rom-amber); }
+.rom-jack-octave { top: 123px; }
+.rom-jack-range { top: 192px; }
 .rom-jack-midi { top: 261px; }
 
 .rom-stomp {
@@ -629,7 +675,7 @@
 
 .rom-foot:active .rom-cap { inset: 11px; }
 
-.range-octaver-midi.is-bypassed .rom-key.in { background: #8a7fa8; }
+.range-octaver-midi.is-bypassed .rom-key.in { background: #a79dc2; }
 .range-octaver-midi.is-bypassed .rom-key.black.in { background: #655a85; }
 .range-octaver-midi.is-bypassed .rom-position.in::after { background: #8a7fa8; }
 
@@ -1302,7 +1348,8 @@
 .roms[data-view="keys"] .rom-frets,
 .roms[data-view="neck"] .rom-keys,
 .roms[data-view="neck"] .rom-marks { display: none; }
-.roms.is-bypassed .rom-key.in { background: #8a7fa8; }
+.roms.is-bypassed .rom-key.in { background: #a79dc2; }
+.roms.is-bypassed .rom-key.black.in { background: #655a85; }
 .roms.is-bypassed .rom-position.in::after { background: #8a7fa8; }
 
 .roms-options {
@@ -1355,6 +1402,7 @@
   color: var(--rs-muted);
 }
 
+.roms-delays-name { white-space: nowrap; }
 .roms-delay { flex: 0 1 190px; min-width: 0; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; text-align: left; }
 .roms .rom-delay { display: contents; color: var(--late-ink); font-size: 15px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .roms .rom-delay::after { grid-column: 1 / -1; width: 100%; }
@@ -1503,7 +1551,6 @@
 .roms[data-w="s"] .roms-chip .rom-word { grid-column: 1; line-height: 16px; }
 .roms[data-w="s"] .roms-pill > .roms-address { width: 100%; }
 .roms[data-w="s"] .rom-keys { height: 90px; }
-.roms[data-w="s"] .rom-keys { column-gap: 0; }
 .roms[data-w="s"] .roms-ends { justify-content: center; }
 .roms[data-w="s"] .roms-options { justify-content: center; }
 .roms[data-w="s"] .roms-field { grid-template-columns: minmax(0, 1fr) auto 44px; }

@@ -115,8 +115,9 @@ within 1 ms, and the note-on that follows closes it (time constant 12 ms); witho
 
 ### 2.5 The delays that the interface shows
 
-The numbers beside the jacks are estimates: a table of note and delay in the script of the interface (`DELAYS`), averaged over the notes
-of the range from E2 up (or all of them for a range under E2). `delays.py` measures the audio ones (the fundamental, on pure tones) and
+The numbers beside the jacks are estimates: a table of note and delay in the script of the interface (`DELAYS`), shown as the soonest and
+the latest over the notes of the range. A mean was shown first and misled: a wide range looked faster than a low one, though its low
+notes are just as late. `delays.py` measures the audio ones (the fundamental, on pure tones) and
 `latency.py`, with and without `--single`, the MIDI ones; under E2 they are those of the bass recordings (RESEARCH.md, 4.8). After a
 change that moves them, measure again and correct the table.
 

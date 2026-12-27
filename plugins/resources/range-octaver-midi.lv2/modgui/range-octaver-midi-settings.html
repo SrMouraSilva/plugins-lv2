@@ -30,7 +30,7 @@
 
       <!-- About how late each output is with these settings: read-only, on every page -->
       <div class="roms-delays" role="group" aria-label="Estimated delay of each output">
-        <span class="roms-delays-name">Delay</span>
+        <span class="roms-delays-name" title="From the highest note of the range to the lowest">Est. delay</span>
         <div class="roms-delay"><small>Out</small><output class="rom-delay" data-delay="out"></output></div>
         <div class="roms-delay"><small>Octave</small><output class="rom-delay" data-delay="octave"></output></div>
         <div class="roms-delay"><small>Range</small><output class="rom-delay" data-delay="range"></output></div>
@@ -89,11 +89,11 @@
                 <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="detection" title="Assign Note detection to a hardware control (a footswitch)" aria-label="Assign Note detection to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
               </div>
               <div class="roms-pill">
-                <button type="button" class="rom-chip roms-chip needs-detector" data-symbol="single_note" aria-pressed="false" aria-label="Single note" title="For one note at a time: found sooner, and down to the B string of a bass"></button>
+                <button type="button" class="rom-chip roms-chip needs-detector" data-symbol="single_note" aria-pressed="true" aria-label="Chords" title="Lit: chords. Dark: one note at a time, found sooner and down to the B string of a bass"></button>
                 <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="single_note" title="Assign Single note to a hardware control (a footswitch)" aria-label="Assign Single note to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
               </div>
               <div class="roms-pill">
-                <button type="button" class="rom-chip roms-chip" data-symbol="lowest_only" aria-pressed="false" aria-label="Lowest note only" title="Take only the lowest note playing in the range"></button>
+                <button type="button" class="rom-chip roms-chip" data-symbol="lowest_only" aria-pressed="true" aria-label="All the notes of the range" title="Lit: every note of the range. Dark: only the lowest one playing"></button>
                 <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="lowest_only" title="Assign Lowest note only to a hardware control (a footswitch)" aria-label="Assign Lowest note only to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
               </div>
             </div>
@@ -128,7 +128,7 @@
                 <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="heavy" title="Assign Heavy mode to a hardware control (a footswitch)" aria-label="Assign Heavy mode to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
               </div>
               <div class="roms-pill">
-                <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false" aria-label="Split outputs" title="The octaves leave only by Octave Out"></button>
+                <button type="button" class="rom-chip roms-chip" data-symbol="split" aria-pressed="false" aria-label="Octaves only by Octave Out" title="Which jacks the octaves leave by. Lit: only Octave Out. Dark: Out as well"></button>
                 <button type="button" class="mod-address roms-address" mod-role="input-control-address" mod-port-symbol="split" title="Assign Split outputs to a hardware control (a footswitch)" aria-label="Assign Split outputs to a hardware control (a footswitch)"><span class="roms-assign-state" aria-hidden="true"></span></button>
               </div>
               <div class="roms-pill">
