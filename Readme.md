@@ -129,6 +129,7 @@ Range Octaver that **separates the notes of a range** and **sends them as MIDI**
 * **Single note**: for a bass line or a solo, a detector of our own (YIN) in place of the network: 29 ms, down to the B string of a bass, a small part of the CPU
 * **Fade to synth**: the direct sound covers for the synth until its MIDI note goes out
 * The **octaves** of the range (−2, −1, +1) on Octave Out, **Lowest note only**, **Split outputs**, as in Range Octaver
+* The pedal shows **about how late each output is** with the options selected
 * The detector runs in the LV2 worker, away from the audio thread
 * **Settings page** with every control; 6 factory presets; the display widgets of Range Octaver
 * **Compared with basic-pitch**, on real recordings: [tools/midi-test](./tools/midi-test/README.md) (design, training, measurements, cost and limits). The detector was trained on guitar only ([GuitarSet](https://zenodo.org/records/3371780)), and it makes mistakes

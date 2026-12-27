@@ -113,6 +113,13 @@ ends, its tail needs a new pick to count again. `sensitivity` moves the threshol
 `hand_over` (*Fade to synth*) is in `run()`: a pick is heard there from the power (6 dB over the last 40 ms), opens the direct sound
 within 1 ms, and the note-on that follows closes it (time constant 12 ms); without a note in 120 ms it closes again if another is still out.
 
+### 2.5 The delays that the interface shows
+
+The numbers beside the jacks are estimates: a table of note and delay in the script of the interface (`DELAYS`), averaged over the notes
+of the range from E2 up (or all of them for a range under E2). `delays.py` measures the audio ones (the fundamental, on pure tones) and
+`latency.py`, with and without `--single`, the MIDI ones; under E2 they are those of the bass recordings (RESEARCH.md, 4.8). After a
+change that moves them, measure again and correct the table.
+
 ## 3. Training
 
 ```bash

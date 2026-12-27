@@ -73,7 +73,7 @@ const ROM_PINS = [['.rom-playing', 1, 0], ['.rom-end[data-end="range_low"]', 0, 
   ['.rom-chip[data-symbol="detection"]'], ['.rom-chip[data-symbol="split"]'], ['.rom-sends', 1, 0], ['.rom-transpose', 1, 0], ['.rom-foot', .9, .1],
   ['.mod-input', .9, 1.4], ['.mod-output', .62, .5], ['.mod-output:nth-child(2)', .62, .5], ['.mod-output:nth-child(3)', .62, .5],
   ['.mod-output:last-child', .62, .5], ['.rom-views', 1, 0], ['.rom-chip[data-symbol="heavy"]'],
-  ['.rom-chip[data-symbol="single_note"]'], ['.rom-chip[data-symbol="hand_over"]']];
+  ['.rom-chip[data-symbol="single_note"]'], ['.rom-chip[data-symbol="hand_over"]'], ['.rom-delay[data-delay="midi"]', 0, .5]];
 
 export const shots = {
   'range-octaver-midi': [

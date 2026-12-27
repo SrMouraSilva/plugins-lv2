@@ -24,6 +24,40 @@ function (event, funcs) {
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
   const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy', 'single_note', 'hand_over'];
+  // The toggle switches: what they are called, the word at each position of the lever (down is 0, up is 1), and what the
+  // pictogram shows in each (24 x 18, drawn with lines)
+  const TOGGLES = {
+    detection: { name: 'Detect', down: 'Off', up: 'On',
+      off: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>',
+      on: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' },
+    single_note: { name: 'Playing', down: 'Chords', up: 'Single',
+      off: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>',
+      on: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' },
+    lowest_only: { name: 'Take', down: 'All', up: 'Lowest',
+      off: '<path d="M5 4h14M5 9h14M5 14h14"/>',
+      on: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>' },
+    heavy: { name: 'Filter', down: 'Normal', up: 'Heavy',
+      off: '<path d="M2 15c5 0 5-11 10-11s5 11 10 11"/>',
+      on: '<path d="M2 15h2l2-11 2 11h2l2-11 2 11h2l2-11 2 11h2"/>' },
+    split: { name: 'Octaves', down: 'Mixed', up: 'Split',
+      off: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>',
+      on: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' },
+    hand_over: { name: 'Direct', down: 'Stays', up: 'Fades',
+      off: '<path d="M2 9h20"/>',
+      on: '<path d="M2 4c9 0 11 11 20 11"/><path class="faint" d="M2 15c9 0 11-11 20-11"/>' },
+  };
+  // How late each output is, in ms, measured with tools/midi-test/delays.py (the audio) and latency.py (MIDI, on a computer):
+  // [note, delay], and in between a straight line. For MIDI under E2, a bass
+  const DELAYS = {
+    range: [[23, 21], [28, 19], [40, 14], [52, 13], [59, 10], [64, 9], [71, 6], [76, 5], [88, 4]],
+    rangeHeavy: [[23, 21], [28, 15], [40, 11], [59, 11], [64, 10], [71, 8], [88, 6]],
+    octave: [[23, 17], [40, 15], [52, 14], [59, 10], [64, 9], [71, 6], [88, 4]],
+    midi: [[39, 109], [40, 49], [47, 49], [54, 44], [66, 41], [80, 39]],
+    midiSingle: [[39, 59], [40, 38], [47, 38], [54, 31], [66, 26], [80, 21]],
+  };
+  const LOWEST_GUITAR_NOTE = 40;               // E2: a range that starts lower still means a guitar, unless it ends lower
+  const HEARD_LATE_MS = 30;                    // from here a delay is felt by whoever plays
+  const HARDLY_LATE_MS = 20;                   // and up to here hardly anyone notices it
   const HEARD = 6;                             // the output ports note_1 to note_6
   const SHOWN_NAMES = 3;                       // names that fit the readout
   const TRANSPOSE_LIMIT = 36;
@@ -108,6 +142,40 @@ function (event, funcs) {
   };
 
   // ---------------------------------------------------------------------------
+  // About how late each output is with these settings: { out, octave, range, midi }, in ms, or null when nothing leaves there
+
+  const delayAt = (points, note) => {
+    if (note <= points[0][0]) return points[0][1];
+    for (let i = 1; i < points.length; i++) {
+      const [from, before] = points[i - 1];
+      const [to, after] = points[i];
+      if (note <= to) return before + ((after - before) * (note - from)) / (to - from);
+    }
+    return points[points.length - 1][1];
+  };
+
+  // The mean over the notes a guitar has in the range
+  const delayOver = (points, low, high) => {
+    const first = high >= LOWEST_GUITAR_NOTE ? Math.max(low, LOWEST_GUITAR_NOTE) : low;
+    let sum = 0;
+    for (let note = first; note <= high; note++) sum += delayAt(points, note);
+    return Math.round(sum / (high - first + 1));
+  };
+
+  const delays = (values, low, high, bypassed) => {
+    const heard = (symbol) => values[symbol] > SILENT_DB + 0.05;
+    const heavy = values.heavy >= 0.5 && values.detection >= 0.5;
+    const notes = values.midi_notes >= 1.5 ? [LOWEST_GUITAR_NOTE, LAST_NOTE - 12] : [low, high];
+    if (bypassed) return { out: 0, octave: null, range: null, midi: null };
+    return {
+      out: 0,
+      octave: ['down1_level', 'down2_level', 'up1_level'].some(heard) ? delayOver(DELAYS.octave, low, high) : null,
+      range: heard('range_level') ? delayOver(heavy ? DELAYS.rangeHeavy : DELAYS.range, low, high) : null,
+      midi: values.midi_notes >= 0.5 ? delayOver(values.single_note >= 0.5 ? DELAYS.midiSingle : DELAYS.midi, ...notes) : null,
+    };
+  };
+
+  // ---------------------------------------------------------------------------
   // Drawing
 
   const setText = (element, text) => { if (element.textContent !== text) element.textContent = text; };
@@ -154,6 +222,14 @@ function (event, funcs) {
     el.sends.forEach((button) => button.setAttribute('aria-checked', isOn(Number(button.getAttribute('data-notes')) === values.midi_notes)));
     el.semitones.forEach((output) => setText(output, `${values.midi_transpose > 0 ? '+' : ''}${values.midi_transpose}`));
     el.switches.forEach((button) => button.setAttribute('aria-pressed', isOn(values[button.getAttribute('data-symbol')] >= 0.5)));
+
+    const late = delays(values, low, high, state.bypass);
+    el.delays.forEach((output) => {
+      const ms = late[output.getAttribute('data-delay')];
+      setText(output, ms === null ? 'off' : ms === 0 ? '0 ms' : `\u2248 ${ms} ms`);
+      output.setAttribute('data-late', ms === null ? 'off' : ms <= HARDLY_LATE_MS ? 'hardly' : ms < HEARD_LATE_MS ? 'some' : 'heard');
+      output.style.setProperty('--late', Math.min((ms || 0) / 60, 1).toFixed(3));
+    });
 
     el.knobs.forEach((knob) => {
       const symbol = knob.getAttribute('data-symbol');
@@ -593,6 +669,13 @@ function (event, funcs) {
     };
   };
 
+  const buildToggle = (button) => {
+    const { name, down, up, off, on } = TOGGLES[button.getAttribute('data-symbol')];
+    const icon = (state, lines) => `<svg class="rom-icon rom-icon-${state}" viewBox="0 0 24 18" aria-hidden="true">${lines}</svg>`;
+    button.innerHTML = `<span class="rom-lens">${icon('off', off)}${icon('on', on)}</span><span class="rom-toggle-name">${name}</span>`
+      + `<span class="rom-lever"></span><span class="rom-up">${up}</span><span class="rom-down">${down}</span>`;
+  };
+
   const cacheElements = (event) => {
     const icon = event.icon.find('.range-octaver-midi')[0];
     // the settings window may hold the page as its only element, or inside it
@@ -613,12 +696,14 @@ function (event, funcs) {
       ends: all('.rom-end[data-end]'),
       knobs: all('.rom-knob'),
       switches: all('.rom-chip'),
+      delays: all('.rom-delay'),
       sliders: all('.roms-slider'),
       channelSteps: all('.roms-channel-step'),
       channel: page && page.querySelector('.roms-channel'),
       rangeText: page && page.querySelector('.roms-range-text'),
       page: page && findPage(page),
     };
+    event.data.el.switches.forEach(buildToggle);
   };
 
   // ---------------------------------------------------------------------------
