@@ -17,6 +17,7 @@ import numpy as np
 
 import data
 import evaluate
+import separation
 from data import HERE, RATE
 from host import MIDI_PORT, Plugin
 
@@ -199,6 +200,15 @@ class Sound(unittest.TestCase):
         # the other note is a semitone from the fourth harmonic of the note of the range, which is heard: -23 dB there
         for k, limit in ((1, -20), (2, -25)):
             self.assertLess(measure.db(power(separated, k * f_out) / power(signal, k * f_out)), limit, f"other {k}")
+
+    def test_range_out_is_the_note_as_played(self):
+        """A note of the range and one outside it whose harmonics fall near: the range is close to its note alone. (It was 7
+        to 8.2 dB before Range Out had a filter for each band.)"""
+        for inside, outside in ((45, 68), (45, 61), (43, 59), (47, 64)):
+            wanted = pluck(inside, seconds=1.2)
+            _, _, separated = Plugin(range_low=40, range_high=52).run(wanted + pluck(outside, seconds=1.2))
+            estimate, reference, _ = separation.aligned(separated, wanted)
+            self.assertGreater(separation.si_sdr(estimate, reference), 9.2, f"{inside} with {outside}")
 
     def test_harmonics_need_detection(self):
         signal = pluck(45, seconds=0.8)

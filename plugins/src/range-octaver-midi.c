@@ -89,7 +89,7 @@ typedef struct {
 typedef struct {
     uint32_t generation;
     uint32_t count;
-    MoEvent events[MO_MAX_EVENTS];
+    MoEvent events[MO_MAX_EMITTED];
 } Reply;
 
 typedef struct {
@@ -163,7 +163,7 @@ static LV2_Handle instantiate(const LV2_Descriptor *descriptor, double rate, con
         return NULL;
     self->octaver = octaver_new(rate, NULL);
     self->engine = mo_engine_new(rate);
-    if (!self->octaver || !self->engine) {
+    if (!self->octaver || !self->engine || !octaver_with_range(self->octaver)) {
         octaver_free(self->octaver);
         mo_engine_free(self->engine);
         free(self);
@@ -279,6 +279,10 @@ static void apply(RangeOctaverMidi *self, const MoEvent *events, int count)
 {
     for (int i = 0; i < count; i++) {
         const int note = events[i].note & 127;
+        if (events[i].likely) {
+            self->notes.likely[note] = events[i].on;
+            continue;
+        }
         self->notes.sounding[note] = events[i].on;
         if (events[i].on)
             self->velocity[note] = events[i].velocity;
@@ -371,7 +375,7 @@ static LV2_Worker_Status work_response(LV2_Handle instance, uint32_t size, const
     if (size < offsetof(Reply, events) || size > sizeof(reply))
         return LV2_WORKER_ERR_UNKNOWN;
     memcpy(&reply, body, size);
-    if (reply.generation == self->generation && self->detecting && reply.count <= MO_MAX_EVENTS
+    if (reply.generation == self->generation && self->detecting && reply.count <= MO_MAX_EMITTED
         && size >= offsetof(Reply, events) + sizeof(MoEvent) * reply.count)
         apply(self, reply.events, (int)reply.count);
     return LV2_WORKER_SUCCESS;

@@ -28,6 +28,7 @@ in ─┬─► run() (audio thread): filter bank ──► Range Out, Octave Ou
 |---|---|
 | `range-octaver-midi.c` | Ports, the hand-over to the worker, MIDI |
 | `octaver/octaver-dsp.c` | The filter bank of Range Octaver, now with an optional list of sounding notes and a range output |
+| `octaver/note-filter.c` | Range Out: the notes of the range separated from the others, at their own pitch |
 | `midi-octaver/features.c` | Audio to one spectrum frame every 10 ms |
 | `midi-octaver/model.c`, `weights.h` | The network, one frame at a time |
 | `midi-octaver/notes.c` | Network output to note starts and ends |
@@ -36,20 +37,30 @@ in ─┬─► run() (audio thread): filter bank ──► Range Out, Octave Ou
 ### 2.1 The audio path
 
 Narrow complex filters sort the signal by frequency; each measures the frequency it is passing and is heard only if that is
-in the range. With the sounding notes known, three rules refine the choice, band by band:
+in the range. A band no note explains keeps that choice, so a note the detector misses is not silenced. With the notes known:
 
-1. a note of the range sounds at the band's frequency: heard, no doubt about it;
-2. otherwise, a harmonic (up to the 8th, within 0.35 semitone) of a note **outside** the range is there: muted;
-3. otherwise, a harmonic (2nd to 8th) of a note **of the range** is there: heard in **Range Out**, at the level of the
-   `harmonics` port. The octaves are made without these: with them, more of the other notes came through the octaves
-   (3.5 % to 8.6 % of the notes outside E2–E3 octaved).
+**The octaves** leave out a band where a harmonic (up to the 8th, within 0.35 semitone) of a note **outside** the range is,
+unless a note of the range sounds there. They are made without the harmonics of the notes of the range: with them, more of
+the other notes came through (3.5 % to 8.6 % of the notes outside E2–E3 octaved).
 
-A band no note explains keeps the choice made by frequency, so a note the detector misses is not silenced.
+**Range Out** (`octaver/note-filter.c`) does more, since what it should sound like is known:
 
-**Range Out** adds the bands with the phase each one adds at its measured frequency taken out. Added as they come out of the
-filters, neighbouring bands partly cancel (a fundamental came out up to 7 dB low); turned into step they give back a single
-note with 8 to 17 dB of signal to error, 5 to 14 ms later. Range Octaver itself is unchanged: compiled without
-`-ffast-math`, its output is the same bit for bit as before.
+1. **Fixed weights.** The bands are added with complex weights fitted once (least squares, when the plugin starts) so that
+   all of them together give the input back 6 ms later. Before, each band was turned by the phase it adds at the frequency it
+   measured; the attack, where that measure is not settled, came out wrong and late.
+2. **Whose power is it?** The first eight harmonics of every likely note are placed, and their powers fitted to the powers of
+   the bands (eight multiplicative steps, from a note whose harmonics lose 6 dB each).
+3. **A filter in each band** over its present and its past (three taps, 5 ms apart), recomputed every 5 ms: the one that best
+   keeps what belongs to the notes of the range and cancels the rest (Wiener). The taps are what tells two harmonics in one
+   band apart; they only look back, so they add no delay. A harmonic two notes share is let through in part. The level of
+   the 2nd and higher harmonics is the `harmonics` port.
+
+The filter goes by a **second list of notes**, with lower thresholds (0.5 to start, 0.3 to go on, instead of 0.85 and 0.51):
+for MIDI a wrong note is worse than a late one, here a note that does not sound just gets no power. The exception is a
+note at a harmonic of another (the detector often lights the twelfth for a moment), which would take a part of that harmonic: it
+only counts when the MIDI list has it too.
+
+Range Octaver itself is unchanged: compiled without `-ffast-math`, its output is the same bit for bit as before.
 
 ### 2.2 The detector
 
@@ -208,14 +219,24 @@ comes out anyway; `kept`: level of notes all in the range.
 
 | Range | by frequency only (Range Octaver's rule) | + our detector | + harmonic sum | + perfect notes (the limit) |
 |---|---|---|---|---|
-| E2 to B2 | −7.0 | **2.1** | 2.6 | 4.0 |
-| E2 to E3 | −5.2 | **1.6** | 2.3 | 4.1 |
-| C3 to B3 | −3.9 | **3.1** | 3.4 | 5.9 |
+| E2 to B2 | −6.4 | **5.0** (2.1) | 5.0 | 9.8 (4.0) |
+| E2 to E3 | −4.6 | **5.7** (1.6) | 4.9 | 10.8 (4.1) |
+| C3 to B3 | −3.1 | **6.6** (3.1) | 5.9 | 12.1 (5.9) |
 
-`kept` goes from −3.9…−7.8 dB (the fundamental alone) to −0.3…−1.3 dB (the whole note). `rest` is −35 to −41 dB with
-every method: **knowing the notes does not make the rejection of other notes better**; the rule by frequency already does it.
-What the notes give is the tone of the notes of the range. On these simple mixtures the harmonic sum does as well as the
-network, or a little better; on real playing it does not (below).
+In brackets, before Range Out had a filter for each band (section 2.1). `kept` goes from −6…−8 dB (the fundamental alone) to
+−0.4…−1.1 dB (the whole note). `rest` is −35 to −38 dB with every method: **knowing the notes does not make the rejection of
+other notes better**; the rule by frequency already does it. What the notes give is the tone of the notes of the range, and
+which part of a shared band is theirs. Notes that come 45 ms late cost almost nothing (0 to 0.4 dB); 90 ms late, 3 dB. Most of what
+separates the detector from perfect notes is when a note starts and ends, not which note it is.
+
+Real playing (`playing.py`: GuitarSet, player 05): the level of the partials of the annotated notes in Range Out against the
+input, before and after.
+
+| Range | fundamentals of the range | harmonics 2 to 4 of the range | of these, above −12 dB | other notes, above −12 dB |
+|---|---|---|---|---|
+| E2 to B2 | −0.4 → −0.6 dB | −6.8 → −1.1 dB | 64 → 99 % | 1 → 1 % |
+| E2 to E3 | −0.4 → −0.7 dB | −5.3 → −1.0 dB | 67 → 99 % | 4 → 4 % |
+| C3 to B3 | −0.9 → −0.7 dB | −3.9 → −0.8 dB | 73 → 100 % | 3 → 3 % |
 
 Real playing (GuitarSet, player 05), the octave output judged by the annotated notes, as for Range Octaver
 (`hit`: notes of the range octaved; `false`: other notes octaved too):
@@ -275,14 +296,15 @@ Measured on one performance core of an Apple M1, as a share of real time, on gui
 | Part | Share of a core |
 |---|---|
 | Range Octaver, range E2 to B2 (for scale) | 0.23 % |
-| Filter bank with notes, Range Out and octaves (audio thread) | 0.86 % |
+| Filter bank with notes, Range Out and octaves, range E1 to E6, six notes (audio thread) | 1.35 % |
 | Spectrum of the detector (worker) | 0.66 % |
 | Network, 1.08 million multiplications a frame (worker) | 0.86 % |
 
-The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range.
+The filter bank costs more than in Range Octaver because with the harmonics it reaches three octaves above the range, and for
+the filters of Range Out (0.89 % before they were there).
 
 **On the MOD devices this was not measured.** Range Octaver takes 1 to 2 points of DSP load on a Dwarf; by that ratio the
-audio thread of this plugin would take about 4 to 8 points, and the worker 6 to 20 % of another core. The MOD Duo is not
+audio thread of this plugin would take about 6 to 12 points, and the worker 6 to 20 % of another core. The MOD Duo is not
 expected to keep up with the detector. Memory: under 1 MB. For comparison, basic-pitch as published takes about 28 ms of
 two cores of the same M1 for each question about the latest audio, asked here every 23 ms.
 

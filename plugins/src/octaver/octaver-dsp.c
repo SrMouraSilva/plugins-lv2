@@ -6,11 +6,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "note-filter.h"
+
 #define PI_F 3.14159265358979f
 // The rate the bank of filters runs at is the sample rate divided by a whole number, as close to this as possible
 #define BANK_RATE 9600.0
 // Samples of the bank between two decisions on what is heard (about 1.7 ms)
 #define CONTROL_SAMPLES 16
+// Decisions between two updates of the filters of the range at its own pitch (5 ms)
+#define RANGE_DECISIONS 3
 #define MAX_STAGES 3
 #define LOWPASS_SECTIONS 4
 // Kept out of the recursive filters: very small numbers are very slow on some processors
@@ -41,6 +45,8 @@ struct Octaver {
     Biquad interpolator[LOWPASS_SECTIONS];
     Biquad range_interpolator[LOWPASS_SECTIONS];
     bool with_range;
+    NoteFilter *range_filter;            // NULL: the range at its own pitch is not wanted
+    int range_wait;                      // decisions until the next update of it
     float range_sample;                  // the selected bands at their own pitch, of the last sample of the bank
 
     // The bank: one array per value, so the compiler can compute several bands at once
@@ -73,12 +79,9 @@ struct Octaver {
 
     float gain[OCTAVER_MAX_BANDS];       // how much of each band is heard now
     float gain_step[OCTAVER_MAX_BANDS];
-    float range_gain[OCTAVER_MAX_BANDS]; // and in the range at its own pitch, which has the harmonics too
-    float range_step[OCTAVER_MAX_BANDS];
+    float rule[OCTAVER_MAX_BANDS];       // how much of it should be, from its frequency alone
     float turn_back_re[OCTAVER_MAX_BANDS]; // undoes the phase of the band for the octave above
     float turn_back_im[OCTAVER_MAX_BANDS];
-    float in_step_re[OCTAVER_MAX_BANDS];   // and for the range at its own pitch
-    float in_step_im[OCTAVER_MAX_BANDS];
 
     float estimate_coefficient;
     float attack_coefficient;
@@ -263,14 +266,16 @@ void octaver_reset(Octaver *self)
         self->range_interpolator[i].s1 = self->range_interpolator[i].s2 = 0.0f;
     }
     self->range_sample = 0.0f;
+    self->range_wait = 0;
+    if (self->range_filter)
+        note_filter_reset(self->range_filter);
     memset(self->state_re, 0, sizeof(self->state_re));
     memset(self->state_im, 0, sizeof(self->state_im));
 #define CLEAR(field) memset(self->field, 0, sizeof(self->field))
     CLEAR(y_re); CLEAR(y_im); CLEAR(half_re); CLEAR(half_im); CLEAR(quarter_re); CLEAR(quarter_im);
     CLEAR(turn_re); CLEAR(turn_im); CLEAR(power); CLEAR(sum_re); CLEAR(sum_im); CLEAR(sum_power);
     CLEAR(coherence1); CLEAR(coherence2); CLEAR(gain); CLEAR(gain_step); CLEAR(turn_back_re); CLEAR(turn_back_im);
-    CLEAR(range_gain); CLEAR(range_step);
-    CLEAR(in_step_re); CLEAR(in_step_im);
+    CLEAR(rule);
 #undef CLEAR
     for (int k = 0; k < OCTAVER_MAX_BANDS; k++) {
         self->sign1[k] = self->sign2[k] = 1.0f;
@@ -324,8 +329,19 @@ Octaver *octaver_new(double sample_rate, const OctaverTuning *tuning)
     return self;
 }
 
+bool octaver_with_range(Octaver *self)
+{
+    if (!self->range_filter)
+        self->range_filter = note_filter_new(self->bank_rate, self->bands, self->tuning.stages, self->centre, self->pole_re,
+                                             self->pole_im, self->input_gain);
+    return self->range_filter != NULL;
+}
+
 void octaver_free(Octaver *self)
 {
+    if (!self)
+        return;
+    note_filter_free(self->range_filter);
     free(self);
 }
 
@@ -350,7 +366,6 @@ static float range_weight(const Octaver *self, const OctaverSettings *settings, 
 
 // Semitones from a note to its harmonics 1 to 8
 static const float HARMONIC[8] = {0.0f, 12.0f, 19.02f, 24.0f, 27.86f, 31.02f, 33.69f, 36.0f};
-#define OWN_HARMONICS 8
 // A partial this close to where a note puts it, in semitones, is taken as that note's
 #define NOTE_NEAR 0.7f
 #define HARMONIC_NEAR 0.35f
@@ -361,11 +376,11 @@ typedef struct {
     int insides, outsides;
 } NoteLists;
 
-static void list_notes(const Octaver *self, const OctaverSettings *settings, NoteLists *lists)
+static void list_notes(const Octaver *self, const OctaverSettings *settings, const uint8_t *notes, NoteLists *lists)
 {
     lists->insides = lists->outsides = 0;
     for (int note = 0; note < 128; note++) {
-        if (!settings->notes->sounding[note])
+        if (!notes[note])
             continue;
         bool inside = range_weight(self, settings, (float)note) >= 1.0f;
         // "lowest note only": the other notes of the range count as the rest
@@ -390,18 +405,62 @@ static bool carries(const uint8_t *notes, int count, float note, int first, int 
     return false;
 }
 
-// What the notes change in the weight a band got from its frequency alone (`weight`; `own` is how much the partial it
-// passes is the band's own)
-static float note_weight(const NoteLists *lists, float note, float own, float weight, float harmonics)
+// What the notes change in the weight a band of the octaves got from its frequency alone. The harmonics of the notes of the
+// range are not brought in: they would bring more of the other notes
+static float note_weight(const NoteLists *lists, float note, float weight)
 {
     if (carries(lists->inside, lists->insides, note, 1, 1, NOTE_NEAR))
         return weight;                       // a note of the range is there: nothing to doubt
-    const bool harmonic = carries(lists->inside, lists->insides, note, 2, OWN_HARMONICS, HARMONIC_NEAR);
     if (carries(lists->outside, lists->outsides, note, 1, 8, HARMONIC_NEAR))
         return 0.0f;                         // it belongs to a note outside the range (shared harmonics are left out)
-    if (harmonic)
-        return fmaxf(weight, own * clamp01(harmonics));
     return weight;                           // no note explains it: the detector may have missed one
+}
+
+typedef struct {
+    const Octaver *self;
+    const OctaverSettings *settings;
+} Keeper;
+
+// How much of a partial of a note of the range is heard in the range at its own pitch
+static float keep_partial(const void *context, float note)
+{
+    const Keeper *keeper = context;
+    const float harmonics = clamp01(keeper->settings->harmonics);
+    if (keeper->settings->lowest_only) // (in the range, but it may be another note that is not the lowest)
+        return fabsf(note - note_of(keeper->self->lowest_hz + 1e-3f)) < 1.0f ? 1.0f : harmonics;
+    return fmaxf(range_weight(keeper->self, keeper->settings, note), harmonics);
+}
+
+// Whether a note is where a harmonic of a lower one of the list is. The detector takes one for the other at first, and the
+// filter would give it a part of the harmonic that is not its own
+static bool is_harmonic(const uint8_t *listed, int note)
+{
+    static const int distance[] = {12, 19, 24, 28, 31, 34, 36};
+    for (size_t i = 0; i < sizeof(distance) / sizeof(distance[0]); i++)
+        if (note >= distance[i] && listed[note - distance[i]])
+            return true;
+    return false;
+}
+
+static void update_range(Octaver *self, const OctaverSettings *settings)
+{
+    NoteFilterNote notes[NOTE_FILTER_NOTES];
+    int count = 0;
+    if (settings->notes) {
+        NoteLists lists;
+        uint8_t believed[128];
+        for (int note = 0; note < 128; note++)
+            believed[note] = settings->notes->likely[note]
+                && (settings->notes->sounding[note] || !is_harmonic(settings->notes->likely, note));
+        list_notes(self, settings, believed, &lists);
+        for (int i = 0; i < lists.insides && count < NOTE_FILTER_NOTES; i++)
+            notes[count++] = (NoteFilterNote){lists.inside[i], true};
+        for (int i = 0; i < lists.outsides && count < NOTE_FILTER_NOTES; i++)
+            notes[count++] = (NoteFilterNote){lists.outside[i], false};
+    }
+    const Keeper keeper = {self, settings};
+    note_filter_update(self->range_filter, self->first, self->last, self->power, self->rule, notes, count, keep_partial,
+                       &keeper, RANGE_DECISIONS * CONTROL_SAMPLES);
 }
 
 // Everything a band remembers, forgotten
@@ -415,10 +474,16 @@ static void band_clear(Octaver *self, int k)
     self->sum_re[k] = self->sum_im[k] = self->sum_power[k] = 0.0f;
     self->coherence1[k] = self->coherence2[k] = 0.0f;
     self->gain[k] = self->gain_step[k] = self->turn_back_re[k] = self->turn_back_im[k] = 0.0f;
-    self->in_step_re[k] = self->in_step_im[k] = 0.0f;
-    self->range_gain[k] = self->range_step[k] = 0.0f;
+    self->rule[k] = 0.0f;
+    if (self->range_filter)
+        note_filter_clear_band(self->range_filter, k);
     self->sign1[k] = self->sign2[k] = 1.0f;
     self->frequency[k] = self->centre[k];
+}
+
+static bool still_heard(const Octaver *self, int k)
+{
+    return self->gain[k] > FADED || (self->with_range && note_filter_hears(self->range_filter, k));
 }
 
 // Only the bands around the range are computed: the others could never be heard
@@ -444,12 +509,12 @@ static void choose_bands(Octaver *self, const OctaverSettings *settings)
     // once would click
     if (self->last > self->first) {
         for (int k = self->first; k < first && k < self->last; k++)
-            if (self->gain[k] > FADED || self->range_gain[k] > FADED) {
+            if (still_heard(self, k)) {
                 first = k;
                 break;
             }
         for (int k = self->last - 1; k >= last && k >= self->first; k--)
-            if (self->gain[k] > FADED || self->range_gain[k] > FADED) {
+            if (still_heard(self, k)) {
                 last = k + 1;
                 break;
             }
@@ -583,7 +648,7 @@ static void decide(Octaver *self, const OctaverSettings *settings)
 
     NoteLists lists;
     if (settings->notes)
-        list_notes(self, settings, &lists);
+        list_notes(self, settings, settings->notes->sounding, &lists);
 
     for (int k = self->first; k < self->last; k++) {
         const float own = own_weight(self, self->tuning.own_width, k, self->frequency[k]);
@@ -598,25 +663,19 @@ static void decide(Octaver *self, const OctaverSettings *settings)
                     target = 0.0f;
             }
         }
-        // what the notes say: the octaves are made without the harmonics of the notes of the range (they would bring in
-        // more of the other notes), the range at its own pitch with them
-        float range_target = target;
-        if (settings->notes && own > 0.0f) {
-            range_target = note_weight(&lists, note, own, target, settings->harmonics);
-            target = note_weight(&lists, note, own, target, 0.0f);
-        }
+        self->rule[k] = target;
+        if (settings->notes && own > 0.0f)
+            target = note_weight(&lists, note, target);
         if (self->with_up && (target > 0.0f || self->gain[k] > 0.0f))
             turn_back(self, k, 2 * self->tuning.stages, &self->turn_back_re[k], &self->turn_back_im[k]);
-        if (self->with_range) {
-            if (range_target > 0.0f || self->range_gain[k] > 0.0f)
-                turn_back(self, k, self->tuning.stages, &self->in_step_re[k], &self->in_step_im[k]);
-            const float heard = self->range_gain[k];
-            const float speed = range_target > heard ? self->attack_coefficient : self->release_coefficient;
-            self->range_step[k] = speed * (range_target - heard) / CONTROL_SAMPLES;
-        }
         const float now = self->gain[k];
         const float rate = target > now ? self->attack_coefficient : self->release_coefficient;
         self->gain_step[k] = rate * (target - now) / CONTROL_SAMPLES;
+    }
+
+    if (self->with_range && --self->range_wait < 0) {
+        self->range_wait = RANGE_DECISIONS - 1;
+        update_range(self, settings);
     }
 
     if (self->tuning.align_signs) {
@@ -719,14 +778,8 @@ static float bank_run(Octaver *self, const OctaverSettings *settings, float x, f
             up += self->gain[k] * turned / (sqrtf(a * a + b * b) + TINY);
         }
     }
-    if (self->with_range) {
-        float sum = 0.0f;
-        for (int k = first; k < last; k++)
-            sum += self->range_gain[k] * (y_re[k] * self->in_step_re[k] - y_im[k] * self->in_step_im[k]);
-        self->range_sample = sum * self->level_up; // all in step
-        for (int k = first; k < last; k++)
-            self->range_gain[k] += self->range_step[k];
-    }
+    if (self->with_range)
+        self->range_sample = note_filter_run(self->range_filter, first, last, y_re, y_im);
     for (int k = first; k < last; k++)
         self->gain[k] += self->gain_step[k];
     down1 *= self->level1;
@@ -795,7 +848,7 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
     // a voice that is not heard is not computed
     self->with_down2 = settings->down2 > 0.0f || self->voice[0] > 0.0f;
     self->with_up = settings->up1 > 0.0f || self->voice[2] > 0.0f;
-    self->with_range = range != NULL;
+    self->with_range = range != NULL && self->range_filter;
     if (self->last == 0)
         choose_bands(self, settings);
 
@@ -809,7 +862,7 @@ void octaver_process_split(Octaver *self, const OctaverSettings *settings, const
                     voice_step[v] = 0.0f;
                 }
             stuffed = (float)self->factor * bank_run(self, settings, x, voice_step);
-            stuffed_range = (float)self->factor * self->range_sample;
+            stuffed_range = self->with_range ? (float)self->factor * self->range_sample : 0.0f;
             if (++self->control >= CONTROL_SAMPLES) {
                 self->control = 0;
                 decide(self, settings);

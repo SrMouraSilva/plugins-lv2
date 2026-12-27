@@ -8,11 +8,17 @@
 
 #include <stdint.h>
 
+#include "notes.h"
+
 typedef struct {
     uint8_t note;       // MIDI
     uint8_t on;
     uint8_t velocity;   // of a start: from the level of the note, 1 to 127
+    uint8_t likely;     // 1: of the second list, of notes believed more easily and followed longer, for the filter
 } MoEvent;
+
+// Events `emit` gets at most at once: those of both lists
+#define MO_MAX_EMITTED (2 * MO_MAX_EVENTS)
 
 typedef void (*MoEmit)(void *context, const MoEvent *events, int count);
 

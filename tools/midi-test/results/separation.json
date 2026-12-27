@@ -2,22 +2,22 @@
   "mixtures": {
     "C3-B3": {
       "dsp h0": {
-        "delay_ms": 12.771,
-        "kept": -3.922,
-        "rest": -34.608,
-        "si_sdr": -3.105
+        "delay_ms": 6.688,
+        "kept": -4.812,
+        "rest": -34.583,
+        "si_sdr": -2.425
       },
       "dsp h100": {
-        "delay_ms": 15.5,
-        "kept": -0.574,
-        "rest": -34.608,
-        "si_sdr": 3.42
+        "delay_ms": 8.74,
+        "kept": -0.772,
+        "rest": -34.589,
+        "si_sdr": 5.914
       },
       "frequency": {
-        "delay_ms": 12.812,
-        "kept": -3.922,
-        "rest": -34.608,
-        "si_sdr": -3.864
+        "delay_ms": 6.74,
+        "kept": -5.978,
+        "rest": -34.556,
+        "si_sdr": -3.06
       },
       "net-d0 h100": {
         "delay_ms": 17.302,
@@ -26,48 +26,48 @@
         "si_sdr": 3.455
       },
       "net-d2 h0": {
-        "delay_ms": 12.49,
-        "kept": -3.922,
-        "rest": -34.608,
-        "si_sdr": -3.31
+        "delay_ms": 6.688,
+        "kept": -4.679,
+        "rest": -34.583,
+        "si_sdr": -2.254
       },
       "net-d2 h100": {
-        "delay_ms": 18.281,
-        "kept": -0.642,
-        "rest": -34.608,
-        "si_sdr": 3.056
+        "delay_ms": 10.969,
+        "kept": -0.714,
+        "rest": -34.589,
+        "si_sdr": 6.626
       },
       "oracle h0": {
-        "delay_ms": 12.781,
-        "kept": -3.922,
-        "rest": -34.608,
-        "si_sdr": -2.788
+        "delay_ms": 6.688,
+        "kept": -4.697,
+        "rest": -34.644,
+        "si_sdr": -1.892
       },
       "oracle h100": {
-        "delay_ms": 10.24,
-        "kept": -0.281,
-        "rest": -34.608,
-        "si_sdr": 5.936
+        "delay_ms": 6.688,
+        "kept": -0.403,
+        "rest": -34.681,
+        "si_sdr": 12.112
       }
     },
     "E2-B2": {
       "dsp h0": {
-        "delay_ms": 19.979,
-        "kept": -7.815,
-        "rest": -41.116,
-        "si_sdr": -6.973
+        "delay_ms": 6.76,
+        "kept": -8.145,
+        "rest": -37.604,
+        "si_sdr": -6.266
       },
       "dsp h100": {
-        "delay_ms": 24.927,
-        "kept": -1.325,
-        "rest": -41.116,
-        "si_sdr": 2.589
+        "delay_ms": 20.333,
+        "kept": -1.141,
+        "rest": -37.601,
+        "si_sdr": 4.986
       },
       "frequency": {
-        "delay_ms": 19.979,
-        "kept": -7.815,
-        "rest": -41.116,
-        "si_sdr": -6.973
+        "delay_ms": 15.594,
+        "kept": -8.114,
+        "rest": -37.601,
+        "si_sdr": -6.383
       },
       "net-d0 h100": {
         "delay_ms": 27.177,
@@ -76,48 +76,48 @@
         "si_sdr": 1.795
       },
       "net-d2 h0": {
-        "delay_ms": 19.979,
-        "kept": -7.815,
-        "rest": -41.116,
-        "si_sdr": -6.973
+        "delay_ms": 6.75,
+        "kept": -8.159,
+        "rest": -37.601,
+        "si_sdr": -6.26
       },
       "net-d2 h100": {
-        "delay_ms": 27.177,
-        "kept": -1.253,
-        "rest": -41.116,
-        "si_sdr": 2.117
+        "delay_ms": 23.823,
+        "kept": -1.05,
+        "rest": -37.601,
+        "si_sdr": 5.035
       },
       "oracle h0": {
-        "delay_ms": 19.979,
-        "kept": -7.815,
-        "rest": -41.116,
-        "si_sdr": -6.973
+        "delay_ms": 6.667,
+        "kept": -8.088,
+        "rest": -37.602,
+        "si_sdr": -6.177
       },
       "oracle h100": {
-        "delay_ms": 12.552,
-        "kept": -0.907,
-        "rest": -41.116,
-        "si_sdr": 4.033
+        "delay_ms": 6.698,
+        "kept": -0.696,
+        "rest": -37.601,
+        "si_sdr": 9.811
       }
     },
     "E2-E3": {
       "dsp h0": {
-        "delay_ms": 17.479,
-        "kept": -6.457,
-        "rest": -38.635,
-        "si_sdr": -5.162
+        "delay_ms": 6.688,
+        "kept": -6.578,
+        "rest": -37.44,
+        "si_sdr": -4.489
       },
       "dsp h100": {
-        "delay_ms": 21.125,
-        "kept": -1.278,
-        "rest": -38.635,
-        "si_sdr": 2.307
+        "delay_ms": 12.938,
+        "kept": -0.98,
+        "rest": -37.44,
+        "si_sdr": 4.86
       },
       "frequency": {
-        "delay_ms": 17.479,
-        "kept": -6.457,
-        "rest": -38.635,
-        "si_sdr": -5.162
+        "delay_ms": 6.74,
+        "kept": -7.213,
+        "rest": -37.44,
+        "si_sdr": -4.592
       },
       "net-d0 h100": {
         "delay_ms": 21.781,
@@ -126,28 +126,28 @@
         "si_sdr": 1.502
       },
       "net-d2 h0": {
-        "delay_ms": 17.479,
-        "kept": -6.457,
-        "rest": -38.635,
-        "si_sdr": -5.162
+        "delay_ms": 6.688,
+        "kept": -6.631,
+        "rest": -37.44,
+        "si_sdr": -4.602
       },
       "net-d2 h100": {
-        "delay_ms": 21.708,
-        "kept": -1.303,
-        "rest": -38.635,
-        "si_sdr": 1.636
+        "delay_ms": 6.729,
+        "kept": -0.927,
+        "rest": -37.44,
+        "si_sdr": 5.672
       },
       "oracle h0": {
-        "delay_ms": 17.479,
-        "kept": -6.457,
-        "rest": -38.635,
-        "si_sdr": -5.162
+        "delay_ms": 6.646,
+        "kept": -6.719,
+        "rest": -37.462,
+        "si_sdr": -4.568
       },
       "oracle h100": {
-        "delay_ms": 11.51,
-        "kept": -0.971,
-        "rest": -38.635,
-        "si_sdr": 4.14
+        "delay_ms": 6.688,
+        "kept": -0.615,
+        "rest": -37.472,
+        "si_sdr": 10.782
       }
     }
   },

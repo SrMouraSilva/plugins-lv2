@@ -43,10 +43,16 @@ BLOCK = 64
 MIXTURES = 120                      # for each range
 
 
-def process(audio, low, high, notes=None, harmonics=0.0):
-    """(octave output, range output). `notes`: (known from, known until, pitch) in seconds, or None."""
+# The thresholds of the likely notes, which the filter of the range goes by (LIKELY_ON and LIKELY_OFF of engine.c)
+LIKELY = {"on": 0.5, "onset": 0.5, "off": 0.3, "again": 2.0}
+
+
+def process(audio, low, high, notes=None, harmonics=0.0, likely=None):
+    """(octave output, range output). `notes`: (known from, known until, pitch) in seconds, or None. `likely`: the same for
+    the list the filter of the range goes by (`notes` when it is not given)."""
     lib = octaver.library()
     dsp = octaver.Dsp(RATE)
+    assert lib.octaver_with_range(dsp.handle)
     audio = np.ascontiguousarray(audio, np.float32)
     octaves, separated = np.zeros_like(audio), np.zeros_like(audio)
     known = octaver.Notes()
@@ -54,17 +60,19 @@ def process(audio, low, high, notes=None, harmonics=0.0):
     changes = []
     if notes is not None:
         settings.notes = ctypes.pointer(known)
-        for start, end, pitch in notes:
-            changes.append((int(start * RATE), int(round(pitch)), 1))
-            changes.append((int(end * RATE), int(round(pitch)), -1))
+        for which, listed in enumerate((notes, notes if likely is None else likely)):
+            for start, end, pitch in listed:
+                changes.append((int(start * RATE), which, int(round(pitch)), 1))
+                changes.append((int(end * RATE), which, int(round(pitch)), -1))
         changes.sort()
-    count = np.zeros(128, int)
+    count = np.zeros((2, 128), int)
+    lists = (known.sounding, known.likely)
     next_change = 0
     for start in range(0, len(audio), BLOCK):
         while next_change < len(changes) and changes[next_change][0] <= start:
-            _, pitch, step = changes[next_change]
-            count[pitch] += step
-            known.sounding[pitch] = int(count[pitch] > 0)
+            _, which, pitch, step = changes[next_change]
+            count[which, pitch] += step
+            lists[which][pitch] = int(count[which, pitch] > 0)
             next_change += 1
         size = min(BLOCK, len(audio) - start)
         lib.octaver_process_split(dsp.handle, ctypes.byref(settings), audio[start:].ctypes.data,
@@ -155,9 +163,12 @@ class Detector:
             self.run = systems.dsp
 
     def of_mixture(self, take):
+        """(the notes, the likely ones)"""
         if self.name == "oracle":
-            return take.notes
-        return evaluate.decode(self.settings, *self.run(take))
+            return take.notes, None
+        said = self.run(take)
+        likely = evaluate.decode({**self.settings, **LIKELY}, *said) if self.name.startswith("net-") else None
+        return evaluate.decode(self.settings, *said), likely
 
     def of_recording(self, take):
         if self.name == "oracle":
@@ -200,13 +211,13 @@ def main():
                 for wanted, others, both in cases:
                     out = []
                     for take in (both, others, wanted):
-                        found = None
+                        found = likely = None
                         if detector is not None:
                             key = (detector.name, take.name)
                             if key not in known:
                                 known[key] = detector.of_mixture(take)
-                            found = known[key]
-                        out.append(process(take.audio(), low, high, found, harmonics)[1])
+                            found, likely = known[key]
+                        out.append(process(take.audio(), low, high, found, harmonics, likely)[1])
                     estimate, reference, lag = aligned(out[0], wanted.audio())
                     sdr.append(si_sdr(estimate, reference))
                     delay.append(lag * 1000)

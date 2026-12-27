@@ -18,6 +18,10 @@
 #define SETTINGS_CONFIRM 1      // frames
 #define SETTINGS_RELEASE 2
 #define SETTINGS_RETRIGGER 6
+// The likely notes, for the filter that separates the range (octaver/note-filter.h): one too many does no harm there, one
+// that comes late or ends early does. Chosen with tools/midi-test/separation.py
+#define LIKELY_ON 0.5f
+#define LIKELY_OFF 0.3f
 
 // Velocity: this level (dBFS, of the loudest of the first harmonics) is the softest, that many dB more the hardest
 #define SOFTEST_DB (-55.0f)
@@ -26,8 +30,8 @@
 struct MoEngine {
     MoFeatures *features;
     MoModel *model;
-    MoNotes notes;
-    MoNoteSettings settings;
+    MoNotes notes, likely;
+    MoNoteSettings settings, likely_settings;
     float frame[MO_PLANES * MO_BINS];
 };
 
@@ -60,6 +64,7 @@ void mo_engine_reset(MoEngine *self)
     mo_features_reset(self->features);
     mo_model_reset(self->model);
     mo_notes_reset(&self->notes);
+    mo_notes_reset(&self->likely);
 }
 
 uint32_t mo_engine_frame_samples(const MoEngine *self)
@@ -81,6 +86,10 @@ void mo_engine_sensitivity(MoEngine *self, float sensitivity)
     self->settings.confirm = SETTINGS_CONFIRM;
     self->settings.release = SETTINGS_RELEASE;
     self->settings.retrigger = SETTINGS_RETRIGGER;
+    self->likely_settings = self->settings;
+    self->likely_settings.on = self->likely_settings.onset = powf(LIKELY_ON, power);
+    self->likely_settings.off = powf(LIKELY_OFF, power);
+    self->likely_settings.again = 2.0f; // never: a note struck again is still there
 }
 
 // How hard the note was played, from the level of its first harmonics in the spectrum
@@ -104,7 +113,7 @@ void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit
 {
     float active[MO_NOTES], onset[MO_NOTES], rise[MO_NOTES];
     MoNoteEvent found[MO_MAX_EVENTS];
-    MoEvent events[MO_MAX_EVENTS];
+    MoEvent events[MO_MAX_EMITTED];
 
     while (samples > 0) {
         int ready = 0;
@@ -115,12 +124,16 @@ void mo_engine_process(MoEngine *self, const float *in, uint32_t samples, MoEmit
             continue;
         mo_model_run(self->model, self->frame, active, onset);
         mo_features_rise(self->features, MO_LOW_NOTE, MO_NOTES, rise);
-        const int count = mo_notes_step(&self->notes, &self->settings, active, onset, rise, found);
+        int count = mo_notes_step(&self->notes, &self->settings, active, onset, rise, found);
         for (int i = 0; i < count; i++) {
             events[i].note = (uint8_t)(found[i].note + MO_LOW_NOTE);
             events[i].on = found[i].on;
             events[i].velocity = found[i].on ? velocity_of(self, events[i].note) : 0;
+            events[i].likely = 0;
         }
+        const int more = mo_notes_step(&self->likely, &self->likely_settings, active, onset, rise, found);
+        for (int i = 0; i < more; i++)
+            events[count++] = (MoEvent){(uint8_t)(found[i].note + MO_LOW_NOTE), found[i].on, 0, 1};
         if (count > 0)
             emit(context, events, count);
     }

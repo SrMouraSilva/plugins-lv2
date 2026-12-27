@@ -27,7 +27,7 @@ class Tuning(ctypes.Structure):
 
 
 class Notes(ctypes.Structure):
-    _fields_ = [("sounding", ctypes.c_uint8 * 128)]
+    _fields_ = [("sounding", ctypes.c_uint8 * 128), ("likely", ctypes.c_uint8 * 128)]
 
 
 class Settings(ctypes.Structure):
@@ -46,13 +46,15 @@ def library():
         # built aside and renamed: several test processes may be doing this at once
         target = BUILD / f"octaver-dsp-{os.getpid()}.so"
         subprocess.run(["cc", "-O3", "-ffast-math", "-std=gnu99", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared",
-                        str(SOURCES / "octaver-dsp.c"), "-o", str(target), "-lm"], check=True)
+                        str(SOURCES / "octaver-dsp.c"), str(SOURCES / "note-filter.c"), "-o", str(target), "-lm"], check=True)
         lib = ctypes.CDLL(str(target))
         target.unlink()
         lib.octaver_default_tuning.restype = Tuning
         lib.octaver_new.restype = ctypes.c_void_p
         lib.octaver_new.argtypes = [ctypes.c_double, ctypes.POINTER(Tuning)]
         lib.octaver_free.argtypes = [ctypes.c_void_p]
+        lib.octaver_with_range.restype = ctypes.c_bool
+        lib.octaver_with_range.argtypes = [ctypes.c_void_p]
         lib.octaver_process.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p, ctypes.c_void_p,
                                         ctypes.c_uint32]
         lib.octaver_process_split.argtypes = [ctypes.c_void_p, ctypes.POINTER(Settings), ctypes.c_void_p,
