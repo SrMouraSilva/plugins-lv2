@@ -31,7 +31,7 @@ The aim, in order: **separate a range of notes** from the rest with little delay
 | YIN for one note at a time | in the plugin: **Single note**, off by default | median 42 → 29 ms on notes alone; more notes right on bass, a few more wrong ones on guitar solos; useless in chords |
 | Hiding the latency of the synth | in the plugin: **Fade to synth**, off by default | the direct sound is heard until the note goes out |
 | `Out` without the range, or without the lowest note | in the plugin (4.10): **Direct sound** on *No range*, off by default | the low note 15 to 22 dB down on real playing, the other notes untouched; its first 50 ms stay |
-| A quicker octave for one note at a time: a frequency divider with a gate | prototype (4.11), not in the plugin | the octave after 4 to 11 ms instead of 17 to 30 when a note starts from silence; a coarser sound, and wrong turns in the attack of low bass notes |
+| A quicker octave for one note at a time: a frequency divider with a gate | prototype (4.11), not in the plugin | the octave after 4 to 11 ms instead of 17 to 30 when a note starts from silence; wrong turns in the attack of low bass notes. With the bank taking over after some 30 ms, the sound that lasts is today's |
 | Guessing a note before the network says it | studied | large gain in easy mixtures, but it leaks; not as it is |
 
 **Never checked on a real unit:** sound, latency and CPU on a MOD Dwarf. Every CPU figure here is from an Apple M1.
@@ -337,9 +337,28 @@ Real playing (bass lines of IDMT, solos of GuitarSet player 05), notes that soun
 * Only for the octaves down, one note at a time, and the sound is that of an OC-2. *Vintage* of Range Octaver, the divider after the
   bank, is in between (10 to 17 ms after silence).
 
-**Verdict: worth listening to, not yet worth building.** The gain is clear on guitar, and on bass only after silence.
-`fast_octave.py --listen FOLDER` writes examples. Not tried: the bank taking over from the divider once it has arrived, which would keep the quick
-attack and the clean sound. Not checked: a real bass with known instants of the picks, a Dwarf, a musician's ears.
+**The divider for the start only, then the bank** (*divider, then the plugin*; the octave of the built plugin is the second half). At a rise inside the
+range the divider plays; when the level of the bank reaches half of the divider's (compared over 10 ms, never before 10 ms nor after 80), they
+cross in 10 ms. The bank comes in the way round that adds to the divider (an octave down is as right upside down); after that, the two
+are 10 to 39 degrees apart (median, by the line; 9 in 10 within 48), so no hole appears. A note that starts with no rise stays with the bank, as today.
+
+| Range | after silence: plugin / combined | after a note outside | divider plays | octave's energy in the first 100 ms: plugin / divider / combined | lowest level in 150 ms, 1 in 10: plugin / combined |
+|---|---|---|---|---|---|
+| Guitar E2–B2 | 24 / **5 ms** | 24 / **12 ms** | 27 ms | 90 / 97 / 91 % | −20 / −7 dB |
+| E2–E3 | 21 / **5 ms** | 19 / **7 ms** | 32 ms | 92 / 98 / 87 % | −18 / −10 dB |
+| C3–C4 | 17 / **4 ms** | 16 / 12 ms | 25 ms | 94 / 97 / 94 % | −13 / −8 dB |
+| Bass E1–B1 | 30 / **12 ms** | 49 / 38 ms | 37 ms | 76 / 86 / 81 % | −30 / −18 dB |
+| E1–E2 | 22 / **11 ms** | 28 / 23 ms | 36 ms | 82 / 90 / 83 % | −31 / −20 dB |
+
+* On real playing the notes, from 60 ms on, measure as the plugin's: the octave is there in 99 to 100 % and 91 to 94 % of the energy is where it belongs.
+  The leak is 0.8 to 1.5 dB more than the plugin's (−17.1 to −27.9 dB).
+* The settings hardly matter (`--tune-combined`): the bank arriving at 35 to 90 % of the level, crossing in 5 to 20 ms.
+* The wrong turns of the attack are still there, as it is the divider that plays it; crossing costs some of the purity of the first 100 ms (E2–E3 most).
+* CPU: YIN and the bank run already in *Single*; the divider and its low-pass come on top (all of the prototype with YIN: 0.20 % of an M1 core).
+
+**Verdict: the combined way is the one to build, if the attack convinces by ear.** It gives the delay of the divider and the sound of today for all but some
+30 ms. `fast_octave.py --listen FOLDER` writes examples. Not checked: a real bass with known instants of the picks, a Dwarf, a
+musician's ears; only the octave down was tried, not two octaves down, and the octave up cannot gain from it.
 
 ## 5. What was read
 
@@ -429,8 +448,8 @@ synchrosqueezing; separation of guitar strings; low-latency windows; fast onset 
 6. Amplifiers, pickups and noise applied to the audio before the spectrum. Today only the finished spectrum is varied.
 7. A network that gives the gains of the bands and learns to separate, instead of telling notes.
 8. Whether the Heavy filter would help the octaves too. Only Range Out was measured.
-9. The quicker octave of 4.11: listen to it first. If the attack convinces, try the divider only for the start of a note, crossing over to
-   the filter bank when its octave arrives (some 20 ms later); the two must be brought into phase.
+9. The quicker octave of 4.11: listen to *divider, then the plugin*. If the attack convinces, put it in the plugin for **Mode** on *Single*,
+   inside the DSP and for both octaves down.
 
 **What is known to be missed:** notes above E5 on electric guitar (26 % found), chords of six notes (32 %), notes under 80 ms (24 %).
 

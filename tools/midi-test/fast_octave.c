@@ -4,6 +4,7 @@
 // A prototype, not part of any plugin (fast_octave.py measures it): the octave down of one note at a time, by dividing the
 // frequency of the input itself, with no filter bank before it. The detector for one note (single.c) closes a gate when
 // the note is not of the range, and can also help the divider.
+// With the octave of the plugin too (`bank`), the divider only plays the start of a note, until that one has arrived.
 #include "single.h"
 
 #include <math.h>
@@ -24,6 +25,11 @@ typedef struct {
     int band;               // where the rise is looked for. 0: in the treble (the pick), 1: in the range, after the low-pass
     float hold_ms;          // for this long after it, the answer is not believed if it is still the note of before
     int late;               // samples the detector's answer takes to arrive
+    // With `bank`:
+    float arrived;          // the bank is there when its level is this share of that of the divider
+    float level_ms;         // the time over which the two are compared
+    float soonest_ms, latest_ms; // of the change to the bank, after the rise
+    float change_ms;        // how long the change takes
 } Fast;
 
 typedef struct { float s1, s2; } Svf;
@@ -40,7 +46,7 @@ static float lowpass(Svf *f, float g, float k, float x)
 
 static float hz(float note) { return 440.0f * powf(2.0f, (note - 69.0f) / 12.0f); }
 
-void fast_octave(double rate, const Fast *p, const float *in, float *out, float *flips, int samples)
+void fast_octave(double rate, const Fast *p, const float *in, const float *bank, float *out, float *flips, int samples)
 {
     MoSingle *detector = mo_single_new(rate, NULL);
     MoSingleEvent events[MO_SINGLE_EVENTS];
@@ -56,6 +62,9 @@ void fast_octave(double rate, const Fast *p, const float *in, float *out, float 
     const float treble = 1.0f - expf(-2.0f * 3.14159265f * 1500.0f / fs), jump = powf(10.0f, p->pick_db / 20.0f);
     const int hold = (int)(0.001f * p->hold_ms * fs);
     float under = 0.0f, burst = 0.0f, usual = 0.0f;
+    const float compare = 1.0f - expf(-1.0f / (0.001f * p->level_ms * fs)), change = bank ? 1000.0f / (p->change_ms * fs) : 0.0f;
+    float lead = 0.0f, turned = 1.0f, power = 0.0f, bank_power = 0.0f, both = 0.0f, alike = 0.0f;
+    int leading = 0;
     int picked = 1 << 20, before = 0, ready = 1;
     for (int n = 0; n < samples; n++) {
         if (n >= fed) {     // the detector hears what has come in; its answer counts `late` samples after the step
@@ -98,7 +107,7 @@ void fast_octave(double rate, const Fast *p, const float *in, float *out, float 
             picked = 0;
             before = known;
             known = 0;
-            open = 1;
+            open = leading = 1;
         }
 
         const float level = fabsf(x);
@@ -117,7 +126,31 @@ void fast_octave(double rate, const Fast *p, const float *in, float *out, float 
         previous = x;
         gate += (open ? opening : closing) * ((float)open - gate);
         smoothed += smooth * (1.18f * x * sign - smoothed);
-        out[n] = smoothed * gate;
+        if (!bank) {
+            out[n] = smoothed * gate;
+            continue;
+        }
+        const float b = bank[n];
+        power += compare * (smoothed * smoothed - power);
+        bank_power += compare * (b * b - bank_power);
+        both += compare * (smoothed * b - both);
+        if (leading && (!open || picked > (int)(0.001f * p->latest_ms * fs)
+                        || (picked > (int)(0.001f * p->soonest_ms * fs) && bank_power > p->arrived * p->arrived * power))) {
+            leading = 0;
+            // An octave down is as right upside down: the bank comes in the way round that adds to the divider
+            const float likeness = both / sqrtf(power * bank_power + 1e-20f);
+            if (lead > 0.99f)
+                turned = likeness < 0.0f ? -1.0f : 1.0f;
+            alike = open ? fmaxf(likeness * turned, 0.0f) : 1.0f;
+        }
+        if (leading)
+            lead += opening * (1.0f - lead);
+        else
+            lead = fmaxf(lead - (open ? change : 1000.0f / (p->close_ms * fs)), 0.0f);
+        const float rest = 1.0f - lead;
+        const float sum = lead * lead + rest * rest + 2.0f * lead * rest * (leading ? 1.0f : alike);
+        out[n] = (lead * smoothed + rest * turned * b) / sqrtf(sum);
+        flips[n] = lead;
     }
     mo_single_free(detector);
 }
