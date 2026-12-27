@@ -29,7 +29,7 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 
 5. **Detect** is **On**: the notes it hears light up on the map and are written under **Heard**.
 
-    ![Step 5: the Detect switch](images/step-detect.webp)
+    ![Step 5: the Detect key](images/step-detect.webp)
 
 6. **Play a synthesizer.** Connect **MIDI Out** (the lower jack) to a synth. **Range** sends the notes of the range, **All**
    everything that is heard; **Transpose** moves them by semitones (−12 for a bass an octave below).
@@ -47,15 +47,15 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <span class="pin" style="--x:72.0%;--y:2.4%">1</span>
 <span class="pin" style="--x:5.5%;--y:14.0%">2</span>
 <span class="pin" style="--x:72.0%;--y:14.0%">3</span>
-<span class="pin" style="--x:72.0%;--y:42.2%">4</span>
-<span class="pin" style="--x:14.2%;--y:55.0%">5</span>
-<span class="pin" style="--x:23.3%;--y:55.0%">6</span>
-<span class="pin" style="--x:32.3%;--y:55.0%">7</span>
-<span class="pin" style="--x:52.5%;--y:55.0%">8</span>
-<span class="pin" style="--x:70.8%;--y:55.0%">9</span>
-<span class="pin" style="--x:37.2%;--y:72.2%">10</span>
-<span class="pin" style="--x:16.4%;--y:72.2%">11</span>
-<span class="pin" style="--x:61.3%;--y:72.2%">12</span>
+<span class="pin" style="--x:72.0%;--y:42.1%">4</span>
+<span class="pin" style="--x:14.2%;--y:54.9%">5</span>
+<span class="pin" style="--x:23.3%;--y:54.9%">6</span>
+<span class="pin" style="--x:32.3%;--y:54.9%">7</span>
+<span class="pin" style="--x:52.5%;--y:54.9%">8</span>
+<span class="pin" style="--x:70.8%;--y:54.9%">9</span>
+<span class="pin" style="--x:37.2%;--y:72.0%">10</span>
+<span class="pin" style="--x:16.4%;--y:72.0%">11</span>
+<span class="pin" style="--x:61.3%;--y:72.0%">12</span>
 <span class="pin" style="--x:39.2%;--y:90.7%">13</span>
 <span class="pin" style="--x:72.0%;--y:90.7%">14</span>
 <span class="pin" style="--x:83.4%;--y:81.0%">15</span>
@@ -65,13 +65,16 @@ You need a guitar (or a bass) and a pedalboard with an audio input and an output
 <span class="pin" style="--x:95.2%;--y:42.2%">19</span>
 <span class="pin" style="--x:94.4%;--y:56.0%">20</span>
 <span class="pin" style="--x:52.5%;--y:3.6%">21</span>
-<span class="pin" style="--x:49.0%;--y:72.2%">22</span>
-<span class="pin" style="--x:26.8%;--y:72.2%">23</span>
-<span class="pin" style="--x:71.6%;--y:72.2%">24</span>
+<span class="pin" style="--x:49.0%;--y:72.0%">22</span>
+<span class="pin" style="--x:26.8%;--y:72.0%">23</span>
+<span class="pin" style="--x:71.6%;--y:72.0%">24</span>
 <span class="pin" style="--x:77.5%;--y:60.6%">25</span>
 </div>
 <figcaption>Range Octaver MIDI with the range E2 to E3, hearing an E2 and a B2.</figcaption>
 </figure>
+
+The six keys light up in amber when they are on. Each has the word of its two states, the brighter one being what it does now; tap
+anywhere on the key to change it.
 
 | Item | What it does |
 |---|---|
@@ -156,14 +159,14 @@ its fundamental.
 
 ### Normal and Heavy
 
-`Range Out` can separate the notes in two ways, with the switch **Filter**. They change nothing in the octaves or in MIDI.
+`Range Out` can separate the notes in two ways, with the key **Filter**. They change nothing in the octaves or in MIDI.
 
 | Mode | How it separates | When to use it |
 |---|---|---|
 | **Normal** | Each narrow band of the sound is heard or muted as a whole | On a full pedalboard, or when you only use the octaves or MIDI |
 | **Heavy** | Each band gets a small filter that keeps what belongs to the notes of the range and cancels the rest, even when two notes share the band | When `Range Out` is what you listen to: the notes keep more of their tone and attack |
 
-![The Filter switch on the pedal, on Heavy](images/step-heavy.webp)
+![The Filter key on the pedal, on Heavy](images/step-heavy.webp)
 
 On recordings of real playing, the harmonics of the notes of the range come out 4 to 7 dB too low in Normal and about 1 dB too
 low in Heavy. The part of the plugin that makes the sound takes about half as much again (measured on a computer, not on a
@@ -183,7 +186,7 @@ For a bass line or a solo, set **Playing** to **Single**. The note is found from
 * **lower**: down to **B0**, the B string of a five-string bass; the network starts at E1;
 * **lighter**: the detector takes a small part of what the network takes.
 
-![The Playing switch on the pedal, on Single](images/step-single.webp)
+![The Playing key on the pedal, on Single](images/step-single.webp)
 
 It hears one note only. In a chord it is lost: go back to **Chords** for that. Let go of a note before the next one, as strings that
 ring together confuse it too. On guitar solos it sends a few more wrong notes than the network (11 against 6 in 100 on our test
@@ -210,7 +213,7 @@ A MIDI note leaves a little after the pick, and the synth starts late. **Direct*
 direct sound on `Out` as soon as you pick, and when the MIDI note goes out it fades and leaves the synth alone. It comes back
 at once with the next pick, and when no note is out.
 
-![The Direct switch on the pedal, on Fades](images/step-fade.webp)
+![The Direct key on the pedal, on Fades](images/step-fade.webp)
 
 Use it with **Playing** on **Single** and mix `Out` with the synth. In a chord, every pick brings all of your sound back. Notes that are not sent
 as MIDI (outside the range, with **Range**) are never faded, unless they sound with one that is.
@@ -372,7 +375,7 @@ MOD Duo it may not keep up. **Heavy** adds to the part that makes the sound: tur
 
 | Item | Value |
 |---|---|
-| Version | v1.0.15 |
+| Version | v1.0.17 |
 | Audio | 1 input, 3 outputs (Out, Octave Out, Range Out) |
 | MIDI | 1 output; notes on and off, channel 1 to 16, transpose ±36 |
 | Voices | −2, −1 and +1 octave of the range, the range itself, and the direct sound |

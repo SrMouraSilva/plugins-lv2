@@ -437,7 +437,7 @@
   transform: rotate(calc(var(--turn) * 270deg - 135deg));
 }
 
-/* The toggle switches in three frames, one column of the same width for each switch */
+/* The keys in three frames, one column of the same width for each key */
 .rom-switches {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 2fr);
@@ -450,40 +450,63 @@
   grid-auto-columns: minmax(0, 1fr);
 }
 
-/* A toggle: a lit pictogram, its name, and a lever with the word of each position beside it. All of it is the button */
+/* A key: its name over a square cap of smoked plastic with a clear rim, which lights up amber from behind when it is on. The
+   cap holds a pictogram and the word of each state, the one that holds now the brightest. All of it is the button */
 .rom-chip {
   display: grid;
-  grid-template-columns: 20px auto;
-  grid-template-rows: 24px 14px 17px 17px;
-  justify-content: center;
-  align-items: center;
-  column-gap: 5px;
+  grid-template-rows: 14px auto;
+  gap: 2px;
   width: 100%;
-  padding: 2px 0 0;
-  border-radius: 10px;
-  text-align: left;
+  padding: 1px 3px 0;
   cursor: pointer;
 }
 
-/* The pictogram sits behind dark glass and lights up amber with the switch up */
-.rom-lens {
-  grid-column: 1 / -1;
-  justify-self: center;
-  display: block;
-  position: relative;
-  width: 40px;
-  height: 24px;
-  border-radius: 6px;
+.rom-toggle-name {
+  align-self: center;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--rom-muted);
-  background: var(--rom-deep);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
+.rom-key-cap {
+  --word: #b3a6d8;
+  --word-now: #fff;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  row-gap: 1px;
+  height: 58px;
+  border-radius: 11px;
+  color: #e4dcf6;
+  background: radial-gradient(120% 90% at 50% 0%, #67559e 0%, #4a3a7e 60%, #3f316e 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 2px 1px rgba(255, 255, 255, 0.26),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.28),
+    0 3px 4px rgba(0, 0, 0, 0.42);
+  transition: transform 90ms ease-out;
+}
+
+.rom-chip[aria-pressed="true"] .rom-key-cap {
+  --word: #835509;
+  --word-now: var(--rom-amber-ink);
+  color: var(--rom-amber-ink);
+  background: radial-gradient(90% 85% at 50% 42%, #ffe0a3 0%, #ffc258 55%, #f7a31d 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 240, 210, 0.65),
+    inset 0 2px 1px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(140, 70, 0, 0.35),
+    0 2px 10px rgba(255, 176, 46, 0.42);
+}
+
+.rom-chip:active .rom-key-cap { transform: translateY(2px) scale(0.98); }
+
 .rom-icon {
-  position: absolute;
-  inset: 3px 8px;
-  width: 24px;
-  height: 18px;
+  width: 27px;
+  height: 20px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -492,69 +515,14 @@
 }
 
 .rom-icon .solid { fill: currentColor; stroke: none; }
-.rom-icon .faint { opacity: 0.4; }
+.rom-icon .faint { opacity: 0.45; }
 .rom-icon .thick { stroke-width: 3; }
 .rom-chip[aria-pressed="false"] .rom-icon-on,
 .rom-chip[aria-pressed="true"] .rom-icon-off { display: none; }
 
-.rom-chip[aria-pressed="true"] .rom-lens {
-  color: var(--rom-amber-ink);
-  background: radial-gradient(circle at 50% 40%, #ffd07f, var(--rom-amber) 75%);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 7px rgba(255, 176, 46, 0.45);
-}
-
-.rom-toggle-name {
-  grid-column: 1 / -1;
-  justify-self: center;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--rom-muted);
-}
-
-/* The lever: a threaded collar on the panel, and a steel bat that points at the word that is on */
-.rom-lever {
-  grid-row: 3 / 5;
-  grid-column: 1;
-  position: relative;
-  display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #171026 0 5px, #6f747c 5.5px, #c9ced3 7.5px, #7c828a 10px);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
-}
-
-.rom-lever::before {
-  content: "";
-  position: absolute;
-  left: 5.5px;
-  top: 7px;
-  width: 9px;
-  height: 19px;
-  border-radius: 4px 4px 5px 5px;
-  background: linear-gradient(90deg, #8d949b, #fdfdfd 42%, #a3aab0 78%, #6d747b);
-  box-shadow: 0 3px 4px rgba(0, 0, 0, 0.55);
-  transform-origin: 50% 3px;
-  transition: transform 140ms cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-.rom-chip[aria-pressed="true"] .rom-lever::before { transform: scaleY(-1); }
-
-.rom-up,
-.rom-down {
-  grid-column: 2;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #a99dcb;
-}
-
-.rom-up { grid-row: 3; align-self: center; }
-.rom-down { grid-row: 4; align-self: center; }
-.rom-chip[aria-pressed="false"] .rom-down { color: var(--rom-text); font-weight: 800; }
-.rom-chip[aria-pressed="true"] .rom-up { color: var(--rom-amber); font-weight: 800; }
+.rom-word { font-size: 9.5px; font-weight: 600; line-height: 13px; color: var(--word); }
+.rom-chip[aria-pressed="false"] .rom-word-off,
+.rom-chip[aria-pressed="true"] .rom-word-on { font-size: 11.5px; font-weight: 800; color: var(--word-now); }
 
 /* The right column: the names of the two outputs, beside their jacks, and the footswitch at the bottom */
 .rom-side { position: relative; }
@@ -1395,28 +1363,28 @@
 .roms-pill {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: 6px;
+  padding: 4px 5px 6px;
   border-radius: 17px;
   background: var(--rs-ink);
 }
 
-/* The toggle of the pedal lying down: the pictogram, the name over the word of each position, the lever */
-.roms .roms-chip {
-  flex: 1 1 auto;
-  grid-template-columns: 40px 20px auto;
-  grid-template-rows: 18px 15px 15px;
-  justify-content: start;
-  column-gap: 9px;
-  width: auto;
-  min-width: 0;
-  min-height: 52px;
-  padding: 1px 8px 3px 8px;
-  border-radius: 14px;
-  white-space: nowrap;
+/* The key of the pedal lying down: the pictogram, and the words beside it */
+.roms .roms-chip { flex: 1 1 auto; width: auto; min-width: 0; padding: 0 0 0 1px; white-space: nowrap; }
+.roms .roms-chip .rom-toggle-name { font-size: 10px; letter-spacing: 0.1em; color: var(--rs-muted); }
+.roms .roms-chip .rom-key-cap {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  justify-items: start;
+  align-items: center;
+  column-gap: 10px;
+  height: 46px;
 }
-.roms .roms-chip .rom-lens { grid-column: 1; grid-row: 1 / -1; }
-.roms .roms-chip[aria-pressed="false"] .rom-lens { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.roms .roms-chip .rom-icon { grid-row: 1 / 3; width: 32px; height: 24px; }
+.roms .roms-chip .rom-word { grid-column: 2; font-size: 12px; line-height: 17px; }
+.roms .roms-chip[aria-pressed="false"] .rom-word-off,
+.roms .roms-chip[aria-pressed="true"] .rom-word-on { font-size: 13px; }
+.roms-pill > .roms-address { align-self: flex-end; }
 
 /* The three toggles of a panel: one line of them */
 .roms-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
@@ -1424,11 +1392,6 @@
 .roms-controls > .roms-toggles,
 .roms-control[data-control="harmonics"] { grid-column: 1 / -1; }
 .roms .roms-chip .rom-toggle-name { grid-column: 2 / -1; justify-self: start; font-size: 10px; letter-spacing: 0.1em; color: var(--rs-muted); }
-.roms .roms-chip .rom-lever { grid-column: 2; grid-row: 2 / 4; }
-.roms .roms-chip .rom-up,
-.roms .roms-chip .rom-down { grid-column: 3; font-size: 12px; }
-.roms .roms-chip .rom-up { grid-row: 2; }
-.roms .roms-chip .rom-down { grid-row: 3; }
 
 /* The sliders and the other controls: as many columns as there is room for */
 .roms-controls {
@@ -1533,14 +1496,11 @@
 /* Narrow: the toggles standing, as on the pedal, each with its assignment button under it */
 .roms[data-w="s"] .roms-toggles { flex: 1 1 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .roms[data-w="s"] .roms-pill { flex-direction: column; padding: 6px 3px 3px; }
-.roms[data-w="s"] .roms-chip { grid-template-columns: 20px auto; grid-template-rows: 24px 15px 17px 17px; justify-content: center; column-gap: 5px; width: 100%; padding: 0; }
-.roms[data-w="s"] .roms-chip .rom-lens { grid-column: 1 / -1; grid-row: 1; }
-.roms[data-w="s"] .roms-chip .rom-toggle-name { grid-column: 1 / -1; justify-self: center; }
-.roms[data-w="s"] .roms-chip .rom-lever { grid-column: 1; grid-row: 3 / 5; }
-.roms[data-w="s"] .roms-chip .rom-up,
-.roms[data-w="s"] .roms-chip .rom-down { grid-column: 2; }
-.roms[data-w="s"] .roms-chip .rom-up { grid-row: 3; }
-.roms[data-w="s"] .roms-chip .rom-down { grid-row: 4; }
+.roms[data-w="s"] .roms-chip { width: 100%; padding: 0; }
+.roms[data-w="s"] .roms-chip .rom-toggle-name { justify-self: center; }
+.roms[data-w="s"] .roms-chip .rom-key-cap { grid-template-columns: auto; justify-items: center; height: 66px; }
+.roms[data-w="s"] .roms-chip .rom-icon { grid-row: auto; }
+.roms[data-w="s"] .roms-chip .rom-word { grid-column: 1; line-height: 16px; }
 .roms[data-w="s"] .roms-pill > .roms-address { width: 100%; }
 .roms[data-w="s"] .rom-keys { height: 90px; }
 .roms[data-w="s"] .rom-keys { column-gap: 0; }
@@ -1572,7 +1532,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .roms *,
-  .range-octaver-midi .rom-lever::before,
+  .range-octaver-midi .rom-key-cap,
   .range-octaver-midi .rom-delay::after { transition: none !important; }
 }
 

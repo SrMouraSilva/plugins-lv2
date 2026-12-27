@@ -24,25 +24,25 @@ function (event, funcs) {
     midi_velocity: { min: 0, max: 127, value: 0, step: 1 },         // only on the settings page
   };
   const SWITCHES = ['lowest_only', 'detection', 'split', 'heavy', 'single_note', 'hand_over'];
-  // The toggle switches: what they are called, the word at each position of the lever (down is 0, up is 1), and what the
-  // pictogram shows in each (24 x 18, drawn with lines)
+  // The lit keys: what they are called, the word of each state (off is 0, on is 1), and what the pictogram shows in each
+  // (24 x 18, drawn with lines)
   const TOGGLES = {
-    detection: { name: 'Detect', down: 'Off', up: 'On',
+    detection: { name: 'Detect', offWord: 'Off', onWord: 'On',
       off: '<path d="M2 9q2.5-7 5 0t5 0 5 0 5 0"/>',
       on: '<path d="M2 9q2-6 4 0t4 0"/><path d="M19 12.500V3l3 2"/><circle class="solid" cx="16.5" cy="12.5" r="2.5"/>' },
-    single_note: { name: 'Playing', down: 'Chords', up: 'Single',
+    single_note: { name: 'Playing', offWord: 'Chords', onWord: 'Single',
       off: '<path d="M15 14.5V1"/><ellipse class="solid" cx="12" cy="15" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="9.7" rx="3.1" ry="1.9"/><ellipse class="solid" cx="12" cy="4.4" rx="3.1" ry="1.9"/>',
       on: '<path d="M15 14V1"/><ellipse class="solid" cx="12" cy="14.4" rx="3.6" ry="2.7"/>' },
-    lowest_only: { name: 'Take', down: 'All', up: 'Lowest',
+    lowest_only: { name: 'Take', offWord: 'All', onWord: 'Lowest',
       off: '<path d="M5 4h14M5 9h14M5 14h14"/>',
       on: '<path class="faint" d="M5 4h14M5 9h14"/><path class="thick" d="M5 14h14"/>' },
-    heavy: { name: 'Filter', down: 'Normal', up: 'Heavy',
+    heavy: { name: 'Filter', offWord: 'Normal', onWord: 'Heavy',
       off: '<path d="M2 15c5 0 5-11 10-11s5 11 10 11"/>',
       on: '<path d="M2 15h2l2-11 2 11h2l2-11 2 11h2l2-11 2 11h2"/>' },
-    split: { name: 'Octaves', down: 'Mixed', up: 'Split',
+    split: { name: 'Octaves', offWord: 'Mixed', onWord: 'Split',
       off: '<path d="M2 4h4l5 5M2 14h4l5-5h10M18 6l3 3-3 3"/>',
       on: '<path d="M2 4h19M18 1l3 3-3 3M2 14h19M18 11l3 3-3 3"/>' },
-    hand_over: { name: 'Direct', down: 'Stays', up: 'Fades',
+    hand_over: { name: 'Direct', offWord: 'Stays', onWord: 'Fades',
       off: '<path d="M2 9h20"/>',
       on: '<path d="M2 4c9 0 11 11 20 11"/><path class="faint" d="M2 15c9 0 11-11 20-11"/>' },
   };
@@ -670,10 +670,10 @@ function (event, funcs) {
   };
 
   const buildToggle = (button) => {
-    const { name, down, up, off, on } = TOGGLES[button.getAttribute('data-symbol')];
+    const { name, offWord, onWord, off, on } = TOGGLES[button.getAttribute('data-symbol')];
     const icon = (state, lines) => `<svg class="rom-icon rom-icon-${state}" viewBox="0 0 24 18" aria-hidden="true">${lines}</svg>`;
-    button.innerHTML = `<span class="rom-lens">${icon('off', off)}${icon('on', on)}</span><span class="rom-toggle-name">${name}</span>`
-      + `<span class="rom-lever"></span><span class="rom-up">${up}</span><span class="rom-down">${down}</span>`;
+    button.innerHTML = `<span class="rom-toggle-name">${name}</span><span class="rom-key-cap">${icon('off', off)}${icon('on', on)}`
+      + `<span class="rom-word rom-word-off">${offWord}</span><span class="rom-word rom-word-on">${onWord}</span></span>`;
   };
 
   const cacheElements = (event) => {

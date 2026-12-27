@@ -262,8 +262,8 @@
    "id": "s-options",
    "view": "settings",
    "select": ".roms-pill",
-   "title": "Switches",
-   "text": "The word that is lit is what the switch does now. **Detect** listens for the notes, **Playing** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
+   "title": "Keys",
+   "text": "The brighter word is what the key does now. **Detect** listens for the notes, **Playing** says whether to expect chords or one note at a time, **Take** picks all the notes of the range or the lowest; **Filter**, **Octaves** and **Direct** are about what leaves by `Range Out` and `Out`. The button beside each one assigns it to your device.",
    "kicker": "Settings page",
    "links": [
     {
