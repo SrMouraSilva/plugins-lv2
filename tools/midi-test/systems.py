@@ -151,11 +151,8 @@ def dsp(take):
 def net(model_path):
     """The causal model of model.py, trained by train.py."""
     import torch
-    from model import NoteModel
-    saved = torch.load(model_path, map_location="cpu", weights_only=True)
-    model = NoteModel()
-    model.load_state_dict(saved["model"])
-    model.eval()
+    from model import load_model
+    model = load_model(model_path)
 
     def run(take):
         spectrum, times, rise = features(take.audio(), with_rise=True)

@@ -7,7 +7,7 @@ player 04 chooses its settings and thresholds, player 05 is kept for the final m
 IDMT-SMT-Guitar (CC BY-NC-ND 4.0, https://zenodo.org/records/7544110), its polyphonic subsets 2 and 3: never used to
 train or tune anything, only to measure. Downloaded to be measured on, never redistributed.
 Guitar-TECHS (CC BY 4.0, https://zenodo.org/records/14963133), the music of its player 3: electric guitar, direct input. Kept
-to measure; players 1 and 2 may be trained on.
+to measure; the scales, chords, notes alone, palm mutes and vibratos of players 1 and 2 may be trained on (`techs`).
 IDMT-SMT-Bass-Single-Track (CC BY-NC-ND 4.0, https://zenodo.org/records/7544099): 17 lines of electric bass. Only to measure.
 """
 import ctypes
@@ -138,6 +138,26 @@ def electric():
     base = DATA / "electric"
     return [Take(f"electric/{midi.stem[-2:]}", base / f"directinput_{midi.stem[-2:]}.wav", read_midi(midi))
             for midi in sorted(base.glob("*.mid"))]
+
+
+# The seconds to add to the MIDI of each take of Guitar-TECHS (techs_sync.py)
+TECHS_SYNC = HERE / "techs_sync.json"
+
+
+def techs(raw=False):
+    """What may be trained on of Guitar-TECHS: players 1 and 2, on time (`raw`: as published) and without the pickup's slips."""
+    moves = {} if raw else json.loads(TECHS_SYNC.read_text())
+    takes = []
+    for midi in sorted((DATA / "techs").glob("*.mid")):
+        notes = read_midi(midi)
+        # a note of under 80 ms a semitone or two beside one that sounds is the pickup hesitating, not a note
+        slip = lambda n: n[1] - n[0] < 0.08 and any(
+            0 < abs(n[2] - o[2]) <= 2 and o[0] - 0.05 <= n[0] <= o[1] + 0.05 and o[1] - o[0] >= 0.08 for o in notes)
+        name = midi.stem.replace("midi_", "")
+        move = 0.0 if raw else moves[name]
+        notes = [(max(0.0, a + move), max(0.01, b + move), p) for a, b, p in notes if not slip((a, b, p))]
+        takes.append(Take(name, midi.with_name(midi.name.replace("midi_", "directinput_")).with_suffix(".wav"), notes))
+    return takes
 
 
 def bass():

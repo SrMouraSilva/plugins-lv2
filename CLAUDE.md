@@ -106,7 +106,8 @@ make build MACOS=true CFLAGS="-I/opt/homebrew/include"   # macOS (homebrew lv2);
   note list in `OctaverSettings` is optional and **without it Range Octaver's output is bit for bit as before** (compare without `-ffast-math`
   after a change); `weights.h` is written by `tools/midi-test/export.py`, never by hand, and the thresholds of `engine.c` are the ones
   `evaluate.py tune` chose for that model. Features come from the same C code in training and in the plugin: changing `features.c` means
-  training again. basic-pitch is only measured against (no code or weights of it). After a change run
+  training again. basic-pitch is only measured against (no code or weights of it). What was tried, read and is left is in
+  `tools/midi-test/RESEARCH.md`: read it before an experiment and add every result to it, also the failed ones. After a change run
   `python3 tools/midi-test/test_range_octaver_midi.py` and, for the notes or the model, `evaluate.py` (its README).
 
 * **Kill Switch is one standalone file** (`src/kill-switch.c`, only LV2's core header; its display widget is apart, in `src/hmi/kill-switch-widgets.c`, which only needs the headers of `src/hmi/` that every plugin shares, and draws the endings with the plugin's own `ending_gate`, handed to it).

@@ -1,6 +1,7 @@
 # Range Octaver MIDI: design, measurements and comparison
 
-How the plugin `range-octaver-midi` works, how it was measured and what it was compared with. The sound of the octaves and
+How the plugin `range-octaver-midi` works, how it was measured and what it was compared with. What was tried on the way, what was
+read and what is left to do is in [RESEARCH.md](RESEARCH.md). The sound of the octaves and
 the filter bank are those of [Range Octaver](../octaver-test/README.md) and
 [octaver-dsp.md](../../plugins/src/octaver/octaver-dsp.md); this file is about what is new: knowing the notes.
 
@@ -149,7 +150,7 @@ thresholds) and *live* (every 23 ms a window ending now, read some milliseconds 
 | Output | Delay | How it was measured |
 |---|---|---|
 | Out (direct sound) | none | it does not go through the filters |
-| Range Out | 5 to 14 ms on notes alone | lag of best match with the recording of the note |
+| Range Out | 5 to 14 ms on notes alone | lag of best match with the recording of the note. Its harmonics wait for the detector: half of the level of the note is reached after 45 to 78 ms ([RESEARCH.md](RESEARCH.md), 4.6) |
 | Octave Out | 7 to 25 ms | as Range Octaver |
 | MIDI | **median 42 ms, 9 in 10 within 58 ms** | `latency.py`: the built plugin, from the sound of the pick to the note-on, 377 notes alone |
 
@@ -221,15 +222,16 @@ comes out anyway; `kept`: level of notes all in the range.
 
 | Range | by frequency only (Range Octaver's rule) | + our detector | + harmonic sum | + perfect notes (the limit) |
 |---|---|---|---|---|
-| E2 to B2 | −6.4 | **5.0** (2.1) | 5.0 | 9.8 (4.0) |
-| E2 to E3 | −4.6 | **5.7** (1.6) | 4.9 | 10.8 (4.1) |
-| C3 to B3 | −3.1 | **6.6** (3.1) | 5.9 | 12.1 (5.9) |
+| E2 to B2 | −7.0 | **5.0** (2.1) | 5.0 | 9.8 (4.0) |
+| E2 to E3 | −5.2 | **5.7** (1.6) | 4.9 | 10.8 (4.1) |
+| C3 to B3 | −3.9 | **6.6** (3.1) | 5.9 | 12.1 (5.9) |
 
 Heavy, and in brackets Normal (section 2.1). `kept` goes from −6…−8 dB (the fundamental alone) to
 −0.4…−1.1 dB (the whole note). `rest` is −35 to −38 dB with every method: **knowing the notes does not make the rejection of
 other notes better**; the rule by frequency already does it. What the notes give is the tone of the notes of the range, and
-which part of a shared band is theirs. Notes that come 45 ms late cost almost nothing (0 to 0.4 dB); 90 ms late, 3 dB. Most of what
-separates the detector from perfect notes is when a note starts and ends, not which note it is.
+which part of a shared band is theirs. Most of what separates the detector from perfect notes is that it knows a note some 56 ms after it
+sounds; when notes end hardly matters ([RESEARCH.md](RESEARCH.md), 4.1). The perfect notes here are those of the annotation, which is some
+40 ms before the sound: a limit no real detector can reach.
 
 Real playing (`playing.py`: GuitarSet, player 05): the level of the partials of the annotated notes in Range Out against the
 input, Normal → Heavy.
@@ -332,6 +334,7 @@ have run on a unit**.
 * No pitch bend; bends and slides become new notes.
 * Where the fundamental of a note of the range is also a harmonic of a note outside it, both are heard.
 * `Out` has no version without the range.
-* Not tried: a streaming basic-pitch with its own weights; training with real bass recordings; a larger network.
+* Not tried: a streaming basic-pitch with its own weights; training with real bass recordings. A larger network was tried and hardly finds more
+  notes. The list of what comes next is in [RESEARCH.md](RESEARCH.md).
 * [GuitarMidi-LV2](https://github.com/geraldmwangi/GuitarMidi-LV2) does a related job. Nothing of it was used here; the
   plan to analyse it, which waits for its author's permission, is in [docs/plans](../../docs/plans/guitarmidi-analysis.md).
